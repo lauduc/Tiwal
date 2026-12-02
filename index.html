@@ -162,12 +162,14 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 
   <h3>Annonce vocale</h3>
   <label class="f">Annoncer la vitesse toutes les (mn, 0 = off)<input id="sAnn" type="number" min="0" max="60" inputmode="numeric"></label>
-  <label class="f">Annoncer aussi la hauteur d'eau<input id="sAnnEau" type="checkbox"></label>
+  <label class="f">Annoncer la hauteur d'eau toutes les (mn, 0 = off)<input id="sAnnEauM" type="number" min="0" max="120" inputmode="numeric"></label>
+  <label class="f">Avec les minutes avant la basse mer<input id="sAnnEauBm" type="checkbox"></label>
   <label class="f">Annoncer l'heure toutes les 30 mn<input id="sAnnH" type="checkbox"></label>
   <label class="f">Jingle quand le record de vitesse est battu<input id="sRec" type="checkbox"></label>
   <label class="f">Volume des bips (plus bas = voix plus présente)<input id="sVolB" type="range" min="0.05" max="0.5" step="0.05"></label>
   <label class="f">« Ding » avant chaque annonce<input id="sDing" type="checkbox"></label>
   <p class="small">La voix est déjà au maximum que permet le navigateur : monte le volume média du téléphone, et baisse les bips si la voix paraît faible à côté.</p>
+  <div class="row"><button id="tEau">Tester hauteur d'eau</button></div>
   <div class="row"><button id="tVoix">Tester la voix</button><button id="tBips">Tester 3 bips</button></div>
   <p class="small" id="ver"></p>
   <p class="small">Les alarmes basse mer et rentrée sonnent (sirène + voix) même si les alertes vitesse sont coupées.</p>
@@ -197,11 +199,11 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2026-12-02 12h45";
+const VERSION = "2026-12-02 12h50";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Son et vibration ---------- */
@@ -281,8 +283,27 @@ let lastAnn = 0;
 function annonce() {
   if (lisse === null) return dire("Pas encore de vitesse GPS");
   const e = hauteurEau(Date.now());
-  dire(nb(lisse) + " nœuds, " + (tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable") +
-       (S.annEau && e ? ". Hauteur d'eau " + nb(e.h) + " mètres, " + (e.sens > 0 ? "qui monte" : "qui baisse") : ""));
+  dire(nb(lisse) + " nœuds, " + (tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
+}
+// Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer dans 1 heure 12, à 0,9 mètre. »
+const enMots = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60;
+  return (h ? h + (h > 1 ? " heures" : " heure") + (r ? " " + r : "") : r + " minutes"); };
+let lastEau = 0;
+function annonceEau() {
+  const e = hauteurEau(Date.now());
+  if (!e) return dire("Pas de données de marée");
+  let t = "Hauteur d'eau " + nb(e.h) + (Math.abs(e.h) < 2 ? " mètre" : " mètres") + ", l'eau " + (e.sens > 0 ? "monte" : "baisse");
+  const metres = h => nb(h) + (Math.abs(h) < 2 ? " mètre" : " mètres");
+  if (S.annEauBm) {
+    const bm = prochaine("BM");
+    if (bm) {
+      const mn = Math.max(0, Math.round((bm.t - Date.now()) / 60000));
+      // en minutes jusqu'à 3 h, au-delà en heures et minutes
+      t += ". Basse mer dans " + (mn <= 180 ? mn + " minutes" : enMots(bm.t - Date.now())) +
+           (typeof bm.h === "number" ? ", à " + metres(bm.h + off()) : "");
+    }
+  }
+  dire(t);
 }
 
 /* ---------- GPS ---------- */
@@ -471,6 +492,7 @@ function tick() {
     lastH = km; dire("Il est " + dh.getHours() + " heures" + (dh.getMinutes() ? " 30" : ""));
   }
   if (Date.now() - trSave > 30000) { trSave = Date.now(); try { localStorage.setItem("tiwal.trace", JSON.stringify(trace)); } catch (e) {} }
+  if (ac && S.annEauM > 0 && !alarme && n - lastEau >= S.annEauM * 60000) { lastEau = n; annonceEau(); }
   if (ac && S.ann > 0 && !alarme && n - lastAnn >= S.ann * 60000) { lastAnn = n; annonce(); }
 }
 
@@ -566,7 +588,7 @@ const wake = async () => { try { lock = await navigator.wakeLock.request("screen
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ac) wake(); });
 function demarre(simu) {
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); bip(1000, .05, 0); } catch (e) {}
-  dire("Tiwal démarré"); lastAnn = Date.now();   // débloque la voix (iPhone) au premier appui
+  dire("Tiwal démarré"); lastAnn = Date.now(); lastEau = Date.now() - S.annEauM * 60000 + 20000;   // 1re hauteur 20 s après le départ   // débloque la voix (iPhone) au premier appui
   wake(); $("start").hidden = true;
   simu ? startSim("Simulation") : startGps();
   setInterval(tick, 1000); tick();
@@ -585,7 +607,9 @@ $("sZ0").onchange = () => { const v = $("sZ0").value.trim(); S.z0 = v === "" ? n
 $("ver").textContent = "Version " + VERSION;
 $("sVolB").value = S.volBip; $("sVolB").oninput = () => { S.volBip = +$("sVolB").value; save(); if (ac) bip(1400, .09, 0); };
 try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {}
-$("sAnnEau").checked = S.annEau; $("sAnnEau").onchange = () => { S.annEau = $("sAnnEau").checked; save(); };
+$("sAnnEauM").value = S.annEauM; $("sAnnEauM").onchange = () => { S.annEauM = +$("sAnnEauM").value || 0; save(); };
+$("sAnnEauBm").checked = S.annEauBm; $("sAnnEauBm").onchange = () => { S.annEauBm = $("sAnnEauBm").checked; save(); };
+$("tEau").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonceEau(); };
 $("tVoix").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonce(); };
 $("tBips").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} for (let i = 0; i < 3; i++) bip(1400, .09, i * .18); };
 $("sVib").checked = S.vib; $("sVib").onchange = () => { S.vib = $("sVib").checked; save(); };
