@@ -33,7 +33,7 @@ main{flex:1;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 96px}
 #vmax{color:var(--mut);font-size:24px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.cell b{display:block;font:600 34px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.cell b{display:block;font:600 clamp(26px,7.5vw,34px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell small{color:var(--mut);font-size:14px}
 .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 button{font:500 16px Barlow,sans-serif;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
@@ -63,6 +63,9 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #alH{font:600 90px/1 "Barlow Condensed",sans-serif;margin:10px 0}
 #alX{font-size:24px;margin:0}
 #msg{min-height:1.5em}
+.mm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px;padding:8px 10px 8px 14px}
+.mm b{font:600 44px/1 "Barlow Condensed",sans-serif}.mm small{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
+.fig.mini{height:104px;margin:0;border:0;border-radius:8px}
 .ac{position:relative;margin:8px 0}
 .ac input{margin-top:4px}
 #lieuL{position:absolute;left:0;right:0;top:100%;z-index:50;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:320px;overflow-y:auto}
@@ -80,11 +83,13 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 <section id="p-nav" class="page on">
   <div class="speed"><div id="vit" class="num">--.-</div><div class="u">nœuds</div></div>
   <div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div>
+  <div class="cell mm">
+    <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
+    <div class="fig mini"><svg id="crbMini" role="img" aria-label="Courbe de marée des 12 prochaines heures"></svg></div>
+  </div>
   <div class="grid">
     <div class="cell"><b id="dNm">0.00</b><small>milles parcourus</small></div>
     <div class="cell"><b id="dKm">0.00</b><small>km parcourus</small></div>
-    <div class="cell"><b id="eau">--</b><small id="eauS">hauteur d'eau</small></div>
-    <div class="cell"><b id="bmR">--</b><small>avant basse mer</small></div>
     <div class="cell"><b id="vent">--</b><small id="ventS">vent</small></div>
     <div class="cell"><b id="vag">--</b><small>hauteur des vagues</small></div>
   </div>
@@ -160,6 +165,9 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   <label class="f">Annoncer aussi la hauteur d'eau<input id="sAnnEau" type="checkbox"></label>
   <label class="f">Annoncer l'heure toutes les 30 mn<input id="sAnnH" type="checkbox"></label>
   <label class="f">Jingle quand le record de vitesse est battu<input id="sRec" type="checkbox"></label>
+  <label class="f">Volume des bips (plus bas = voix plus présente)<input id="sVolB" type="range" min="0.05" max="0.5" step="0.05"></label>
+  <label class="f">« Ding » avant chaque annonce<input id="sDing" type="checkbox"></label>
+  <p class="small">La voix est déjà au maximum que permet le navigateur : monte le volume média du téléphone, et baisse les bips si la voix paraît faible à côté.</p>
   <div class="row"><button id="tVoix">Tester la voix</button><button id="tBips">Tester 3 bips</button></div>
   <p class="small">Les alarmes basse mer et rentrée sonnent (sirène + voix) même si les alertes vitesse sont coupées.</p>
 </section>
@@ -188,7 +196,7 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: 0, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: 0, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -198,8 +206,9 @@ function bip(f, d, at) {
   if (!ac) return;
   const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
   o.type = "square"; o.frequency.value = f;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
-  g.gain.setValueAtTime(0.35, t + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  const vol = Math.max(0.02, Math.min(0.5, S.volBip ?? 0.2));
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.setValueAtTime(vol, t + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
 }
 const vib = p => { try { if (S.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
@@ -245,9 +254,21 @@ function alerte(sens, amp) {
 
 /* ---------- Voix (synthèse vocale du téléphone) ---------- */
 const nb = x => x.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Voix : volume au maximum autorisé (1), voix française la plus nette (Google en priorité), débit un peu ralenti
+function voixFr() {
+  try {
+    const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
+    return v.find(x => /google/i.test(x.name)) || v.find(x => /fr-FR/i.test(x.lang) && !x.localService) || v.find(x => /fr-FR/i.test(x.lang)) || v[0] || null;
+  } catch (e) { return null; }
+}
 function dire(txt, urgent) {
-  try { const u = new SpeechSynthesisUtterance(txt); u.lang = "fr-FR"; u.rate = 1; u.volume = 1;
-    if (urgent) speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  try {
+    const u = new SpeechSynthesisUtterance(txt), v = voixFr();
+    u.lang = "fr-FR"; if (v) u.voice = v; u.rate = 0.92; u.pitch = 1.05; u.volume = 1;
+    if (urgent) speechSynthesis.cancel();
+    if (!urgent && S.ding !== false) { bip(1568, .07, 0); bip(2093, .1, .09); setTimeout(() => speechSynthesis.speak(u), 280); }   // « ding » d'attention
+    else speechSynthesis.speak(u);
+  } catch (e) {}
 }
 /* Jingle de record : arpège montant do-mi-sol-do */
 function jingle() { [523, 659, 784, 1047].forEach((f, i) => bip(f, i < 3 ? .12 : .35, i * .13)); }
@@ -377,7 +398,8 @@ function rendMaree() {
   const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = e ? (e.sens > 0 ? "l'eau monte" : "l'eau baisse") : "hauteur d'eau";
   $("eau").textContent = eauTxt; $("eauS").textContent = sensTxt;
   $("mEau").textContent = eauTxt; $("mEauS").textContent = sensTxt;
-  $("bmR").textContent = bm ? fmtReste(bm.t - Date.now()) : "--";
+  $("bmR2").textContent = bm ? "BM dans " + fmtReste(bm.t - Date.now()) : "";
+  courbe($("crbMini"), 2, 10, true);
   $("mLieu").textContent = S.marees.length ? (S.lieu || "Marées saisies") : "Aucune marée saisie";
   $("mPm").textContent = pm ? hhmm(pm.t) : "--:--";
   $("mPmH").textContent = pm ? "pleine mer · " + (pm.h + off()).toFixed(1) + " m" : "pleine mer";
@@ -398,28 +420,30 @@ function rendMaree() {
       $("vag").textContent = mt.w[i] != null ? mt.w[i].toFixed(1) + " m" : "--";
     }
   }
-  if ($("p-maree").classList.contains("on")) courbe();
+  if ($("p-maree").classList.contains("on")) courbe($("crb"), 3, 9, false);
 }
-function courbe() {
-  const s = $("crb"), W = s.clientWidth, H = s.clientHeight, now = Date.now(), t1 = now - 3 * 3.6e6, t2 = now + 9 * 3.6e6;
+function courbe(s, avant, apres, petit) {
+  if (!s || !s.clientWidth) return;
+  const W = s.clientWidth, H = s.clientHeight, now = Date.now(), t1 = now - avant * 3.6e6, t2 = now + apres * 3.6e6, fs = petit ? 11 : 13;
   const pts = [];
   for (let t = t1; t <= t2; t += 600000) { const e = hauteurEau(t); if (e) pts.push([t, e.h]); }
-  if (pts.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="15">Saisis ou télécharge les marées</text>`; return; }
-  const hs = pts.map(p => p[1]), lo = Math.min(...hs) - 0.3, hi = Math.max(...hs) + 0.3, pad = 26;
+  if (pts.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="${petit ? 12 : 15}">${petit ? "Marées : voir Réglages" : "Saisis ou télécharge les marées"}</text>`; return; }
+  const hs = pts.map(p => p[1]), lo = Math.min(...hs) - 0.3, hi = Math.max(...hs) + 0.3, pad = petit ? 16 : 26;
   const X = t => (t - t1) / (t2 - t1) * W, Y = h => pad + (hi - h) / (hi - lo) * (H - 2 * pad);
   const line = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
   let lab = "";
   S.marees.filter(m => m.t > t1 && m.t < t2 && typeof m.h === "number").forEach(m => {
-    const hm = m.h + off(), x = Math.min(W - 40, Math.max(40, X(m.t))), y = m.ty === "PM" ? Y(hm) - 9 : Y(hm) + 18;
-    lab += `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" fill="var(--ink)">${m.ty} ${hhmm(m.t)}</text>`;
+    const hm = m.h + off(), x = Math.min(W - 34, Math.max(34, X(m.t))), y = m.ty === "PM" ? Y(hm) - 5 : Math.min(H - 2, Y(hm) + fs + 4);
+    lab += `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">${m.ty} ${hhmm(m.t)}</text>`;
   });
   const e = hauteurEau(now), xn = X(now);
   s.innerHTML = `<path d="${line}L${X(pts[pts.length - 1][0])} ${H}L${X(pts[0][0])} ${H}Z" fill="var(--seaf)"/>
     <path d="${line}" fill="none" stroke="var(--sea)" stroke-width="2.5"/>
     <line x1="${xn}" x2="${xn}" y1="0" y2="${H}" stroke="var(--ink)" stroke-dasharray="4 4"/>
-    ${e ? `<circle cx="${xn}" cy="${Y(e.h)}" r="6" fill="var(--sea)" stroke="var(--card)" stroke-width="2"/>` : ""}${lab}`;
+    ${e ? `<circle cx="${xn}" cy="${Y(e.h)}" r="${petit ? 5 : 6}" fill="var(--sea)" stroke="var(--card)" stroke-width="2"/>` : ""}${lab}`;
 }
-new ResizeObserver(courbe).observe($("crb"));
+new ResizeObserver(() => courbe($("crb"), 3, 9, false)).observe($("crb"));
+new ResizeObserver(() => courbe($("crbMini"), 2, 10, true)).observe($("crbMini"));
 function tick() {
   const n = Date.now();
   $("hHeure").textContent = hhmm(n);
@@ -538,7 +562,9 @@ $("goSim").onclick = () => demarre(true);
 const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sSeuil", "seuil", Number], ["sFen", "fen", Number], ["sZ0", "z0", Number], ["sAnn", "ann", Number]];
 champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
 $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
-["sAnnH:annH", "sRec:rec"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
+["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
+$("sVolB").value = S.volBip; $("sVolB").oninput = () => { S.volBip = +$("sVolB").value; save(); if (ac) bip(1400, .09, 0); };
+try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {}
 $("sAnnEau").checked = S.annEau; $("sAnnEau").onchange = () => { S.annEau = $("sAnnEau").checked; save(); };
 $("tVoix").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonce(); };
 $("tBips").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} for (let i = 0; i < 3; i++) bip(1400, .09, i * .18); };
