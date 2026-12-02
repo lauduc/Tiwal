@@ -63,6 +63,12 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #alH{font:600 90px/1 "Barlow Condensed",sans-serif;margin:10px 0}
 #alX{font-size:24px;margin:0}
 #msg{min-height:1.5em}
+.ac{position:relative;margin:8px 0}
+.ac input{margin-top:4px}
+#lieuL{position:absolute;left:0;right:0;top:100%;z-index:50;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:320px;overflow-y:auto}
+#lieuL li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px}
+#lieuL li b{font-weight:600}#lieuL li small{display:block;color:var(--mut);font-size:13px}
+#lieuL li.sel,#lieuL li:hover{background:var(--seaf)}
 #carte{height:min(56vh,520px);border-radius:12px;border:1px solid var(--line);margin-bottom:12px;background:var(--seaf)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:10px}
 .leg i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
@@ -132,8 +138,12 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 
   <h3>Marées et vent automatiques (internet)</h3>
   <p class="small">Chargés tout seuls depuis ta position GPS au démarrage, puis toutes les heures. Gardés dans le téléphone pour la navigation sans réseau.</p>
-  <label class="f">Lieu (port, plage)<input id="lieuQ" type="text" placeholder="La Rochelle"></label>
-  <div class="row"><button id="lieuGo" class="pri">Charger ce lieu</button><button id="posGo">Ma position GPS</button></div>
+  <div class="ac">
+    <label for="lieuQ" class="small">Lieu (port, plage, ville)</label>
+    <input id="lieuQ" type="search" placeholder="Tape les premières lettres : La Roch…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="lieuL" aria-expanded="false">
+    <ul id="lieuL" role="listbox" hidden></ul>
+  </div>
+  <div class="row"><button id="posGo">Ma position GPS</button></div>
   <label class="f">Niveau moyen au-dessus du zéro des cartes (m)<input id="sZ0" type="number" step="0.1" min="0" max="10" inputmode="decimal"></label>
   <p class="small">0 = hauteurs par rapport au niveau moyen de la mer. Mets la valeur de ton port (annuaire SHOM) pour lire la hauteur d'eau comme dans l'annuaire.</p>
   <p id="msg" class="note" aria-live="polite"></p>
@@ -589,15 +599,48 @@ async function charge(lat, lng, nom) {
   } catch (e) { $("msg").textContent = "Échec du chargement : " + e.message + ". Les dernières données restent utilisées."; }
   enCharge = false;
 }
-$("lieuGo").onclick = async () => {
-  const q = $("lieuQ").value.trim(); if (!q) { $("msg").textContent = "Tape le nom d'un port ou d'une ville."; return; }
-  try {
-    const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + encodeURIComponent(q));
-    const g = ((await r.json()).results || [])[0];
-    if (!g) { $("msg").textContent = "Lieu introuvable."; return; }
-    charge(g.latitude, g.longitude, g.name + (g.admin2 ? " (" + g.admin2 + ")" : ""));
-  } catch (e) { $("msg").textContent = "Pas de réseau pour chercher le lieu."; }
-};
+/* Recherche de lieu avec propositions au fil de la saisie (Open-Meteo geocoding) + lieux récents */
+let acT = null, acRes = [], acSel = -1, acSeq = 0;
+const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sansAcc = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function acAffiche(list) {
+  acRes = list; acSel = -1;
+  const ul = $("lieuL");
+  if (!list.length) { ul.hidden = true; $("lieuQ").setAttribute("aria-expanded", "false"); return; }
+  ul.innerHTML = list.map((g, i) => `<li role="option" data-i="${i}"><b>${g.recent ? "↺ " : ""}${esc(g.name)}</b><small>${esc([g.admin2, g.admin1, g.country].filter(Boolean).join(" · "))}</small></li>`).join("");
+  ul.hidden = false; $("lieuQ").setAttribute("aria-expanded", "true");
+}
+function acChoisit(i) {
+  const g = acRes[i]; if (!g) return;
+  $("lieuQ").value = g.name; acAffiche([]);
+  const nom = g.name + (g.admin2 && g.admin2 !== g.name ? " (" + g.admin2 + ")" : "");
+  S.recents = [{ name: g.name, admin2: g.admin2, admin1: g.admin1, country: g.country, latitude: g.latitude, longitude: g.longitude }]
+    .concat((S.recents || []).filter(r => r.name !== g.name || r.admin2 !== g.admin2)).slice(0, 6);
+  save(); charge(g.latitude, g.longitude, nom);
+}
+function acCherche() {
+  const q = $("lieuQ").value.trim(), rec = (S.recents || []).filter(r => sansAcc(r.name).startsWith(sansAcc(q))).map(r => Object.assign({ recent: true }, r));
+  if (q.length < 2) return acAffiche(rec);
+  const seq = ++acSeq;
+  fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=fr&name=" + encodeURIComponent(q))
+    .then(r => r.json()).then(j => {
+      if (seq !== acSeq) return;                         // une frappe plus récente a pris le relais
+      const web = (j.results || []).filter(g => !rec.some(r => r.name === g.name && r.admin2 === g.admin2));
+      acAffiche(rec.concat(web).slice(0, 8));
+    }).catch(() => { if (seq === acSeq) acAffiche(rec); });
+}
+$("lieuQ").addEventListener("input", () => { clearTimeout(acT); acT = setTimeout(acCherche, 250); });
+$("lieuQ").addEventListener("focus", acCherche);
+$("lieuQ").addEventListener("keydown", e => {
+  const n = acRes.length; if (!n) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); acSel = (acSel + (e.key === "ArrowDown" ? 1 : n - 1)) % n;
+    [...$("lieuL").children].forEach((li, i) => li.classList.toggle("sel", i === acSel));
+  } else if (e.key === "Enter") { e.preventDefault(); acChoisit(acSel < 0 ? 0 : acSel); }
+  else if (e.key === "Escape") acAffiche([]);
+});
+$("lieuL").addEventListener("pointerdown", e => { const li = e.target.closest("li"); if (li) { e.preventDefault(); acChoisit(+li.dataset.i); } });
+$("lieuQ").addEventListener("blur", () => setTimeout(() => acAffiche([]), 150));
 $("posGo").onclick = () => {
   const p = last || S.lastPos;
   p ? charge(p.lat, p.lon, "Position GPS") : ($("msg").textContent = "Pas encore de position GPS.");
