@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1b2a">
+<title>Tiwal – vitesse et marée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: instrument de bord, net, lisible en plein soleil, aucun décor
+   IDEA: le répétiteur de cockpit : un chiffre géant, des afficheurs secondaires
+   PICTURE: la vitesse géante avec la flèche verte/rouge, et la courbe de marée
+   COLOUR and TYPE: blanc voile, encre marine, vert tribord, rouge bâbord, bleu mer ; Barlow Condensed
+   LAYOUT: une colonne téléphone, onglets en bas au pouce */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#071018);--ink:light-dark(#0d1b2a,#e8eef3);--mut:light-dark(#566475,#8fa1b3);--line:light-dark(#dde2e6,#1d2b38);--card:light-dark(#ffffff,#0d1a26);--up:light-dark(#0a8a3a,#2fd06a);--down:light-dark(#d0021b,#ff5c5c);--sea:light-dark(#0b4f8a,#5aa9ef);--seaf:light-dark(#dcebf8,#0e2a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font:600 20px "Barlow Condensed",sans-serif}
+.gps{font:500 14px Barlow,sans-serif;color:var(--mut)}
+main{flex:1;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 96px}
+.page{display:none}.page.on{display:block}
+.speed{text-align:center;padding:8px 0 0}
+#vit{font:600 clamp(120px,42vw,230px)/0.95 "Barlow Condensed",sans-serif;letter-spacing:-2px}
+.u{font-size:18px;color:var(--mut);margin-top:-4px}
+.trend{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 18px;font:600 30px "Barlow Condensed",sans-serif}
+#fl{width:44px;height:38px}#fl polygon{fill:var(--line)}
+.up #fl polygon{fill:var(--up)}.dn #fl polygon{fill:var(--down)}
+.up #delta{color:var(--up)}.dn #delta{color:var(--down)}
+#vmax{color:var(--mut);font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.cell b{display:block;font:600 34px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.cell small{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{font:500 16px Barlow,sans-serif;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.off{color:var(--down);border-color:var(--down)}
+.sim{margin-top:16px;padding:12px 14px;border:1px dashed var(--sea);border-radius:12px}
+.sim input{width:100%}
+h2{font:600 26px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 10px}
+h3{font:600 20px "Barlow Condensed",sans-serif;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+h3:first-child{border:0;margin-top:4px}
+.fig{position:relative;height:200px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note,.small{color:var(--mut);font-size:14px}
+label.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;align-items:center;gap:10px;margin:8px 0}
+input{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:9;padding:24px;text-align:center}
+.ov>div{max-width:420px;width:100%}
+.ov h1{font:600 64px/1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.ov button{width:100%;margin-top:12px;min-height:56px;font-size:18px}
+.ov[hidden]{display:none}
+.al.inv{background:var(--ink);color:var(--bg)}
+.al.inv button{background:var(--bg);color:var(--ink)}
+#alH{font:600 90px/1 "Barlow Condensed",sans-serif;margin:10px 0}
+#alX{font-size:24px;margin:0}
+#msg{min-height:1.5em}
+</style>
+</head>
+<body>
+<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span></header>
+<main>
+<section id="p-nav" class="page on">
+  <div class="speed"><div id="vit" class="num">--.-</div><div class="u">nœuds</div></div>
+  <div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div>
+  <div class="grid">
+    <div class="cell"><b id="dNm">0.00</b><small>milles parcourus</small></div>
+    <div class="cell"><b id="dKm">0.00</b><small>km parcourus</small></div>
+    <div class="cell"><b id="eau">--</b><small id="eauS">hauteur d'eau</small></div>
+    <div class="cell"><b id="bmR">--</b><small>avant basse mer</small></div>
+  </div>
+  <div class="row"><button id="bMuet">Alertes vitesse : actives</button><button id="bRaz">Remise à zéro</button></div>
+  <div id="sim" class="sim" hidden>
+    <label for="simV">Simulation : vitesse <output id="simO" class="num">5.0</output> nds</label>
+    <input type="range" id="simV" min="0" max="12" step="0.1" value="5">
+    <div class="small">Déplace le curseur pour accélérer ou ralentir et entendre les alertes.</div>
+  </div>
+</section>
+
+<section id="p-maree" class="page">
+  <h2 id="mLieu">Aucune marée saisie</h2>
+  <div class="fig"><svg id="crb" role="img" aria-label="Courbe de marée"></svg></div>
+  <div class="grid">
+    <div class="cell"><b id="mPm">--:--</b><small id="mPmH">pleine mer</small></div>
+    <div class="cell"><b id="mBm">--:--</b><small id="mBmH">basse mer</small></div>
+    <div class="cell"><b id="mEau">--</b><small id="mEauS">hauteur d'eau</small></div>
+    <div class="cell"><b id="mCoef">--</b><small>coefficient</small></div>
+  </div>
+  <p class="note">Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).</p>
+</section>
+
+<section id="p-reg" class="page">
+  <h3>Alarmes</h3>
+  <label class="f">Alarme avant basse mer (mn, 0 = off)<input id="sAlBm" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
+  <label class="f">Heure de rentrée<input id="sRent" type="time"></label>
+  <div class="row"><button id="tBm">Tester basse mer</button><button id="tRent">Tester rentrée</button></div>
+
+  <h3>Saisie manuelle des marées</h3>
+  <label class="f">Pleine mer — heure<input id="mPmT" type="time"></label>
+  <label class="f">Pleine mer — hauteur (m)<input id="mPmV" type="number" step="0.1" min="0" max="15" inputmode="decimal"></label>
+  <label class="f">Basse mer — heure<input id="mBmT" type="time"></label>
+  <label class="f">Basse mer — hauteur (m)<input id="mBmV" type="number" step="0.1" min="0" max="15" inputmode="decimal"></label>
+  <label class="f">Coefficient<input id="mCo" type="number" min="20" max="120" inputmode="numeric"></label>
+  <div class="row"><button id="mOk" class="pri">Enregistrer</button><button id="mEx">Remplir un exemple</button></div>
+
+  <h3>Téléchargement (Stormglass)</h3>
+  <label class="f">Clé API Stormglass<input id="sgKey" type="password" autocomplete="off"></label>
+  <label class="f">Nom du lieu<input id="sgN" type="text" placeholder="La Rochelle"></label>
+  <label class="f">Latitude<input id="sgLat" type="number" step="0.001" inputmode="decimal" placeholder="46.153"></label>
+  <label class="f">Longitude<input id="sgLng" type="number" step="0.001" inputmode="decimal" placeholder="-1.153"></label>
+  <div class="row"><button id="sgPos">Ma position</button><button id="sgGo" class="pri">Télécharger 3 jours</button></div>
+  <p id="msg" class="note" aria-live="polite"></p>
+
+  <h3>Alertes vitesse</h3>
+  <label class="f">Seuil de variation (nds)<input id="sSeuil" type="number" step="0.1" min="0.1" max="2" inputmode="decimal"></label>
+  <label class="f">Comparer à il y a (s)<input id="sFen" type="number" min="2" max="20" inputmode="numeric"></label>
+  <label class="f">Son<input id="sSon" type="checkbox"></label>
+  <label class="f">Vibration (Android)<input id="sVib" type="checkbox"></label>
+  <p class="small">Accélère : bip-bip aigu. Ralentit : bip long grave. Variation forte (3× le seuil) : un bip de plus.</p>
+</section>
+</main>
+
+<nav class="tabs"><button data-p="nav" class="on">Vitesse</button><button data-p="maree">Marée</button><button data-p="reg">Réglages</button></nav>
+
+<div id="start" class="ov"><div>
+  <h1>Tiwal</h1>
+  <p>Vitesse en nœuds, tendance au son et à la vibration, distance, marée et alarmes.</p>
+  <button id="go" class="pri">Démarrer avec le GPS</button>
+  <button id="goSim">Essayer en simulation</button>
+  <p class="small">Garde l'écran allumé et l'appli au premier plan : un navigateur en arrière-plan coupe le GPS et le son.</p>
+</div></div>
+
+<div id="al" class="ov al" hidden><div>
+  <h1 id="alT">BASSE MER</h1><div id="alH" class="num">--:--</div><p id="alX"></p>
+  <button id="alOk" class="pri">OK</button>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const d2 = n => String(n).padStart(2, "0");
+const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
+const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
+const KEY = "voile.cfg";
+let S = { seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", key: "", lat: "", lng: "", manuel: false, alFaite: 0 };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- Son et vibration ---------- */
+let ac = null;
+function bip(f, d, at) {
+  if (!ac) return;
+  const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
+  o.type = "square"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+  g.gain.setValueAtTime(0.35, t + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const vib = p => { try { if (S.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+
+/* ---------- Vitesse, tendance, distance ---------- */
+let lisse = null, hist = [], delta = 0, tend = 0, vmax = 0, muet = false, dernier = 0;
+let distKm = 0, t0 = null, tPrev = null, gpsTxt = "GPS arrêté", sim = false;
+function onSpeed(kn, now) {
+  if (t0 === null) t0 = now;
+  if (tPrev && kn > 0.3) distKm += kn * 1.852 * Math.min((now - tPrev) / 3.6e6, 5 / 3600);
+  tPrev = now;
+  lisse = lisse === null ? kn : lisse * 0.6 + kn * 0.4;
+  if (lisse > vmax) vmax = lisse;
+  hist.push([now, lisse]);
+  while (hist.length > 1 && now - hist[1][0] >= S.fen * 1000) hist.shift();
+  if (now - hist[0][0] >= S.fen * 1000 - 500) {
+    delta = lisse - hist[0][1];
+    tend = delta > S.seuil ? 1 : delta < -S.seuil ? -1 : 0;
+    if (tend) alerte(tend, Math.abs(delta));
+  }
+  rendNav();
+}
+function alerte(sens, amp) {
+  if (muet || alarme || lisse < 0.5) return;
+  const now = Date.now(); if (now - dernier < 3000) return; dernier = now;
+  const fort = amp > S.seuil * 3;
+  if (sens > 0) {
+    if (S.son) { bip(1400, .09, 0); bip(1400, .09, .18); if (fort) bip(1400, .09, .36); }
+    vib(fort ? [80, 100, 80, 100, 80] : [80, 100, 80]);
+  } else {
+    if (S.son) { bip(440, .45, 0); if (fort) bip(440, .45, .6); }
+    vib(fort ? [500, 200, 500] : [500]);
+  }
+}
+
+/* ---------- GPS ---------- */
+let last = null, gpsId = null, simIv = null;
+const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r;
+  const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+function startGps() {
+  if (!navigator.geolocation) return startSim("Pas de GPS dans ce navigateur : simulation");
+  gpsTxt = "Recherche GPS…";
+  gpsId = navigator.geolocation.watchPosition(p => {
+    const c = p.coords, now = p.timestamp || Date.now(), cur = { lat: c.latitude, lon: c.longitude, t: now };
+    let v = c.speed;
+    if ((v === null || isNaN(v)) && last && now > last.t) v = hav(last, cur) / ((now - last.t) / 1000);
+    last = cur; S.lastPos = { lat: cur.lat, lon: cur.lon };
+    gpsTxt = "GPS ±" + Math.round(c.accuracy) + " m";
+    if (v !== null && !isNaN(v)) onSpeed(v * 1.943844, now);
+  }, e => startSim(e.code === 1 ? "GPS refusé : simulation" : "GPS indisponible : simulation"),
+  { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+}
+function startSim(txt) {
+  if (gpsId !== null) { navigator.geolocation.clearWatch(gpsId); gpsId = null; }
+  sim = true; gpsTxt = txt || "Simulation"; $("sim").hidden = false;
+  clearInterval(simIv);
+  simIv = setInterval(() => onSpeed(Math.max(0, +$("simV").value + (Math.random() - 0.5) * 0.15), Date.now()), 1000);
+}
+$("simV").oninput = () => $("simO").textContent = (+$("simV").value).toFixed(1);
+
+/* ---------- Marées ---------- */
+const prochaine = ty => S.marees.filter(m => m.ty === ty && m.t > Date.now()).sort((a, b) => a.t - b.t)[0];
+const DOUZ = [0, 1, 3, 6, 9, 11, 12];
+function hauteurEau(t) {
+  const l = S.marees.filter(m => typeof m.h === "number").sort((a, b) => a.t - b.t);
+  for (let i = 0; i < l.length - 1; i++) {
+    const a = l[i], b = l[i + 1];
+    if (a.t <= t && b.t > t) {
+      if (a.ty === b.ty) return null;
+      const x = 6 * (t - a.t) / (b.t - a.t), k = Math.min(5, Math.floor(x));
+      const cum = DOUZ[k] + (DOUZ[k + 1] - DOUZ[k]) * (x - k);
+      return { h: a.h + (b.h - a.h) * cum / 12, sens: b.h > a.h ? 1 : -1 };
+    }
+  }
+  return null;
+}
+function genere(pmT, pmH, bmT, bmH, coef) {
+  const at = s => { const [h, m] = s.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0);
+    if (d.getTime() < Date.now() - 3600000) d.setTime(d.getTime() + 86400000); return d.getTime(); };
+  const P = 745 * 60000, tp = at(pmT), tb = at(bmT), out = [];
+  for (let i = -1; i < 4; i++) { out.push({ t: tp + i * P, ty: "PM", h: pmH, c: coef }); out.push({ t: tb + i * P, ty: "BM", h: bmH }); }
+  return out;
+}
+
+/* ---------- Alarmes ---------- */
+let alarme = null, minPrec = null;
+function verifAlarmes() {
+  if (alarme) return;
+  const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+  if (S.rent) {
+    const [h, mi] = S.rent.split(":").map(Number), r = h * 60 + mi;
+    if (minPrec !== null && minPrec < r && m >= r) { minPrec = m; return lance("RENTRÉE", Date.now(), "Il est l'heure de rentrer"); }
+  }
+  minPrec = m;
+  const bm = prochaine("BM");
+  if (bm && S.alBm > 0 && bm.t - Date.now() <= S.alBm * 60000 && S.alFaite !== bm.t) {
+    S.alFaite = bm.t; save(); lance("BASSE MER", bm.t, null);
+  }
+}
+function lance(titre, t, texte) {
+  let n = 0;
+  $("alT").textContent = titre; $("alH").textContent = hhmm(t); $("al").hidden = false;
+  const maj = () => { $("alX").textContent = texte || "dans " + fmtReste(t - Date.now()); };
+  maj();
+  alarme = setInterval(() => {
+    $("al").classList.toggle("inv"); maj();
+    if (n % 4 === 0) { if (S.son) { bip(880, .25, 0); bip(660, .25, .3); } vib([300, 150, 300]); }
+    if (++n > 120) stop();
+  }, 500);
+}
+function stop() { clearInterval(alarme); alarme = null; $("al").hidden = true; $("al").classList.remove("inv"); }
+$("alOk").onclick = stop;
+
+/* ---------- Affichage ---------- */
+function rendNav() {
+  $("vit").textContent = lisse === null ? "--.-" : lisse.toFixed(1);
+  $("tr").className = "trend" + (tend > 0 ? " up" : tend < 0 ? " dn" : "");
+  $("fl").querySelector("polygon").setAttribute("points", tend < 0 ? "22,36 2,2 42,2" : "22,2 2,36 42,36");
+  $("delta").textContent = (delta >= 0 ? "+" : "") + delta.toFixed(1);
+  $("vmax").textContent = "max " + vmax.toFixed(1);
+  $("dNm").textContent = (distKm / 1.852).toFixed(2);
+  $("dKm").textContent = distKm.toFixed(2);
+}
+function rendMaree() {
+  const pm = prochaine("PM"), bm = prochaine("BM"), e = hauteurEau(Date.now());
+  const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = e ? (e.sens > 0 ? "l'eau monte" : "l'eau baisse") : "hauteur d'eau";
+  $("eau").textContent = eauTxt; $("eauS").textContent = sensTxt;
+  $("mEau").textContent = eauTxt; $("mEauS").textContent = sensTxt;
+  $("bmR").textContent = bm ? fmtReste(bm.t - Date.now()) : "--";
+  $("mLieu").textContent = S.marees.length ? (S.lieu || "Marées saisies") : "Aucune marée saisie";
+  $("mPm").textContent = pm ? hhmm(pm.t) : "--:--";
+  $("mPmH").textContent = pm ? "pleine mer · " + pm.h.toFixed(1) + " m" : "pleine mer";
+  $("mBm").textContent = bm ? hhmm(bm.t) : "--:--";
+  $("mBmH").textContent = bm ? "basse mer · " + bm.h.toFixed(1) + " m" : "basse mer";
+  $("mCoef").textContent = pm && pm.c ? (S.manuel ? "" : "~") + pm.c : "--";
+  if ($("p-maree").classList.contains("on")) courbe();
+}
+function courbe() {
+  const s = $("crb"), W = s.clientWidth, H = s.clientHeight, now = Date.now(), t1 = now - 3 * 3.6e6, t2 = now + 9 * 3.6e6;
+  const pts = [];
+  for (let t = t1; t <= t2; t += 600000) { const e = hauteurEau(t); if (e) pts.push([t, e.h]); }
+  if (pts.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="15">Saisis ou télécharge les marées</text>`; return; }
+  const hs = pts.map(p => p[1]), lo = Math.min(...hs) - 0.3, hi = Math.max(...hs) + 0.3, pad = 26;
+  const X = t => (t - t1) / (t2 - t1) * W, Y = h => pad + (hi - h) / (hi - lo) * (H - 2 * pad);
+  const line = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+  let lab = "";
+  S.marees.filter(m => m.t > t1 && m.t < t2 && typeof m.h === "number").forEach(m => {
+    const x = Math.min(W - 40, Math.max(40, X(m.t))), y = m.ty === "PM" ? Y(m.h) - 9 : Y(m.h) + 18;
+    lab += `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" fill="var(--ink)">${m.ty} ${hhmm(m.t)}</text>`;
+  });
+  const e = hauteurEau(now), xn = X(now);
+  s.innerHTML = `<path d="${line}L${X(pts[pts.length - 1][0])} ${H}L${X(pts[0][0])} ${H}Z" fill="var(--seaf)"/>
+    <path d="${line}" fill="none" stroke="var(--sea)" stroke-width="2.5"/>
+    <line x1="${xn}" x2="${xn}" y1="0" y2="${H}" stroke="var(--ink)" stroke-dasharray="4 4"/>
+    ${e ? `<circle cx="${xn}" cy="${Y(e.h)}" r="6" fill="var(--sea)" stroke="var(--card)" stroke-width="2"/>` : ""}${lab}`;
+}
+new ResizeObserver(courbe).observe($("crb"));
+function tick() {
+  const n = Date.now();
+  $("hHeure").textContent = hhmm(n);
+  if (t0 !== null) { const s = Math.floor((n - t0) / 1000); $("hDuree").textContent = Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) + ":" + d2(s % 60); }
+  $("hGps").textContent = gpsTxt;
+  verifAlarmes(); rendMaree();
+}
+
+/* ---------- Commandes ---------- */
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+  rendMaree();
+});
+$("bMuet").onclick = () => { muet = !muet; $("bMuet").textContent = "Alertes vitesse : " + (muet ? "coupées" : "actives"); $("bMuet").classList.toggle("off", muet); };
+$("bRaz").onclick = () => { distKm = 0; vmax = 0; t0 = null; tPrev = null; $("hDuree").textContent = "0:00:00"; rendNav(); };
+let lock = null;
+const wake = async () => { try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ac) wake(); });
+function demarre(simu) {
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); bip(1000, .05, 0); } catch (e) {}
+  wake(); $("start").hidden = true;
+  simu ? startSim("Simulation") : startGps();
+  setInterval(tick, 1000); tick();
+}
+$("go").onclick = () => demarre(false);
+$("goSim").onclick = () => demarre(true);
+
+/* Réglages liés aux champs */
+const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sSeuil", "seuil", Number], ["sFen", "fen", Number],
+  ["sgKey", "key", String], ["sgN", "lieu", String], ["sgLat", "lat", String], ["sgLng", "lng", String]];
+champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
+$("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
+$("sVib").checked = S.vib; $("sVib").onchange = () => { S.vib = $("sVib").checked; save(); };
+$("tBm").onclick = () => lance("BASSE MER", Date.now() + (S.alBm || 30) * 60000, null);
+$("tRent").onclick = () => lance("RENTRÉE", Date.now(), "Il est l'heure de rentrer");
+
+$("mEx").onclick = () => {
+  const p = new Date(Date.now() + 2 * 3.6e6), b = new Date(p.getTime() + 372 * 60000);
+  $("mPmT").value = d2(p.getHours()) + ":" + d2(p.getMinutes()); $("mPmV").value = "5.2";
+  $("mBmT").value = d2(b.getHours()) + ":" + d2(b.getMinutes()); $("mBmV").value = "1.1"; $("mCo").value = "85";
+};
+$("mOk").onclick = () => {
+  const ok = $("mPmT").value && $("mBmT").value && $("mPmV").value !== "" && $("mBmV").value !== "";
+  if (!ok) { $("msg").textContent = "Remplis les heures et hauteurs de pleine et basse mer."; return; }
+  S.marees = genere($("mPmT").value, +$("mPmV").value, $("mBmT").value, +$("mBmV").value, +$("mCo").value || null);
+  S.manuel = true; S.alFaite = 0; S.lieu = S.lieu || "Saisie manuelle"; save(); rendMaree();
+  $("msg").textContent = "Marées enregistrées. Les suivantes sont calculées à +12 h 25.";
+};
+$("sgPos").onclick = () => {
+  if (last || S.lastPos) { const p = last || S.lastPos; $("sgLat").value = p.lat.toFixed(3); $("sgLng").value = p.lon.toFixed(3); $("sgLat").onchange(); $("sgLng").onchange(); }
+  else $("msg").textContent = "Pas encore de position GPS.";
+};
+$("sgGo").onclick = async () => {
+  if (!S.key || S.lat === "" || S.lng === "") { $("msg").textContent = "Il faut la clé, la latitude et la longitude."; return; }
+  $("msg").textContent = "Téléchargement…";
+  const st = Math.floor(Date.now() / 1000) - 43200, en = st + 3 * 86400;
+  const u = (la, ln, d) => `https://api.stormglass.io/v2/tide/extremes/point?lat=${la}&lng=${ln}&start=${st}&end=${en}&datum=${d}`;
+  const h = { headers: { Authorization: S.key } };
+  try {
+    const [a, b] = await Promise.all([fetch(u(S.lat, S.lng, "MLLW"), h), fetch(u(48.383, -4.495, "MSL"), h)]);
+    if (!a.ok || !b.ok) throw new Error("réponse " + (a.ok ? b.status : a.status));
+    const loc = (await a.json()).data, brest = (await b.json()).data.filter(x => x.type === "high")
+      .map(x => ({ t: Date.parse(x.time), c: Math.round(100 * x.height / 3.05) }));
+    S.marees = loc.map(x => {
+      const m = { t: Date.parse(x.time), ty: x.type === "high" ? "PM" : "BM", h: Math.round(x.height * 10) / 10 };
+      if (m.ty === "PM" && brest.length) m.c = brest.reduce((p, q) => Math.abs(q.t - m.t) < Math.abs(p.t - m.t) ? q : p).c;
+      return m;
+    });
+    S.manuel = false; S.alFaite = 0; save(); rendMaree();
+    $("msg").textContent = S.marees.length + " marées chargées pour 3 jours.";
+  } catch (e) { $("msg").textContent = "Échec du téléchargement (" + e.message + "). Vérifie la clé ou utilise la saisie manuelle."; }
+};
+rendNav(); tick();
+}
+</script>
+</body>
+</html>
