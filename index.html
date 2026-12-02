@@ -150,7 +150,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   </div>
   <div class="row"><button id="posGo">Ma position GPS</button></div>
   <label class="f">Niveau moyen au-dessus du zéro des cartes (m)<input id="sZ0" type="number" step="0.1" min="0" max="10" inputmode="decimal"></label>
-  <p class="small">0 = hauteurs par rapport au niveau moyen de la mer. Mets la valeur de ton port (annuaire SHOM) pour lire la hauteur d'eau comme dans l'annuaire.</p>
+  <p class="small">Laisse vide : l'appli l'estime toute seule à partir du marnage et du coefficient (± 30 cm environ). Pour être exact, mets la valeur de ton port (annuaire SHOM).</p>
   <p id="msg" class="note" aria-live="polite"></p>
 
   <h3>Alertes vitesse</h3>
@@ -196,7 +196,7 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: 0, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -317,7 +317,19 @@ $("simV").oninput = () => $("simO").textContent = (+$("simV").value).toFixed(1);
 
 /* ---------- Marées ---------- */
 const prochaine = ty => S.marees.filter(m => m.ty === ty && m.t > Date.now()).sort((a, b) => a.t - b.t)[0];
-const off = () => S.src === "auto" ? (+S.z0 || 0) : 0;      // décalage zéro des cartes (données internet)
+// Décalage niveau moyen -> zéro des cartes (données internet, données en « niveau moyen ») :
+// valeur saisie par l'utilisateur, sinon estimation automatique
+const off = () => S.src !== "auto" ? 0 : (S.z0 !== null && S.z0 !== "" && !isNaN(S.z0) ? +S.z0 : (S.z0est || 0));
+// Estimation : demi-marnage ramené au coefficient 120 (plus grande marée) + 0,35 m de marge sous les plus basses mers
+function estimeZ0() {
+  const l = S.marees.slice().sort((a, b) => a.t - b.t), r = [];
+  l.forEach((m, i) => {
+    if (m.ty !== "PM" || !m.c) return;
+    const bm = [l[i - 1], l[i + 1]].filter(x => x && x.ty === "BM");
+    bm.forEach(b => r.push((m.h - b.h) * 120 / m.c));
+  });
+  return r.length ? Math.round((r.reduce((a, b) => a + b, 0) / r.length / 2 + 0.35) * 10) / 10 : null;
+}
 const DOUZ = [0, 1, 3, 6, 9, 11, 12];
 function hauteurEau(t) {
   // Données internet : vraie courbe heure par heure (interpolée)
@@ -395,7 +407,7 @@ function rendNav() {
 }
 function rendMaree() {
   const pm = prochaine("PM"), bm = prochaine("BM"), e = hauteurEau(Date.now());
-  const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = e ? (e.sens > 0 ? "l'eau monte" : "l'eau baisse") : "hauteur d'eau";
+  const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = "hauteur d'eau" + (e ? (e.sens > 0 ? " ▲" : " ▼") : "");
   $("eau").textContent = eauTxt; $("eauS").textContent = sensTxt;
   $("mEau").textContent = eauTxt; $("mEauS").textContent = sensTxt;
   $("bmR2").textContent = bm ? "BM dans " + fmtReste(bm.t - Date.now()) : "";
@@ -407,7 +419,7 @@ function rendMaree() {
   $("mBmH").textContent = bm ? "basse mer · " + (bm.h + off()).toFixed(1) + " m" : "basse mer";
   $("mCoef").textContent = pm && pm.c ? (S.src === "auto" ? "~" : "") + pm.c : "--";
   $("mNote").textContent = S.src === "auto"
-    ? "Courbe heure par heure Open-Meteo, mise à jour " + hhmm(S.maj) + (S.z0 ? "." : ", hauteurs par rapport au niveau moyen.") + " Indicatif : ne remplace pas l'annuaire SHOM."
+    ? "Courbe heure par heure Open-Meteo, mise à jour " + hhmm(S.maj) + (", hauteurs au-dessus du zéro des cartes (" + (S.z0 !== null && S.z0 !== "" ? "niveau moyen saisi : " : "niveau moyen estimé : ") + nb(off()) + " m). Heures en heure locale.") + " Indicatif : ne remplace pas l'annuaire SHOM."
     : "Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).";
   const mt = S.meteo, n = Date.now();
   if (mt && mt.t.length) {
@@ -559,10 +571,12 @@ $("go").onclick = () => demarre(false);
 $("goSim").onclick = () => demarre(true);
 
 /* Réglages liés aux champs */
-const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sSeuil", "seuil", Number], ["sFen", "fen", Number], ["sZ0", "z0", Number], ["sAnn", "ann", Number]];
+const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sSeuil", "seuil", Number], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
 champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
 $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
 ["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
+$("sZ0").value = S.z0 ?? ""; $("sZ0").placeholder = S.z0est ? "auto ≈ " + S.z0est : "auto";
+$("sZ0").onchange = () => { const v = $("sZ0").value.trim(); S.z0 = v === "" ? null : +v.replace(",", "."); save(); rendMaree(); };
 $("sVolB").value = S.volBip; $("sVolB").oninput = () => { S.volBip = +$("sVolB").value; save(); if (ac) bip(1400, .09, 0); };
 try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {}
 $("sAnnEau").checked = S.annEau; $("sAnnEau").onchange = () => { S.annEau = $("sAnnEau").checked; save(); };
@@ -619,8 +633,9 @@ async function charge(lat, lng, nom) {
     const w = {}; j1.hourly.time.forEach((t, i) => w[t] = j1.hourly.wave_height[i]);
     S.meteo = { t: j3.hourly.time.map(t => t * 1000), v: j3.hourly.wind_speed_10m, d: j3.hourly.wind_direction_10m,
                 g: j3.hourly.wind_gusts_10m, w: j3.hourly.time.map(t => w[t] ?? null) };
+    S.z0est = estimeZ0();
     Object.assign(S, { curve: c, src: "auto", pos: { lat: +lat, lng: +lng }, maj: Date.now(), lieu: nom, alFaite: 0 });
-    save(); rendMaree();
+    save(); rendMaree(); $("sZ0").placeholder = S.z0est ? "auto ≈ " + S.z0est : "auto";
     $("msg").textContent = nom + " : " + S.marees.length + " marées et le vent chargés (" + hhmm(Date.now()) + ").";
   } catch (e) { $("msg").textContent = "Échec du chargement : " + e.message + ". Les dernières données restent utilisées."; }
   enCharge = false;
