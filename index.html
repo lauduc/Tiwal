@@ -169,6 +169,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   <label class="f">« Ding » avant chaque annonce<input id="sDing" type="checkbox"></label>
   <p class="small">La voix est déjà au maximum que permet le navigateur : monte le volume média du téléphone, et baisse les bips si la voix paraît faible à côté.</p>
   <div class="row"><button id="tVoix">Tester la voix</button><button id="tBips">Tester 3 bips</button></div>
+  <p class="small" id="ver"></p>
   <p class="small">Les alarmes basse mer et rentrée sonnent (sirène + voix) même si les alertes vitesse sont coupées.</p>
 </section>
 </main>
@@ -198,6 +199,9 @@ const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m
 const KEY = "voile.cfg";
 let S = { volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+// Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
+if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
+const VERSION = "2026-12-02 12h45";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Son et vibration ---------- */
@@ -571,12 +575,14 @@ $("go").onclick = () => demarre(false);
 $("goSim").onclick = () => demarre(true);
 
 /* Réglages liés aux champs */
+if (S.src === "auto" && !S.z0est) { S.z0est = estimeZ0(); save(); }   // données chargées par une ancienne version
 const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sSeuil", "seuil", Number], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
 champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
 $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
 ["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
 $("sZ0").value = S.z0 ?? ""; $("sZ0").placeholder = S.z0est ? "auto ≈ " + S.z0est : "auto";
 $("sZ0").onchange = () => { const v = $("sZ0").value.trim(); S.z0 = v === "" ? null : +v.replace(",", "."); save(); rendMaree(); };
+$("ver").textContent = "Version " + VERSION;
 $("sVolB").value = S.volBip; $("sVolB").oninput = () => { S.volBip = +$("sVolB").value; save(); if (ac) bip(1400, .09, 0); };
 try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {}
 $("sAnnEau").checked = S.annEau; $("sAnnEau").onchange = () => { S.annEau = $("sAnnEau").checked; save(); };
