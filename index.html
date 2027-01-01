@@ -187,8 +187,9 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <label class="f">Téléphone mobile<input id="sUrgT" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
   <p class="small" id="urgMsg" aria-live="polite"></p>
   <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge Mayday, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
-  <label class="f">Commande vocale du Mayday (essai)<input id="sVoc" type="checkbox"></label>
-  <p class="small">Dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
+  <label class="f">Commande vocale (essai)<input id="sVoc" type="checkbox"></label>
+  <p class="small">Dis « vitesse », « heure » ou « distance » et l'appli te répond à voix haute, dans l'unité choisie.</p>
+  <p class="small">En urgence, dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
   <h3>Alarmes</h3>
   <label class="f">Alarme avant basse mer (mn, 0 = off)<input id="sAlBm" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
@@ -289,7 +290,7 @@ let S = { voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ve
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 18h20";
+const VERSION = "2027-01-01 18h40";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -831,6 +832,17 @@ function vocEcoute() {
   r.onend = () => { if (r !== rec) return; rec = null; vocOk = false; vocApres = Math.max(vocApres, Date.now() + (Date.now() - vocDebut < 1000 ? 3000 : 200)); rendVoc(); };
   try { r.start(); } catch (e) { rec = null; vocErr = "micro indisponible"; vocApres = Date.now() + 10000; rendVoc(); }
 }
+// Questions posées à l'appli. Phrases courtes seulement, pour ne pas répondre au milieu d'une conversation.
+function question(t) {
+  const court = t.trim().split(/\s+/).length <= 5, d = new Date(), km = kmh(), x = distKm / (km ? 1 : 1.852);
+  const rep = court && /\bvitesses?\b/.test(t) ? annonce
+    : /^\W*(l\W?)?heures?\W*$|\bquelle heure\b|\bdonne\S* (moi )?l\W?heure\b/.test(t) ? () => dire("Il est " + heureV(d))
+    : court && /\bdistances?\b/.test(t) ? () => dire("Distance parcourue : " + nb(x) + (km ? " kilomètre" : " mille") + (Math.round(x * 10) < 20 ? "" : "s"))
+    : null;
+  if (!rep) return false;
+  if (!alarme) rep();   // une alarme en cours garde la parole
+  return true;
+}
 const MAYDAY2 = /\b(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\W+(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\b/;
 // Renvoie true si la phrase est une commande. Hors écran d'urgence, seule l'ouverture est possible.
 function commande(txt) {
@@ -838,7 +850,7 @@ function commande(txt) {
   if (!sos) {
     // « mayday » une fois suffit ; les mots français qui lui ressemblent (m'aider, mes dés…) doivent être dits deux fois de suite.
     // « SOS », « urgence » et « au secours » restent compris.
-    if (!a(/\b(may|mai|me) ?day\b|\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/) && !a(MAYDAY2)) return false;
+    if (!a(/\b(may|mai|me) ?day\b|\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/) && !a(MAYDAY2)) return question(t);
     ouvreSos();
     dire("Écran d'urgence ouvert. Dis appeler contact, message, appeler les secours, ou fermer.", true, true);
     return true;
@@ -869,7 +881,7 @@ function rendVoc() {
     : appliParle() ? "Micro en pause, l'appli parle"
     : !vocOk ? "Micro en cours d'ouverture…"
     : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
-    : "Micro ouvert. Dis « Mayday, mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+    : "Micro ouvert. Dis « vitesse », « heure », « distance » ou « Mayday, mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
   document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
 }
 document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
