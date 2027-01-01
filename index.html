@@ -127,6 +127,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
     <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
     <div class="fig mini"><svg id="crbMini" role="img" aria-label="Courbe de marée des 12 prochaines heures"></svg></div>
   </div>
+  <div class="cell" style="margin-bottom:10px"><b id="ret">--</b><small id="retS">temps de retour estimé</small></div>
   <div class="grid">
     <div class="cell" style="grid-column:1/-1"><b id="dist">0.00</b><small><span class="uniD">milles</span> parcourus</small></div>
     <div class="cell" id="ventC"><b id="vent">--</b><div id="ventF"></div><small id="ventS">vent</small><div id="ventT" hidden><i></i><span></span></div></div>
@@ -176,7 +177,8 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
     <div class="cell"><b id="trA">0.0</b><small>moyenne en route (<span class="uni">nds</span>)</small></div>
   </div>
   <div class="row"><button id="trSuivre">Suivre le bateau : oui</button><button id="trGpx" class="pri">Exporter / partager GPX</button></div>
-  <div class="row"><button id="trEff">Effacer la trace</button></div>
+  <div class="row"><button id="trEff">Effacer la trace</button><button id="depIci">Départ ici</button></div>
+  <p class="small" id="depS" aria-live="polite"></p>
   <div class="leg" id="trLeg"><span><i style="background:#7f8c9a"></i><span>&lt; 2 nds</span></span><span><i style="background:#1f78d1"></i><span>2–4</span></span><span><i style="background:#0a8a3a"></i><span>4–6</span></span><span><i style="background:#e08a00"></i><span>6–8</span></span><span><i style="background:#d0021b"></i><span>&gt; 8</span></span></div>
   <p class="small">Fond OpenStreetMap et balisage OpenSeaMap : il faut du réseau pour le fond de carte. La trace, elle, s'enregistre toujours dans le téléphone.</p>
 </section>
@@ -188,7 +190,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <p class="small" id="urgMsg" aria-live="polite"></p>
   <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge Mayday, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
   <label class="f">Commande vocale (essai)<input id="sVoc" type="checkbox"></label>
-  <p class="small">Dis « vitesse », « heure » ou « distance » et l'appli te répond à voix haute, dans l'unité choisie.</p>
+  <p class="small">Dis « vitesse », « heure », « distance » ou « retour » et l'appli te répond à voix haute, dans l'unité choisie.</p>
   <p class="small">En urgence, dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
   <h3>Alarmes</h3>
@@ -290,7 +292,7 @@ let S = { voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ve
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 18h40";
+const VERSION = "2027-01-01 19h00";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -322,6 +324,7 @@ let distKm = 0, t0 = null, tPrev = null, gpsTxt = "GPS arrêté", sim = false;
 function onSpeed(kn, now) {
   if (t0 === null) t0 = now;
   if (tPrev && kn > 0.3) distKm += kn * 1.852 * Math.min((now - tPrev) / 3.6e6, 5 / 3600);
+  if (tPrev && kn > 1) allure.push([now, kn, Math.min(now - tPrev, 5000)]);
   tPrev = now;
   lisse = lisse === null ? kn : lisse * 0.6 + kn * 0.4;
   if (lisse > vmax) vmax = lisse;
@@ -487,6 +490,58 @@ function verifVent(now) {
   else if (S.ventM > 0 && now - lastVent >= S.ventM * 60000) annonceVent();
 }
 
+/* ---------- Temps de retour au point de départ ---------- */
+// Estimation : distance au départ / vitesse moyenne de la dernière heure, allongée si le départ est face au vent prévu.
+// Le courant et les changements de force du vent ne sont pas comptés.
+const PRES = 55 * Math.PI / 180;   // plus près du vent que 55°, on tire des bords (angle prudent, dérive comprise)
+const VDEF = 3;                    // nœuds, tant qu'on n'a pas 5 minutes de route
+let allure = [], ici = null, depSim = null, depVu = false;   // allure : [heure, nœuds, durée] en route ; ici : dernière position
+const depart = () => sim ? depSim : S.dep;
+function notePoint(lat, lon, t, acc) {
+  ici = { lat, lon, t };
+  if (sim) { if (!depSim) depSim = ici; return; }
+  if (depVu || acc > 100) return;
+  depVu = true;   // appli rouverte pendant la sortie : on garde le départ (12 h)
+  if (!S.dep || t - S.dep.t > 12 * 3.6e6) { S.dep = ici; save(); }
+}
+function vitRetour(now) {
+  while (allure.length && now - allure[0][0] > 3.6e6) allure.shift();
+  let d = 0, t = 0; allure.forEach(a => { d += a[1] * a[2]; t += a[2]; });
+  return t >= 300000 ? { v: d / t, moy: true } : { v: VDEF, moy: false };
+}
+// Route allongée par les bords : 1 = route directe
+function detour(cap, w) {
+  const a = Math.abs((w.d - cap + 540) % 360 - 180) * Math.PI / 180;
+  return a < PRES ? Math.cos(a) / Math.cos(PRES) : 1;
+}
+function retour(now) {
+  const D = depart();
+  if (!D || !ici || now - ici.t > 60000 || (sim && depVu)) return null;   // depVu en simulation : le vrai GPS a lâché en route
+  const m = hav(ici, D), r = Math.PI / 180, dn = (D.lon - ici.lon) * r, { v, moy } = vitRetour(now);
+  const cap = (Math.atan2(Math.sin(dn) * Math.cos(D.lat * r), Math.cos(ici.lat * r) * Math.sin(D.lat * r) - Math.sin(ici.lat * r) * Math.cos(D.lat * r) * Math.cos(dn)) / r + 360) % 360;
+  const droit = m / 1852 / v * 3.6e6, w = ventA(now), w2 = ventA(now + droit);
+  const k = Math.max(w ? detour(cap, w) : 1, w2 ? detour(cap, w2) : 1);   // le plus long, du vent de maintenant ou de l'arrivée
+  return { m, v, moy, k, vent: !!w, ms: droit * k };
+}
+function rendRetour(now) {
+  const R = retour(now);
+  $("depS").textContent = depart() ? "Départ enregistré " + quand(depart().t) + ". « Départ ici » le remplace par ta position actuelle." : "Le départ s'enregistre à la première position GPS.";
+  if (!R) { $("ret").textContent = "--"; $("retS").textContent = "temps de retour : " + (depart() && (ici || sim) ? "position GPS perdue" : "attente du GPS"); return; }
+  if (R.m < 100) { $("ret").textContent = "Au départ"; $("retS").textContent = "temps de retour estimé, dès 100 m du départ"; return; }
+  $("ret").textContent = "Retour ~" + fmtReste(Math.max(60000, R.ms));
+  $("retS").textContent = "arrivée vers " + hhmm(now + R.ms) + ". Départ à " + nb(R.m / (kmh() ? 1000 : 1852)) + (kmh() ? " km" : " mille" + (Math.round(R.m / 185.2) < 20 ? "" : "s")) + ", " +
+    (!R.vent ? "vent inconnu, ligne droite" : R.k > 1 ? "contre le vent, avec des bords" : "route directe") +
+    ", à " + v1(R.v) + " " + uni() + (R.moy ? " (ta moyenne)" : " (vitesse supposée)") + ". Courant non compté.";
+}
+// « Retour estimé : 52 minutes, contre le vent. Arrivée vers 16 heures 22. Courant non compté. »
+function annonceRetour() {
+  const now = Date.now(), R = retour(now);
+  if (!R) return dire("Temps de retour inconnu, pas de position GPS");
+  if (R.m < 100) return dire("Tu es au point de départ");
+  const ms = Math.max(60000, R.ms);
+  dire("Retour estimé : " + enMots(ms).replace(/^1 minutes/, "1 minute") + (!R.vent ? ", sans connaître le vent" : R.k > 1 ? ", contre le vent" : "") + ". Arrivée vers " + heureV(now + ms) + ". Courant non compté.");
+}
+
 /* ---------- GPS ---------- */
 let last = null, gpsId = null, simIv = null;
 const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r;
@@ -500,7 +555,7 @@ function startGps() {
     const c = p.coords, now = p.timestamp || Date.now(), cur = { lat: c.latitude, lon: c.longitude, t: now };
     let v = c.speed;
     if ((v === null || isNaN(v)) && last && now > last.t) v = hav(last, cur) / ((now - last.t) / 1000);
-    last = cur; notePos(p);
+    last = cur; notePos(p); notePoint(cur.lat, cur.lon, now, c.accuracy);
     gpsTxt = "GPS ±" + Math.round(c.accuracy) + " m";
     // Marées + vent automatiques : au 1er fix si données vieilles de 3 h ou lieu à plus de 5 km
     if (!enCharge && navigator.onLine && (Date.now() - S.maj > 3 * 3.6e6 || !S.pos || hav({ lat: S.pos.lat, lon: S.pos.lng }, cur) > 5000))
@@ -518,7 +573,7 @@ function startSim(txt) {
     const kn = Math.max(0, +$("simV").value + (Math.random() - 0.5) * 0.15), now = Date.now();
     const h = (250 + 40 * Math.sin(now / 90000)) * Math.PI / 180, d = kn * 0.5144;   // cap qui ondule
     sp.lat += d * Math.cos(h) / 111320; sp.lon += d * Math.sin(h) / (111320 * Math.cos(sp.lat * Math.PI / 180));
-    onSpeed(kn, now); point(sp.lat, sp.lon, now, kn);
+    notePoint(sp.lat, sp.lon, now, 0); onSpeed(kn, now); point(sp.lat, sp.lon, now, kn);
   }, 1000);
 }
 const rendSim = () => $("simO").textContent = v1(+$("simV").value);
@@ -615,6 +670,7 @@ $("alOk").onclick = stop;
 
 /* ---------- Affichage ---------- */
 function rendNav() {
+  rendRetour(Date.now());
   $("vit").textContent = lisse === null ? "--.-" : v1(lisse);
   $("tr").className = "trend" + (tend > 0 ? " up" : tend < 0 ? " dn" : "");
   $("fl").querySelector("polygon").setAttribute("points", tend < 0 ? "22,36 2,2 42,2" : "22,2 2,36 42,36");
@@ -732,7 +788,7 @@ function tick() {
   $("hHeure").textContent = hhmm(n);
   if (t0 !== null) { const s = Math.floor((n - t0) / 1000); $("hDuree").textContent = Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) + ":" + d2(s % 60); }
   $("hGps").textContent = gpsTxt;
-  verifAlarmes(); rendMaree();
+  verifAlarmes(); rendMaree(); rendRetour(n);
   const dh = new Date(n), km = dh.getHours() * 60 + dh.getMinutes();
   if (ac && S.annH && !alarme && dh.getMinutes() % 30 === 0 && km !== lastH) {
     lastH = km; dire("Il est " + dh.getHours() + " heures" + (dh.getMinutes() ? " 30" : ""));
@@ -838,6 +894,7 @@ function question(t) {
   const rep = court && /\bvitesses?\b/.test(t) ? annonce
     : /^\W*(l\W?)?heures?\W*$|\bquelle heure\b|\bdonne\S* (moi )?l\W?heure\b/.test(t) ? () => dire("Il est " + heureV(d))
     : court && /\bdistances?\b/.test(t) ? () => dire("Distance parcourue : " + nb(x) + (km ? " kilomètre" : " mille") + (Math.round(x * 10) < 20 ? "" : "s"))
+    : court && /\bretours?\b/.test(t) ? annonceRetour
     : null;
   if (!rep) return false;
   if (!alarme) rep();   // une alarme en cours garde la parole
@@ -881,7 +938,7 @@ function rendVoc() {
     : appliParle() ? "Micro en pause, l'appli parle"
     : !vocOk ? "Micro en cours d'ouverture…"
     : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
-    : "Micro ouvert. Dis « vitesse », « heure », « distance » ou « Mayday, mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+    : "Micro ouvert. Dis « vitesse », « heure », « distance », « retour » ou « Mayday, mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
   document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
 }
 document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
@@ -966,6 +1023,15 @@ $("trEff").onclick = () => {
   trace = []; trDirty = true; effConf = 0; $("trEff").textContent = "Effacer la trace";
   try { localStorage.setItem("tiwal.trace", "[]"); } catch (e) {}
   if (bateau) { bateau.remove(); bateau = null; } rendTrace();
+};
+let depConf = 0;
+$("depIci").onclick = () => {   // deux appuis : un départ remplacé par erreur en mer fausserait le retour
+  const dit = x => { $("depIci").textContent = x; setTimeout(() => { if (Date.now() - depConf >= 4000) $("depIci").textContent = "Départ ici"; }, 4050); };
+  if (!ici || Date.now() - ici.t > 60000 || (sim && depVu)) return dit("Pas de position GPS");
+  if (Date.now() - depConf > 4000) { depConf = Date.now(); return dit("Appuie encore"); }
+  depConf = 0;
+  if (sim) depSim = ici; else { S.dep = ici; depVu = true; save(); }
+  dit("Départ enregistré"); rendRetour(Date.now());
 };
 function gpx() {
   const iso = t => new Date(t).toISOString(), nom = "Tiwal " + new Date(trace[0][2]).toLocaleDateString("fr-FR");
