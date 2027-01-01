@@ -122,7 +122,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="trStop" hidden>Trace arrêtée. Appuie pour en commencer une nouvelle</button><button class="voc ko" id="efOui" hidden></button></header>
+<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="efOui" hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
   <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
@@ -174,6 +174,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 
 <section id="p-trace" class="page">
   <p id="trQuoi"></p>
+  <div class="row" id="trStop" style="margin:0 0 12px" hidden><button class="pri">Commencer une nouvelle trace</button></div>
   <div id="carte" role="img" aria-label="Carte de la trace GPS"></div>
   <p class="small" id="trDoigts" hidden>Un doigt fait défiler la page, deux doigts déplacent ou zooment la carte.</p>
   <div class="grid">
@@ -202,7 +203,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <label class="f">Commande vocale (essai)<input id="sVoc" type="checkbox"></label>
   <p class="small">Dis « vitesse », « heure », « distance » ou « retour » et l'appli te répond à voix haute, dans l'unité choisie.</p>
   <p class="small">Dis « appel contact », depuis n'importe quelle page, pour préparer l'appel à ton contact d'urgence.</p>
-  <p class="small">Dis « arrêt trace » pour finir et garder la trace en cours : plus rien ne s'enregistre ensuite. Dis « nouvelle trace » pour garder la trace en cours et en commencer une autre. Le point de départ du retour et la distance de l'accueil ne changent pas.</p>
+  <p class="small">Dis « arrêt trace » pour finir et garder la trace en cours : plus rien ne s'enregistre ensuite, et la page Trace l'indique. Dis « nouvelle trace » pour garder la trace en cours et en commencer une autre. Le point de départ du retour et la distance de l'accueil ne changent pas.</p>
   <p class="small">Dis « efface trace » pour effacer la trace en cours ou, s'il n'y en a pas, la dernière gardée. L'appli demande d'abord de dire « confirmer » : sans réponse, elle n'efface rien.</p>
   <p class="small">En urgence, dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
@@ -310,7 +311,7 @@ let S = { nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventR
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 22h20";
+const VERSION = "2027-01-01 22h30";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -971,7 +972,7 @@ function rendVoc() {
     : appliParle() ? "Micro en pause, l'appli parle"
     : !vocOk ? "Micro en cours d'ouverture…"
     : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
-    : "Micro ouvert. En urgence, dis « Mayday, mayday, mayday ». Autres commandes dans Réglages" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+    : "Micro ouvert. " + (arret ? "Trace arrêtée. " : "") + "En urgence, dis « Mayday, mayday, mayday ». Autres commandes dans Réglages" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
   document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
 }
 document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
@@ -1145,7 +1146,7 @@ async function effaceOui() {
   dire(ok ? "Trace effacée" : "L'effacement a échoué dans le téléphone, la trace peut revenir à la prochaine ouverture.", true);
 }
 $("efOui").onclick = effaceOui;
-function rendArret() { $("trStop").hidden = !arret; if ($("p-trace").classList.contains("on")) { rendListe(); rendTrace(); } }
+function rendArret() { rendVoc(); if ($("p-trace").classList.contains("on")) { rendListe(); rendTrace(); } }
 $("trStop").onclick = () => { arret = false; rendArret(); };
 const coul = k => k < 2 ? "#7f8c9a" : k < 4 ? "#1f78d1" : k < 6 ? "#0a8a3a" : k < 8 ? "#e08a00" : "#d0021b";
 const jourH = t => new Date(t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) + " à " + hhmm(t);
@@ -1158,9 +1159,9 @@ function statsTrace() {
   const q = $("trQuoi"), ko = trErr && !vue && !sim;
   q.className = vue ? "vieux" : ko ? "ko" : "";
   q.innerHTML = vue ? "Trace du " + jourH(r.id) + (cour && !cour.sim ? "<small>Trace passée. L'enregistrement en cours continue.</small>" : "<small>Trace passée</small>")
-    : (cour ? (sim ? "Trace de simulation" : "Trace en cours, depuis " + hhmm(r.id)) : "Aucune trace en cours") +
-      "<small>" + (ko ? "Attention : l'enregistrement dans le téléphone ne marche pas. Exporte la trace avant de fermer l'appli." : sim ? "Elle n'est pas gardée." : cour ? "Enregistrée au fur et à mesure dans le téléphone" : arret ? "Enregistrement arrêté." : "Elle commence au premier point GPS.") + "</small>";
-  $("trSuivre").hidden = $("trNouv").hidden = $("depIci").hidden = !!vue; $("trCour").hidden = !vue;
+    : (cour ? (sim ? "Trace de simulation" : "Trace en cours, depuis " + hhmm(r.id)) : arret ? "Trace arrêtée" : "Aucune trace en cours") +
+      "<small>" + (ko ? "Attention : l'enregistrement dans le téléphone ne marche pas. Exporte la trace avant de fermer l'appli." : sim ? "Elle n'est pas gardée." : cour ? "Enregistrée au fur et à mesure dans le téléphone" : arret ? "Plus rien ne s'enregistre." : "Elle commence au premier point GPS.") + "</small>";
+  $("trSuivre").hidden = $("depIci").hidden = !!vue; $("trNouv").hidden = !!vue || arret; $("trStop").hidden = !!vue || !arret; $("trCour").hidden = !vue;
   $("trCour").textContent = parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ";
 }
 function rendListe() {
