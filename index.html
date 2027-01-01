@@ -76,6 +76,11 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:10px}
 .leg i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .tabs button{padding:0 2px;flex:1 1 auto;font-size:15px}
+#ventT{display:flex;align-items:center;gap:8px;margin-top:4px;font:600 20px/1.1 "Barlow Condensed",sans-serif}
+#ventT[hidden]{display:none}
+#ventT i{font-style:normal;font-size:34px;line-height:1}
+#ventT.fo i{color:var(--raf)}#ventT.mo i{color:var(--vent)}
+#ventT.st{color:var(--mut);font-size:16px}#ventT.st i{display:none}
 .rose{display:block;width:min(64vw,250px);margin:0 auto}
 .dirT{text-align:center;font:600 30px/1.15 "Barlow Condensed",sans-serif;margin:6px 0 12px}
 .dirT small{display:block;font:400 14px/1.4 Barlow,sans-serif;color:var(--mut)}
@@ -98,7 +103,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   <div class="grid">
     <div class="cell"><b id="dNm">0.00</b><small>milles parcourus</small></div>
     <div class="cell"><b id="dKm">0.00</b><small>km parcourus</small></div>
-    <div class="cell"><b id="vent">--</b><small id="ventS">vent</small></div>
+    <div class="cell"><b id="vent">--</b><small id="ventS">vent</small><div id="ventT" hidden><i></i><span></span></div></div>
     <div class="cell"><b id="vag">--</b><small>hauteur des vagues</small></div>
   </div>
   <div class="row"><button id="bMuet">Alertes vitesse : actives</button><button id="bRaz">Remise à zéro</button></div>
@@ -230,7 +235,7 @@ let S = { ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, vo
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 10h30";
+const VERSION = "2027-01-01 10h45";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Son et vibration ---------- */
@@ -549,7 +554,11 @@ function rendMaree() {
     : "Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).";
   const mt = S.meteo, n = Date.now(), va = ventA(n), T = tendVent(n);
   $("vent").textContent = va ? Math.round(va.v) + " nds " + CARD[sect(va.d)] : "--";
-  $("ventS").textContent = va ? "vent" + (T ? (T.sens > 0 ? " ▲" : " ▼") : "") + " · rafales " + Math.round(va.g) + " nds" : "vent";
+  $("ventS").textContent = va ? "vent · rafales " + Math.round(va.g) + " nds" : "vent";
+  const vt = $("ventT");
+  vt.hidden = !va; vt.className = T ? (T.sens > 0 ? "fo" : "mo") : "st";
+  vt.children[0].textContent = T ? (T.sens > 0 ? "▲" : "▼") : "";
+  vt.children[1].textContent = T ? (T.raf ? "raf. " + Math.round(T.p.g) : Math.round(T.p.v) + " nds") + " à " + new Date(T.p.t).getHours() + "h" : "stable sur 3 h";
   const iw = mt ? mt.t.findIndex(x => Math.abs(x - n) <= 1.8e6) : -1;
   $("vag").textContent = iw >= 0 && mt.w[iw] != null ? mt.w[iw].toFixed(1) + " m" : "--";
   if ($("p-vent").classList.contains("on")) rendVent(n, va, T);
