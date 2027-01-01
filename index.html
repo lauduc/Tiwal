@@ -25,7 +25,10 @@ main{flex:1;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 96px}
 .page{display:none}.page.on{display:block}
 .speed{text-align:center;padding:8px 0 0}
 #vit{font:600 clamp(120px,42vw,230px)/0.95 "Barlow Condensed",sans-serif;letter-spacing:-2px}
-.u{font-size:18px;color:var(--mut);margin-top:-4px}
+.uns{display:inline-flex;margin-top:4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.uns button{flex:none;min-width:92px;min-height:44px;border:0;border-radius:0;background:none;color:var(--mut);font-size:18px}
+.uns button.on{background:var(--ink);color:var(--bg)}
+.uns button:focus-visible{outline-offset:-5px}
 .trend{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 18px;font:600 30px "Barlow Condensed",sans-serif}
 #fl{width:44px;height:38px}#fl polygon{fill:var(--line)}
 .up #fl polygon{fill:var(--up)}.dn #fl polygon{fill:var(--down)}
@@ -99,7 +102,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 <header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span></header>
 <main>
 <section id="p-nav" class="page on">
-  <div class="speed"><div id="vit" class="num">--.-</div><div class="u">nœuds</div></div>
+  <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
   <div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div>
   <div class="cell mm">
     <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
@@ -113,7 +116,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   </div>
   <div class="row"><button id="bMuet">Alertes vitesse : actives</button><button id="bRaz">Remise à zéro</button></div>
   <div id="sim" class="sim" hidden>
-    <label for="simV">Simulation : vitesse <output id="simO" class="num">5.0</output> nds</label>
+    <label for="simV">Simulation : vitesse <output id="simO" class="num">5.0</output> <span class="uni">nds</span></label>
     <input type="range" id="simV" min="0" max="12" step="0.1" value="5">
     <div class="small">Déplace le curseur pour accélérer ou ralentir et entendre les alertes.</div>
   </div>
@@ -127,7 +130,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
     <div class="cell" id="vRafC"><b id="vRaf" class="big">--</b><small id="vRafS">rafales (nœuds)</small></div>
   </div>
   <div id="vTend">Pas encore de prévision de vent</div>
-  <div class="leg" style="margin:0 0 6px"><span><i style="background:var(--vent)"></i>vent</span><span><i style="background:var(--raf)"></i>rafales</span><span>12 prochaines heures, en nœuds</span></div>
+  <div class="leg" style="margin:0 0 6px"><span><i style="background:var(--vent)"></i>vent</span><span><i style="background:var(--raf)"></i>rafales</span><span>12 prochaines heures, en <span class="uniL">nœuds</span></span></div>
   <div class="fig"><svg id="crbVent" role="img" aria-label="Courbe du vent des 12 prochaines heures"></svg></div>
   <p class="note" id="vSel" aria-live="polite"></p>
   <div class="row"><button id="vLire" class="pri">Lire la prévision</button></div>
@@ -149,14 +152,14 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 <section id="p-trace" class="page">
   <div id="carte" role="img" aria-label="Carte de la trace GPS"></div>
   <div class="grid">
-    <div class="cell"><b id="trD">0.00</b><small>milles</small></div>
+    <div class="cell"><b id="trD">0.00</b><small id="trDS">milles</small></div>
     <div class="cell"><b id="trT">0:00</b><small>durée de la trace</small></div>
-    <div class="cell"><b id="trM">0.0</b><small>vitesse max (nds)</small></div>
-    <div class="cell"><b id="trA">0.0</b><small>moyenne en route (nds)</small></div>
+    <div class="cell"><b id="trM">0.0</b><small>vitesse max (<span class="uni">nds</span>)</small></div>
+    <div class="cell"><b id="trA">0.0</b><small>moyenne en route (<span class="uni">nds</span>)</small></div>
   </div>
   <div class="row"><button id="trSuivre">Suivre le bateau : oui</button><button id="trGpx" class="pri">Exporter / partager GPX</button></div>
   <div class="row"><button id="trEff">Effacer la trace</button></div>
-  <div class="leg"><span><i style="background:#7f8c9a"></i>&lt; 2 nds</span><span><i style="background:#1f78d1"></i>2–4</span><span><i style="background:#0a8a3a"></i>4–6</span><span><i style="background:#e08a00"></i>6–8</span><span><i style="background:#d0021b"></i>&gt; 8</span></div>
+  <div class="leg" id="trLeg"><span><i style="background:#7f8c9a"></i><span>&lt; 2 nds</span></span><span><i style="background:#1f78d1"></i><span>2–4</span></span><span><i style="background:#0a8a3a"></i><span>4–6</span></span><span><i style="background:#e08a00"></i><span>6–8</span></span><span><i style="background:#d0021b"></i><span>&gt; 8</span></span></div>
   <p class="small">Fond OpenStreetMap et balisage OpenSeaMap : il faut du réseau pour le fond de carte. La trace, elle, s'enregistre toujours dans le téléphone.</p>
 </section>
 
@@ -187,16 +190,16 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   <p id="msg" class="note" aria-live="polite"></p>
 
   <h3>Alertes vitesse</h3>
-  <label class="f">Seuil de variation (nds)<input id="sSeuil" type="number" step="0.1" min="0.1" max="2" inputmode="decimal"></label>
+  <label class="f"><span>Seuil de variation (<span class="uni">nds</span>)</span><input id="sSeuil" type="number" step="0.1" min="0.1" max="2" inputmode="decimal"></label>
   <label class="f">Comparer à il y a (s)<input id="sFen" type="number" min="2" max="20" inputmode="numeric"></label>
   <label class="f">Son<input id="sSon" type="checkbox"></label>
   <label class="f">Vibration (Android)<input id="sVib" type="checkbox"></label>
-  <p class="small">Accélère : bips courts aigus. Ralentit : bips longs graves. Un bip par seuil franchi : +0,6 nd avec un seuil de 0,2 = 3 bips (6 au maximum).</p>
+  <p class="small">Accélère : bips courts aigus. Ralentit : bips longs graves. Un bip par seuil franchi : +0,6 <span class="uni">nds</span> avec un seuil de 0,2 = 3 bips (6 au maximum).</p>
 
   <h3>Couleurs du vent</h3>
-  <label class="f">Orange à partir de (nds)<input id="sVOr" type="number" min="1" max="60" step="1" inputmode="numeric"></label>
-  <label class="f">Rouge à partir de (nds)<input id="sVRo" type="number" min="2" max="64" step="1" inputmode="numeric"></label>
-  <label class="f">Marge en plus pour les rafales (nds)<input id="sVMa" type="number" min="0" max="20" step="1" inputmode="numeric"></label>
+  <label class="f"><span>Orange à partir de (<span class="uni">nds</span>)</span><input id="sVOr" type="number" min="1" max="60" step="1" inputmode="numeric"></label>
+  <label class="f"><span>Rouge à partir de (<span class="uni">nds</span>)</span><input id="sVRo" type="number" min="2" max="64" step="1" inputmode="numeric"></label>
+  <label class="f"><span>Marge en plus pour les rafales (<span class="uni">nds</span>)</span><input id="sVMa" type="number" min="0" max="20" step="1" inputmode="numeric"></label>
   <p class="small" id="vCoul" aria-live="polite"></p>
 
   <h3>Annonce vocale</h3>
@@ -205,7 +208,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   <label class="f">Avec les minutes avant la basse mer<input id="sAnnEauBm" type="checkbox"></label>
   <label class="f">Annoncer le vent prévu toutes les (mn, 0 = off)<input id="sVentM" type="number" min="0" max="120" inputmode="numeric"></label>
   <label class="f">Prévenir quand le vent va forcir ou mollir<input id="sAlVent" type="checkbox"></label>
-  <label class="f">Variation qui déclenche l'alerte vent (nds)<input id="sVentS" type="number" min="2" max="20" step="1" inputmode="numeric"></label>
+  <label class="f"><span>Variation qui déclenche l'alerte vent (<span class="uni">nds</span>)</span><input id="sVentS" type="number" min="2" max="20" step="1" inputmode="numeric"></label>
   <p class="small">L'alerte regarde les 3 prochaines heures de prévision. Trois notes qui montent : ça va forcir. Trois notes qui descendent : ça va mollir.</p>
   <label class="f">Annoncer l'heure toutes les 30 mn<input id="sAnnH" type="checkbox"></label>
   <label class="f">Jingle quand le record de vitesse est battu<input id="sRec" type="checkbox"></label>
@@ -223,7 +226,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 
 <div id="start" class="ov"><div>
   <h1>Tiwal</h1>
-  <p>Vitesse en nœuds, tendance au son et à la vibration, distance, marée et alarmes.</p>
+  <p>Vitesse en nœuds ou en km/h, tendance au son et à la vibration, distance, marée et alarmes.</p>
   <button id="go" class="pri">Démarrer avec le GPS</button>
   <button id="goSim">Essayer en simulation</button>
   <p class="small">Garde l'écran allumé et l'appli au premier plan : un navigateur en arrière-plan coupe le GPS et le son.</p>
@@ -242,12 +245,21 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 11h15";
+const VERSION = "2027-01-01 11h45";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- Unité de vitesse ---------- */
+// Tous les calculs et réglages restent en nœuds : on ne convertit qu'à l'affichage, à la voix et à la saisie
+const kmh = () => S.uni === "kmh";
+const K = () => kmh() ? 1.852 : 1;
+const uni = () => kmh() ? "km/h" : "nds";
+const uniL = () => kmh() ? "km/h" : "nœuds";
+const v0 = kn => Math.round(kn * K());            // vent : valeur entière affichée
+const v1 = kn => (kn * K()).toFixed(1);           // bateau : une décimale
 
 /* ---------- Son et vibration ---------- */
 let ac = null;
@@ -277,7 +289,7 @@ function onSpeed(kn, now) {
     if (recRef === null) recRef = vmax;
     else if (vmax >= recRef + 0.1 && lisse < vmax - 0.1) {
       recRef = vmax;
-      if (S.rec && ac && !muet && !alarme) { jingle(); setTimeout(() => dire("Nouveau record, " + nb(vmax) + " nœuds"), 700); }
+      if (S.rec && ac && !muet && !alarme) { jingle(); setTimeout(() => dire("Nouveau record, " + nb(vmax * K()) + " " + uniL()), 700); }
     }
   }
   hist.push([now, lisse]);
@@ -312,7 +324,7 @@ function voixFr() {
 }
 function dire(txt, urgent) {
   try {
-    const u = new SpeechSynthesisUtterance(txt), v = voixFr();
+    const u = new SpeechSynthesisUtterance(txt.replace(/km\/h/g, "kilomètres-heure")), v = voixFr();
     u.lang = "fr-FR"; if (v) u.voice = v; u.rate = 0.92; u.pitch = 1.05; u.volume = 1;
     if (urgent) speechSynthesis.cancel();
     if (!urgent && S.ding !== false) { bip(1568, .07, 0); bip(2093, .1, .09); setTimeout(() => speechSynthesis.speak(u), 280); }   // « ding » d'attention
@@ -326,7 +338,7 @@ let lastAnn = 0;
 function annonce() {
   if (lisse === null) return dire("Pas encore de vitesse GPS");
   const e = hauteurEau(Date.now());
-  dire(nb(lisse) + " nœuds, " + (tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
+  dire(nb(lisse * K()) + " " + uniL() + ", " + (tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
 }
 // Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer dans 1 heure 12, à 0,9 mètre. »
 const enMots = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60;
@@ -358,7 +370,7 @@ const BFT = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64];
 const BFTN = ["calme", "très légère brise", "légère brise", "petite brise", "jolie brise", "bonne brise", "vent frais", "grand frais", "coup de vent", "fort coup de vent", "tempête", "violente tempête", "ouragan"];
 const force = v => BFT.filter(x => Math.round(v) >= x).length;
 // Couleur : 0 vert, 1 orange, 2 rouge (sur la valeur arrondie affichée)
-const niv = (v, marge) => { const x = Math.round(v) - (marge || 0); return x >= S.ventRo ? 2 : x >= S.ventOr ? 1 : 0; };
+const niv = (v, marge) => { const x = v0(v) - v0(marge || 0); return x >= v0(S.ventRo) ? 2 : x >= v0(S.ventOr) ? 1 : 0; };
 const nivRaf = g => niv(g, S.ventMa);
 const coulVent = (id, k) => { $(id).className = "cell" + (k === null ? "" : " nv" + k); };
 const seuilVent = () => Math.max(1, +S.ventSeuil || 5);
@@ -386,9 +398,9 @@ function tendVent(now) {
   const p = l.reduce((m, p) => (sens > 0 ? hausse(p) > hausse(m) : p.v < m.v) ? p : m);
   return { sens, p, raf: sens > 0 && p.v - a.v < 2 };   // raf : seules les rafales montent
 }
-const nds = x => { const n = Math.round(x); return n + (n > 1 ? " nœuds" : " nœud"); };
+const nds = x => { const n = v0(x); return n + (kmh() ? " km/h" : n > 1 ? " nœuds" : " nœud"); };
 const heureV = t => { const d = new Date(t), m = d.getMinutes(); return d.getHours() + (d.getHours() > 1 ? " heures" : " heure") + (m ? " " + m : ""); };
-const detailTend = T => T.raf ? nds(T.p.g) + " vers " + heureV(T.p.t) : nds(T.p.v) + " vers " + heureV(T.p.t) + ", rafales " + Math.round(T.p.g);
+const detailTend = T => T.raf ? nds(T.p.g) + " vers " + heureV(T.p.t) : nds(T.p.v) + " vers " + heureV(T.p.t) + ", rafales " + v0(T.p.g);
 // « le vent va forcir : 18 nœuds vers 16 heures, rafales 24 »
 const phraseTend = T => (T.raf ? "les rafales vont " : "le vent va ") + (T.sens > 0 ? "forcir" : "mollir") + " : " + detailTend(T);
 const maj1 = x => x[0].toUpperCase() + x.slice(1);
@@ -397,7 +409,7 @@ let lastVent = 0, ventDebut = 0, ventDit = null;   // ventDit : dernière variat
 function texteVent(now, T, alerte) {
   const a = ventA(now);
   if (!a) return "Pas de prévision de vent";
-  const actuel = nds(a.v) + ", " + CARDV[sect(a.d)] + ", rafales " + Math.round(a.g) + ".";
+  const actuel = nds(a.v) + ", " + CARDV[sect(a.d)] + ", rafales " + v0(a.g) + ".";
   return (alerte ? "Attention, " + phraseTend(T) + ". Prévu en ce moment : " + actuel
     : "Vent prévu " + actuel + " " + (T ? maj1(phraseTend(T)) : "Peu de changement dans les 3 heures") + ".") +
     (ageVent() >= 6 ? " Prévision vieille de " + ageVent() + " heures." : "");
@@ -463,7 +475,8 @@ function startSim(txt) {
     onSpeed(kn, now); point(sp.lat, sp.lon, now, kn);
   }, 1000);
 }
-$("simV").oninput = () => $("simO").textContent = (+$("simV").value).toFixed(1);
+const rendSim = () => $("simO").textContent = v1(+$("simV").value);
+$("simV").oninput = rendSim;
 
 /* ---------- Marées ---------- */
 const prochaine = ty => S.marees.filter(m => m.ty === ty && m.t > Date.now()).sort((a, b) => a.t - b.t)[0];
@@ -556,11 +569,11 @@ $("alOk").onclick = stop;
 
 /* ---------- Affichage ---------- */
 function rendNav() {
-  $("vit").textContent = lisse === null ? "--.-" : lisse.toFixed(1);
+  $("vit").textContent = lisse === null ? "--.-" : v1(lisse);
   $("tr").className = "trend" + (tend > 0 ? " up" : tend < 0 ? " dn" : "");
   $("fl").querySelector("polygon").setAttribute("points", tend < 0 ? "22,36 2,2 42,2" : "22,2 2,36 42,36");
-  $("delta").textContent = (delta >= 0 ? "+" : "") + delta.toFixed(1);
-  $("vmax").textContent = "max " + vmax.toFixed(1);
+  $("delta").textContent = (delta >= 0 ? "+" : "") + v1(delta);
+  $("vmax").textContent = "max " + v1(vmax);
   $("dNm").textContent = (distKm / 1.852).toFixed(2);
   $("dKm").textContent = distKm.toFixed(2);
 }
@@ -583,14 +596,14 @@ function rendMaree() {
     ? "Courbe heure par heure Open-Meteo, mise à jour " + hhmm(S.maj) + (", hauteurs au-dessus du zéro des cartes (" + (S.z0 !== null && S.z0 !== "" ? "niveau moyen saisi : " : "niveau moyen estimé : ") + nb(off()) + " m). Heures en heure locale.") + " Indicatif : ne remplace pas l'annuaire SHOM."
     : "Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).";
   const mt = S.meteo, n = Date.now(), va = ventA(n), T = tendVent(n);
-  $("vent").textContent = va ? Math.round(va.v) + " nds " + CARD[sect(va.d)] : "--";
-  $("ventS").textContent = va ? "rafales " + Math.round(va.g) + " nds" : "vent";
+  $("vent").textContent = va ? v0(va.v) + " " + uni() + " " + CARD[sect(va.d)] : "--";
+  $("ventS").textContent = va ? "rafales " + v0(va.g) + " " + uni() : "vent";
   $("ventF").textContent = va ? "Force " + force(va.v) : "";
   coulVent("ventC", va ? Math.max(niv(va.v), nivRaf(va.g)) : null);
   const vt = $("ventT");
   vt.hidden = !va; vt.className = T ? (T.sens > 0 ? "fo" : "mo") : "st";
   vt.children[0].textContent = T ? (T.sens > 0 ? "▲" : "▼") : "";
-  vt.children[1].textContent = T ? (T.raf ? "raf. " + Math.round(T.p.g) : Math.round(T.p.v) + " nds") + " à " + new Date(T.p.t).getHours() + "h" : "stable sur 3 h";
+  vt.children[1].textContent = T ? (T.raf ? "raf. " + v0(T.p.g) : v0(T.p.v) + " " + uni()) + " à " + new Date(T.p.t).getHours() + "h" : "stable sur 3 h";
   const iw = mt ? mt.t.findIndex(x => Math.abs(x - n) <= 1.8e6) : -1;
   $("vag").textContent = iw >= 0 && mt.w[iw] != null ? mt.w[iw].toFixed(1) + " m" : "--";
   if ($("p-vent").classList.contains("on")) rendVent(n, va, T);
@@ -625,10 +638,10 @@ function rendVent(n, a, T) {
   $("rose").innerHTML = g;
   $("rose").setAttribute("aria-label", a ? "Vent " + CARDV[sect(a.d)] + ", " + Math.round(a.d) % 360 + " degrés" : "Direction du vent inconnue");
   $("vDir").textContent = a ? "Vent " + CARDV[sect(a.d)] + " · " + Math.round(a.d) % 360 + "°" : "--";
-  $("vFor").textContent = a ? Math.round(a.v) : "--";
-  $("vRaf").textContent = a ? Math.round(a.g) : "--";
-  $("vForS").textContent = a ? "nœuds · force " + force(a.v) + ", " + BFTN[force(a.v)] : "vent (nœuds)";
-  $("vRafS").textContent = a ? "rafales · force " + force(a.g) + ", " + BFTN[force(a.g)] : "rafales (nœuds)";
+  $("vFor").textContent = a ? v0(a.v) : "--";
+  $("vRaf").textContent = a ? v0(a.g) : "--";
+  $("vForS").textContent = a ? uniL() + " · force " + force(a.v) + ", " + BFTN[force(a.v)] : "vent (" + uniL() + ")";
+  $("vRafS").textContent = a ? "rafales · force " + force(a.g) + ", " + BFTN[force(a.g)] : "rafales (" + uniL() + ")";
   coulVent("vForC", a ? niv(a.v) : null); coulVent("vRafC", a ? nivRaf(a.g) : null);
   $("vTend").className = T ? "var" : "";
   $("vTend").textContent = !a ? "Pas encore de prévision de vent" : T ? (T.sens > 0 ? "▲ " : "▼ ") + maj1(phraseTend(T)) : "Peu de changement dans les 3 heures";
@@ -642,10 +655,10 @@ function courbeVent(n, a) {
   if (!W) return;
   const l = a ? [a].concat(ventPts(n + 1, t2)) : [];
   if (l.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="15">Pas de prévision de vent</text>`; $("vSel").textContent = ""; return; }
-  const G = 30, D = 14, Ht = 14, B = 44, pas = Math.max(...l.map(p => p.g)) > 30 ? 10 : 5;
-  const hi = Math.max(10, Math.ceil(Math.max(...l.map(p => p.g)) / pas) * pas);
+  const G = 30, D = 14, Ht = 14, B = 44, gm = Math.max(...l.map(p => p.g)) * K(), pas = gm > 60 ? 20 : gm > 30 ? 10 : 5;   // axe dans l'unité affichée
+  const hi = Math.max(10, Math.ceil(gm / pas) * pas);
   const X = t => G + (t - n) / (t2 - n) * (W - G - D), Y = v => Ht + (1 - v / hi) * (H - Ht - B);
-  const ligne = k => l.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p[k]).toFixed(1)).join("");
+  const ligne = k => l.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p[k] * K()).toFixed(1)).join("");
   let h = "";
   for (let v = 0; v <= hi; v += pas) h += `<line x1="${G}" x2="${W - D}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${G - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
   // Heure et flèche de direction toutes les 2 h
@@ -656,9 +669,9 @@ function courbeVent(n, a) {
   h += `<path d="${ligne("g")}" fill="none" stroke="var(--raf)" stroke-width="2" stroke-linejoin="round"/><path d="${ligne("v")}" fill="none" stroke="var(--vent)" stroke-width="2.5" stroke-linejoin="round"/>`;
   const q = ventSel && l.find(p => p.t === ventSel);
   if (q) h += `<line x1="${X(q.t)}" x2="${X(q.t)}" y1="${Ht}" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="4 4"/>` +
-    [["g", "raf"], ["v", "vent"]].map(([k, c]) => `<circle cx="${X(q.t)}" cy="${Y(q[k])}" r="5" fill="var(--${c})" stroke="var(--card)" stroke-width="2"/>`).join("");
+    [["g", "raf"], ["v", "vent"]].map(([k, c]) => `<circle cx="${X(q.t)}" cy="${Y(q[k] * K())}" r="5" fill="var(--${c})" stroke="var(--card)" stroke-width="2"/>`).join("");
   s.innerHTML = h;
-  const txt = q ? hhmm(q.t) + " : " + nds(q.v) + " " + CARDV[sect(q.d)] + ", rafales " + Math.round(q.g) : "Touche la courbe pour lire une heure précise.";
+  const txt = q ? hhmm(q.t) + " : " + nds(q.v) + " " + CARDV[sect(q.d)] + ", rafales " + v0(q.g) : "Touche la courbe pour lire une heure précise.";
   if ($("vSel").textContent !== txt) $("vSel").textContent = txt;
   s.onpointerdown = s.onpointermove = e => {
     const t = n + (e.clientX - s.getBoundingClientRect().left - G) / (W - G - D) * (t2 - n);
@@ -703,10 +716,10 @@ function statsTrace() {
     d += m; if (b[3] > 0.5) tm += b[2] - a[2]; vm = Math.max(vm, b[3]);
   }
   const dur = trace.length > 1 ? (trace[trace.length - 1][2] - trace[0][2]) / 60000 : 0;
-  $("trD").textContent = (d / 1852).toFixed(2);
+  $("trD").textContent = (d / (kmh() ? 1000 : 1852)).toFixed(2);
   $("trT").textContent = Math.floor(dur / 60) + ":" + d2(Math.round(dur % 60));
-  $("trM").textContent = vm.toFixed(1);
-  $("trA").textContent = tm ? (d / 1852 / (tm / 3.6e6)).toFixed(1) : "0.0";
+  $("trM").textContent = v1(vm);
+  $("trA").textContent = tm ? v1(d / 1852 / (tm / 3.6e6)) : "0.0";
 }
 function rendTrace() {
   statsTrace();
@@ -787,7 +800,7 @@ $("goSim").onclick = () => demarre(true);
 
 /* Réglages liés aux champs */
 if (S.src === "auto" && !S.z0est) { S.z0est = estimeZ0(); save(); }   // données chargées par une ancienne version
-const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sSeuil", "seuil", Number], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
+const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
 champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
 $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
 ["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
@@ -802,18 +815,35 @@ $("tEau").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) 
 $("vLire").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonceVent(); };
 $("tVent").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} alerteVent({ sens: 1, p: { t: new Date().setMinutes(120, 0, 0), v: 18, g: 25 } }, true); };
 function rendCoul() {
-  $("sVOr").value = S.ventOr; $("sVRo").value = S.ventRo; $("sVMa").value = S.ventMa;
-  $("vCoul").textContent = "Vent : vert sous " + S.ventOr + " nds, orange dès " + S.ventOr + " nds (force " + force(S.ventOr) + "), rouge dès " + S.ventRo + " nds (force " + force(S.ventRo) +
-    "). Rafales : orange dès " + (S.ventOr + S.ventMa) + " nds, rouge dès " + (S.ventRo + S.ventMa) + " nds. Sur l'accueil, l'encart prend la couleur la plus forte des deux.";
+  const o = v0(S.ventOr), R = v0(S.ventRo), m = v0(S.ventMa), u = " " + uni();
+  $("sVOr").value = o; $("sVRo").value = R; $("sVMa").value = m;
+  $("vCoul").textContent = "Vent : vert sous " + o + u + ", orange dès " + o + u + " (force " + force(S.ventOr) + "), rouge dès " + R + u + " (force " + force(S.ventRo) +
+    "). Rafales : orange dès " + (o + m) + u + ", rouge dès " + (R + m) + u + ". Sur l'accueil, l'encart prend la couleur la plus forte des deux.";
 }
 const regCoul = (id, k, def, min) => { $(id).onchange = () => {
-  const x = $(id).value.trim(); S[k] = x === "" || isNaN(x) ? def : Math.max(min, Math.round(+x));
-  if (S.ventRo <= S.ventOr) { if (k === "ventRo") S.ventOr = S.ventRo - 1; else S.ventRo = S.ventOr + 1; }   // le rouge reste au-dessus de l'orange
+  const x = $(id).value.trim(); S[k] = x === "" || isNaN(x) ? def : Math.max(min, Math.round(+x)) / K();   // saisi dans l'unité affichée, gardé en nœuds
+  if (v0(S.ventRo) <= v0(S.ventOr)) { if (k === "ventRo") S.ventOr = S.ventRo - 1 / K(); else S.ventRo = S.ventOr + 1 / K(); }   // le rouge reste au-dessus de l'orange
   save(); rendCoul(); rendMaree(); }; };
 regCoul("sVOr", "ventOr", 11, 1); regCoul("sVRo", "ventRo", 17, 2); regCoul("sVMa", "ventMa", 5, 0); rendCoul();
 $("sVentM").value = S.ventM; $("sVentM").onchange = () => { S.ventM = +$("sVentM").value || 0; save(); };
 $("sAlVent").checked = S.alVent; $("sAlVent").onchange = () => { S.alVent = $("sAlVent").checked; save(); };
-$("sVentS").value = S.ventSeuil; $("sVentS").onchange = () => { S.ventSeuil = Math.max(2, +$("sVentS").value || 5); $("sVentS").value = S.ventSeuil; ventDit = null; save(); rendMaree(); };
+$("sVentS").onchange = () => { S.ventSeuil = Math.max(2, +$("sVentS").value / K() || 5); $("sVentS").value = v0(S.ventSeuil); ventDit = null; save(); rendMaree(); };
+$("sSeuil").onchange = () => { S.seuil = +$("sSeuil").value / K(); save(); };
+// Bascule nœuds / km/h : textes, réglages et valeurs affichées
+const bornes = ["sSeuil", "sVOr", "sVRo", "sVMa", "sVentS"].map(id => [$(id), +$(id).max]);
+function rendUnite() {
+  document.querySelectorAll(".uns button").forEach(b => { const on = (b.dataset.u === "kmh") === kmh(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  document.querySelectorAll(".uni").forEach(x => x.textContent = uni());
+  document.querySelectorAll(".uniL").forEach(x => x.textContent = uniL());
+  bornes.forEach(([e, max]) => e.max = Math.ceil(max * K()));
+  $("sSeuil").value = +v1(S.seuil); $("sVentS").value = v0(S.ventSeuil); $("sVentS").min = Math.ceil(2 * K());
+  const [a, b, c, d] = [2, 4, 6, 8].map(v0);   // mêmes couleurs de trace, bornes converties
+  ["< " + a + " " + uni(), a + "–" + b, b + "–" + c, c + "–" + d, "> " + d].forEach((t, i) => $("trLeg").children[i].lastChild.textContent = t);
+  $("trDS").textContent = kmh() ? "km" : "milles";
+  rendSim(); rendCoul(); rendNav(); rendMaree(); statsTrace();
+}
+document.querySelectorAll(".uns button").forEach(b => b.onclick = () => { S.uni = b.dataset.u; save(); rendUnite(); });
+rendUnite();
 $("tVoix").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonce(); };
 $("tBips").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} for (let i = 0; i < 3; i++) bip(1400, .09, i * .18); };
 $("sVib").checked = S.vib; $("sVib").onchange = () => { S.vib = $("sVib").checked; save(); };
