@@ -1,6 +1,6 @@
 # Tiwal
 
-Appli voile : vitesse en nœuds avec alertes de tendance (son + vibration), distance, durée, marées (règle des douzièmes), alarme avant basse mer et heure de rentrée.
+Appli voile : vitesse en nœuds ou km/h (au choix, nœuds par défaut) avec alertes de tendance (son + vibration), distance, durée, marées (règle des douzièmes), alarme avant basse mer et heure de rentrée.
 
 Page Vent : direction, force, rafales et courbe des 12 prochaines heures (prévision Open-Meteo), lue à voix haute, avec alerte quand le vent va forcir ou mollir dans les 3 heures.
 
