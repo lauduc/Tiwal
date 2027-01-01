@@ -1182,7 +1182,7 @@ $("trCour").onclick = async () => { await montre(null); if (!parti) document.que
 function rendTrace() {
   const pts = vue ? vue.pts : trace;
   statsTrace();
-  if (typeof L === "undefined") { $("carte").textContent = "Carte indisponible hors réseau (la trace continue de s'enregistrer)."; return; }
+  if (typeof L === "undefined") { $("carte").textContent = "Carte indisponible hors réseau" + (arret ? "." : " (la trace continue de s'enregistrer)."); return; }
   if (!carte) {
     const tactile = matchMedia("(pointer: coarse)").matches;   // au doigt, la carte ne doit pas bloquer le défilement de la page
     carte = L.map("carte", { zoomControl: true, attributionControl: true, dragging: !tactile, touchZoom: true });
