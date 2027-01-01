@@ -2,5 +2,7 @@
 
 Appli voile : vitesse en nœuds avec alertes de tendance (son + vibration), distance, durée, marées (règle des douzièmes), alarme avant basse mer et heure de rentrée.
 
+Page Vent : direction, force, rafales et courbe des 12 prochaines heures (prévision Open-Meteo), lue à voix haute, avec alerte quand le vent va forcir ou mollir dans les 3 heures.
+
 - **Téléphone** : https://lauduc.github.io/Tiwal/ (ouvrir, « Démarrer avec le GPS », autoriser la localisation, garder l'écran allumé)
 - **Montre Bangle.js 2** : `bangle/voile.app.js` (à charger via https://www.espruino.com/ide)
