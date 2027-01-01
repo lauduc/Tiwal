@@ -559,7 +559,7 @@ function rendMaree() {
   $("mBmH").textContent = bm ? "basse mer · " + (bm.h + off()).toFixed(1) + " m" : "basse mer";
   const tc = tendCoef(pm);
   $("mCoef").textContent = pm && pm.c ? (S.src === "auto" ? "~" : "") + pm.c + (tc > 0 ? " ▲" : tc < 0 ? " ▼" : "") : "--";
-  $("mCoefS").textContent = "coefficient" + (tc > 0 ? " en hausse" : tc < 0 ? " en baisse" : tc === 0 ? " stable" : "");
+  $("mCoefS").textContent = tc === null ? "coefficient" : "coef. " + (tc > 0 ? "en hausse" : tc < 0 ? "en baisse" : "stable");
   $("mNote").textContent = S.src === "auto"
     ? "Courbe heure par heure Open-Meteo, mise à jour " + hhmm(S.maj) + (", hauteurs au-dessus du zéro des cartes (" + (S.z0 !== null && S.z0 !== "" ? "niveau moyen saisi : " : "niveau moyen estimé : ") + nb(off()) + " m). Heures en heure locale.") + " Indicatif : ne remplace pas l'annuaire SHOM."
     : "Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).";
