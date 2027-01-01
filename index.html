@@ -122,7 +122,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="trStop" hidden>Trace arrêtée. Appuie pour en commencer une nouvelle</button></header>
+<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="trStop" hidden>Trace arrêtée. Appuie pour en commencer une nouvelle</button><button class="voc ko" id="efOui" hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
   <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
@@ -203,6 +203,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <p class="small">Dis « vitesse », « heure », « distance » ou « retour » et l'appli te répond à voix haute, dans l'unité choisie.</p>
   <p class="small">Dis « appel contact », depuis n'importe quelle page, pour préparer l'appel à ton contact d'urgence.</p>
   <p class="small">Dis « arrêt trace » pour finir et garder la trace en cours : plus rien ne s'enregistre ensuite. Dis « nouvelle trace » pour garder la trace en cours et en commencer une autre. Le point de départ du retour et la distance de l'accueil ne changent pas.</p>
+  <p class="small">Dis « efface trace » pour effacer la trace en cours ou, s'il n'y en a pas, la dernière gardée. L'appli demande d'abord de dire « confirmer » : sans réponse, elle n'efface rien.</p>
   <p class="small">En urgence, dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
   <h3>Alarmes</h3>
@@ -309,7 +310,7 @@ let S = { nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventR
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 22h10";
+const VERSION = "2027-01-01 22h20";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -917,6 +918,9 @@ function question(t) {
     : /^\W*(l\W?)?heures?\W*$|\bquelle heure\b|\bdonne\S* (moi )?l\W?heure\b/.test(t) ? () => dire("Il est " + heureV(d))
     : court && /\bdistances?\b/.test(t) ? () => dire("Distance parcourue : " + nb(x) + (km ? " kilomètre" : " mille") + (Math.round(x * 10) < 20 ? "" : "s"))
     : court && /\bretours?\b/.test(t) ? annonceRetour
+    : ef && court && !/\bpas\b/.test(t) && /\bconfirme\w*/.test(t) ? effaceOui
+    : ef && court && /\bannul\w*|\bnon\b/.test(t) ? () => { efFin(); dire("Rien n'est effacé", true); }
+    : court && !/\bpas\b/.test(t) && /\b(effac|supprim)\w*\b.*\btra(c|ss)\w*/.test(t) ? effaceVoix
     : court && !/\bpas\b/.test(t) && /\b(arret|stop)\w*\b.*\btra(c|ss)\w*/.test(t) ? arreteTrace
     : court && !/\bpas\b/.test(t) && /\bnouvel\w*\s+tra(c|ss)\w*/.test(t) ? nouvelleTrace
     : null;
@@ -1035,8 +1039,8 @@ async function efface(l) {
     if (!db) db = await ouvre();
     const tx = db.transaction(["sorties", "points"], "readwrite"), f = fini(tx);
     ids.forEach(id => { tx.objectStore("sorties").delete(id); tx.objectStore("points").delete(plage(id)); });
-    await f;
-  } catch (e) { db = null; }
+    await f; return true;
+  } catch (e) { db = null; return false; }
 }
 const lisPoints = async r => {
   if (!db) db = await ouvre();
@@ -1120,6 +1124,27 @@ function voixTrace(stop) {
   dire((stop ? "Trace arrêtée." : "Nouvelle trace.") + fin, true);
 }
 const arreteTrace = () => voixTrace(true), nouvelleTrace = () => voixTrace(false);
+// « efface trace » : la trace en cours, sinon la dernière gardée. Rien ne part sans « confirmer » ou un appui, dans les 20 s.
+let ef = null, efT = 0;   // trace désignée au moment de la demande
+function efFin() { clearTimeout(efT); ef = null; $("efOui").hidden = true; }
+function effaceVoix() {
+  const r = cour || sorties.filter(gardable).reduce((m, x) => !m || x.id > m.id ? x : m, null);
+  if (!r) return dire("Aucune trace à effacer", true);
+  const x = r.d / (kmh() ? 1000 : 1852), long = nb(x) + (kmh() ? " kilomètre" : " mille") + (Math.round(x * 10) < 20 ? "" : "s");
+  const quoi = date => (r === cour ? "la trace en cours" : "la dernière trace, " + date) + ", " + long;
+  efFin(); ef = r; efT = setTimeout(efFin, 20000);
+  $("efOui").textContent = "Effacer " + quoi(jourH(r.id)) + " ? Dis « confirmer » ou appuie ici. Sinon rien n'est effacé."; $("efOui").hidden = false;
+  dire("Effacer " + quoi(new Date(r.id).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + heureV(r.id)) + " ? Dis confirmer, ou annuler.", true);
+}
+async function effaceOui() {
+  const r = ef; efFin();
+  if (!r) return;
+  if (r === cour) { cour = null; trace = []; trDirty = true; }
+  const ok = r.sim || await efface([r]);
+  if (vue && vue.r === r) await montre(null); else rendArret();
+  dire(ok ? "Trace effacée" : "L'effacement a échoué dans le téléphone, la trace peut revenir à la prochaine ouverture.", true);
+}
+$("efOui").onclick = effaceOui;
 function rendArret() { $("trStop").hidden = !arret; if ($("p-trace").classList.contains("on")) { rendListe(); rendTrace(); } }
 $("trStop").onclick = () => { arret = false; rendArret(); };
 const coul = k => k < 2 ? "#7f8c9a" : k < 4 ? "#1f78d1" : k < 6 ? "#0a8a3a" : k < 8 ? "#e08a00" : "#d0021b";
