@@ -189,7 +189,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <p class="small" id="urgMsg" aria-live="polite"></p>
   <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge Mayday, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
   <label class="f">Commande vocale du Mayday (essai)<input id="sVoc" type="checkbox"></label>
-  <p class="small">Dis « Mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
+  <p class="small">Dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
   <h3>Alarmes</h3>
   <label class="f">Alarme avant basse mer (mn, 0 = off)<input id="sAlBm" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
@@ -270,7 +270,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <a class="sosL" id="sosTel" hidden></a>
   <p class="note" id="sosC"></p>
   <button id="sosReg" hidden>Ajouter mon contact personnel</button>
-  <p class="note">Avec une radio VHF, appelle d'abord sur le canal 16. Le 196 marche en France ; ailleurs en Europe, appelle le <a href="tel:112">112</a>. Sans réseau téléphonique, ni appel ni SMS ne partent.</p>
+  <p class="note">Avec une radio VHF, appelle d'abord sur le canal 16 : « Mayday, mayday, mayday, ici voilier Tiwal », puis ta position et le problème. Le 196 marche en France ; ailleurs en Europe, appelle le <a href="tel:112">112</a>. Sans réseau téléphonique, ni appel ni SMS ne partent.</p>
 </div></div>
 
 <div id="al" class="ov al" hidden><div>
@@ -290,7 +290,7 @@ let S = { voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ve
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 18h05";
+const VERSION = "2027-01-01 18h10";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -870,7 +870,7 @@ function rendVoc() {
     : appliParle() ? "Micro en pause, l'appli parle"
     : !vocOk ? "Micro en cours d'ouverture…"
     : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
-    : "Micro ouvert. Dis « Mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+    : "Micro ouvert. Dis « Mayday, mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
   document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
 }
 document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
