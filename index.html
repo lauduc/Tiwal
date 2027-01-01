@@ -136,7 +136,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
     <div class="cell"><b id="mPm">--:--</b><small id="mPmH">pleine mer</small></div>
     <div class="cell"><b id="mBm">--:--</b><small id="mBmH">basse mer</small></div>
     <div class="cell"><b id="mEau">--</b><small id="mEauS">hauteur d'eau</small></div>
-    <div class="cell"><b id="mCoef">--</b><small>coefficient</small></div>
+    <div class="cell"><b id="mCoef">--</b><small id="mCoefS">coefficient</small></div>
   </div>
   <p class="note" id="mNote">Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).</p>
 </section>
@@ -235,7 +235,7 @@ let S = { ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, vo
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 10h45";
+const VERSION = "2027-01-01 11h00";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Son et vibration ---------- */
@@ -461,6 +461,15 @@ function estimeZ0() {
   });
   return r.length ? Math.round((r.reduce((a, b) => a + b, 0) / r.length / 2 + 0.35) * 10) / 10 : null;
 }
+// Tendance du coefficient : 1 monte (vers les vives-eaux), -1 descend, 0 stable, null inconnue.
+// On compare à la pleine mer 24 h 50 plus tard (à défaut plus tôt) : deux marées de suite peuvent alterner.
+// En saisie manuelle il n'y a qu'un seul coefficient, recopié partout : pas de tendance.
+function tendCoef(pm) {
+  if (S.src !== "auto" || !pm || !pm.c) return null;
+  const J = 1490 * 60000, a = dt => S.marees.find(m => m.ty === "PM" && m.c && Math.abs(m.t - pm.t - dt) < 3 * 3.6e6);
+  const ap = a(J), av = a(-J);
+  return ap ? Math.sign(ap.c - pm.c) : av ? Math.sign(pm.c - av.c) : null;
+}
 const DOUZ = [0, 1, 3, 6, 9, 11, 12];
 function hauteurEau(t) {
   // Données internet : vraie courbe heure par heure (interpolée)
@@ -548,7 +557,9 @@ function rendMaree() {
   $("mPmH").textContent = pm ? "pleine mer · " + (pm.h + off()).toFixed(1) + " m" : "pleine mer";
   $("mBm").textContent = bm ? hhmm(bm.t) : "--:--";
   $("mBmH").textContent = bm ? "basse mer · " + (bm.h + off()).toFixed(1) + " m" : "basse mer";
-  $("mCoef").textContent = pm && pm.c ? (S.src === "auto" ? "~" : "") + pm.c : "--";
+  const tc = tendCoef(pm);
+  $("mCoef").textContent = pm && pm.c ? (S.src === "auto" ? "~" : "") + pm.c + (tc > 0 ? " ▲" : tc < 0 ? " ▼" : "") : "--";
+  $("mCoefS").textContent = tc === null ? "coefficient" : "coef. " + (tc > 0 ? "en hausse" : tc < 0 ? "en baisse" : "stable");
   $("mNote").textContent = S.src === "auto"
     ? "Courbe heure par heure Open-Meteo, mise à jour " + hhmm(S.maj) + (", hauteurs au-dessus du zéro des cartes (" + (S.z0 !== null && S.z0 !== "" ? "niveau moyen saisi : " : "niveau moyen estimé : ") + nb(off()) + " m). Heures en heure locale.") + " Indicatif : ne remplace pas l'annuaire SHOM."
     : "Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).";
