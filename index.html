@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1b2a">
-<title>Tiwal – vitesse et marée</title>
+<title>VoxiSail – vitesse et marée</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -53,6 +53,7 @@ h3:first-child{border:0;margin-top:4px}
 .note,.small{color:var(--mut);font-size:14px}
 label.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;align-items:center;gap:10px;margin:8px 0}
 input{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+select{font:16px Barlow,sans-serif;min-height:44px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}select:focus-visible{outline:3px solid var(--sea);outline-offset:2px}#stLang{width:auto;margin-bottom:18px}
 input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 .tabs{z-index:1001;position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .tabs button.on{background:var(--ink);color:var(--bg)}
@@ -195,11 +196,17 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </section>
 
 <section id="p-reg" class="page">
+  <h3>Langue</h3>
+  <label class="f"><span lang="mul">Langue / Language</span><select id="sLang" class="lgs"></select></label>
   <h3 id="regUrg">Urgence : contact personnel</h3>
   <label class="f">Nom<input id="sUrgN" type="text" maxlength="30" autocomplete="off" placeholder="Prénom"></label>
   <label class="f">Téléphone mobile<input id="sUrgT" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
   <p class="small" id="urgMsg" aria-live="polite"></p>
-  <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge Mayday, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
+  <label class="f">Nom du bateau<input id="sBat" type="text" maxlength="30" autocomplete="off"></label>
+  <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge Mayday, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer.</p>
+  <label class="f">Numéro des secours en mer<select id="sSec"><option value="auto">Automatique</option><option value="196">France : 196</option><option value="112">Europe : 112</option><option value="autre">Autre numéro</option></select></label>
+  <label class="f" id="secL" hidden>Autre numéro<input id="sSecN" type="tel" autocomplete="off" maxlength="16"></label>
+  <p class="small" id="secMsg" aria-live="polite"></p>
   <label class="f">Commande vocale (essai)<input id="sVoc" type="checkbox"></label>
   <p class="small">Dis « vitesse », « heure », « distance » ou « retour » et l'appli te répond à voix haute, dans l'unité choisie.</p>
   <p class="small">Dis « appel contact », depuis n'importe quelle page, pour préparer l'appel à ton contact d'urgence.</p>
@@ -272,7 +279,8 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 <nav class="tabs"><button data-p="nav" class="on">Vitesse</button><button data-p="vent">Vent</button><button data-p="maree">Marée</button><button data-p="trace">Trace</button><button data-p="reg">Réglages</button></nav>
 
 <div id="start" class="ov"><div>
-  <h1>Tiwal</h1>
+  <select class="lgs" id="stLang" aria-label="Langue / Language"></select>
+  <h1>VoxiSail</h1>
   <p>Vitesse en nœuds ou en km/h, tendance au son et à la vibration, distance, marée et alarmes.</p>
   <button id="go" class="pri">Démarrer avec le GPS</button>
   <button id="goSim">Essayer en simulation</button>
@@ -285,13 +293,15 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <div class="sosH"><h1 id="sosT">Mayday</h1><button id="sosX">Fermer</button></div>
   <div class="sosP" id="sosP"><small>Ma position</small><b id="sosLat" class="num">--</b><b id="sosLon" class="num"></b><span id="sosA" aria-live="off"></span></div>
   <button class="voc" data-voc hidden></button>
-  <a class="sosL red" id="sosCross" href="tel:196">Secours en mer : appeler le&nbsp;196</a>
-  <p>L'appli n'envoie pas ta position au 196. Mets le haut-parleur, reviens sur cet écran et <b>lis ta position</b>. Dis aussi : voilier Tiwal, le problème, combien de personnes, s'il y a des blessés.</p>
+  <a class="sosL red" id="sosCross" hidden></a>
+  <p><span id="sosDire"></span> <b>Lis ta position aux secours.</b> <span id="sosAussi"></span></p>
   <a class="sosL" id="sosSms" hidden></a>
   <a class="sosL" id="sosTel" hidden></a>
   <p class="note" id="sosC"></p>
   <button id="sosReg" hidden>Ajouter mon contact personnel</button>
-  <p class="note">Avec une radio VHF, appelle d'abord sur le canal 16 : « Mayday, mayday, mayday, ici voilier Tiwal », puis ta position et le problème. Le 196 marche en France ; ailleurs en Europe, appelle le <a href="tel:112">112</a>. Sans réseau téléphonique, ni appel ni SMS ne partent.</p>
+  <p class="note" id="sosVhf"></p>
+  <p class="note"><span id="sosOu"></span> <a id="sos112" href="tel:112" hidden>Appeler le 112</a></p>
+  <p class="note">Sans réseau téléphonique, ni appel ni SMS ne partent.</p>
 </div></div>
 
 <div id="al" class="ov al" hidden><div>
@@ -301,18 +311,46 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="marees.js"></script>
+<script src="langues.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
-const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
+const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " " + tr("mn") : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
-try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+let S = { lang: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+try {
+  const garde = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (garde) Object.assign(S, { bateau: "Tiwal" }, garde);   // réglages d'avant le nom du bateau : l'appli disait « voilier Tiwal »
+} catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 23h15";
+const VERSION = "2027-01-02 00h10";
+/* ---------- Langue ---------- */
+// Le français est dans le code ; langues.js donne les autres langues, phrase par phrase. {0}, {1}… : valeurs insérées.
+const LGS = typeof LANGUES === "undefined" ? {} : LANGUES;
+const langue = () => S.lang === "fr" || LGS[S.lang] ? S.lang : /^fr/i.test(navigator.language || "fr") || !LGS.en ? "fr" : "en";
+const loc = () => langue() === "fr" ? "fr-FR" : LGS[langue()].loc;
+const mot = k => langue() === "fr" ? k : LGS[langue()].txt[k.replace(/\u00a0/g, " ")];   // espaces insécables de la page : ignorées
+function tr(k, ...a) {
+  let x = mot(k);
+  if (x === undefined) { console.warn("Traduction manquante : " + k); x = k; }
+  return x.replace(/\{(\d)\}/g, (m, i) => a[i]);
+}
+// Nombre + unité : en français le pluriel commence à 2, en anglais tout sauf 1
+const pl = (n, un, des) => tr((langue() === "fr" ? Math.abs(n) < 2 : n === 1) ? un : des);
+// Textes fixes de la page, relevés une fois en français
+const fixes = [];
+{
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, n => n.parentNode.closest("script,style") || !/[a-zà-ÿ]{2}/i.test(n.data) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+  while (w.nextNode()) { const n = w.currentNode; fixes.push([n.data, x => { if (n.isConnected) n.data = x; }]); }
+  document.querySelectorAll("[aria-label],[placeholder]").forEach(e => ["aria-label", "placeholder"].forEach(a => { if (e.hasAttribute(a)) fixes.push([e.getAttribute(a), x => e.setAttribute(a, x)]); }));
+}
+function rendFixes() {
+  document.documentElement.lang = langue(); document.title = tr("VoxiSail – vitesse et marée");
+  fixes.forEach(([fr, pose]) => { const [, a, m, b] = fr.match(/^(\s*)([\s\S]*?)(\s*)$/); pose(a + tr(m) + b); });
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -320,8 +358,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const kmh = () => S.uni === "kmh";
 const K = () => kmh() ? 1.852 : 1;
 const vD = km => (kmh() ? km : km / 1.852).toFixed(2);   // distance : km ou milles
-const uni = () => kmh() ? "km/h" : "nds";
-const uniL = () => kmh() ? "km/h" : "nœuds";
+const uni = () => kmh() ? "km/h" : tr("nds");
+const uniL = () => kmh() ? "km/h" : tr("nœuds");
 const v0 = kn => Math.round(kn * K());            // vent : valeur entière affichée
 const v1 = kn => (kn * K()).toFixed(1);           // bateau : une décimale
 
@@ -340,7 +378,7 @@ const vib = p => { try { if (S.vib && !sos && navigator.vibrate) navigator.vibra
 
 /* ---------- Vitesse, tendance, distance ---------- */
 let lisse = null, hist = [], delta = 0, tend = 0, vmax = 0, muet = false, dernier = 0;
-let distKm = 0, t0 = null, tPrev = null, gpsTxt = "GPS arrêté", sim = false;
+let distKm = 0, t0 = null, tPrev = null, gpsTxt = tr("GPS arrêté"), sim = false;
 function onSpeed(kn, now) {
   if (t0 === null) t0 = now;
   if (tPrev && kn > 0.3) distKm += kn * 1.852 * Math.min((now - tPrev) / 3.6e6, 5 / 3600);
@@ -354,7 +392,7 @@ function onSpeed(kn, now) {
     if (recRef === null) recRef = vmax;
     else if (vmax >= recRef + 0.1 && lisse < vmax - 0.1) {
       recRef = vmax;
-      if (S.rec && ac && !muet && !alarme) { jingle(); setTimeout(() => dire("Nouveau record, " + nb(vmax * K()) + " " + uniL()), 700); }
+      if (S.rec && ac && !muet && !alarme) { jingle(); setTimeout(() => dire(tr("Nouveau record, {0}", nb(vmax * K()) + " " + uniL())), 700); }
     }
   }
   hist.push([now, lisse]);
@@ -379,19 +417,19 @@ function alerte(sens, amp) {
 }
 
 /* ---------- Voix (synthèse vocale du téléphone) ---------- */
-const nb = x => x.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-// Voix : volume au maximum autorisé (1), voix française la plus nette (Google en priorité), débit un peu ralenti
-function voixFr() {
+const nb = x => x.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Voix : volume au maximum autorisé (1), voix la plus nette dans la langue choisie (Google en priorité), débit un peu ralenti
+function voixLg() {
   try {
-    const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
-    return v.find(x => /google/i.test(x.name)) || v.find(x => /fr-FR/i.test(x.lang) && !x.localService) || v.find(x => /fr-FR/i.test(x.lang)) || v[0] || null;
+    const l = loc(), g = x => x.lang.replace("_", "-"), v = speechSynthesis.getVoices().filter(x => x.lang.slice(0, 2).toLowerCase() === langue());
+    return v.find(x => /google/i.test(x.name)) || v.find(x => g(x) === l && !x.localService) || v.find(x => g(x) === l) || v[0] || null;
   } catch (e) { return null; }
 }
 function dire(txt, urgent, enSos) {   // enSos : réponse à une commande vocale, seule voix permise pendant l'urgence
   if (sos && !enSos) return;
   try {
-    const u = new SpeechSynthesisUtterance(txt.replace(/km\/h/g, "kilomètres-heure")), v = voixFr();
-    u.lang = "fr-FR"; if (v) u.voice = v; u.rate = 0.92; u.pitch = 1.05; u.volume = 1;
+    const u = new SpeechSynthesisUtterance(txt.replace(/km\/h/g, tr("kilomètres-heure"))), v = voixLg();
+    u.lang = v ? v.lang.replace("_", "-") : loc(); if (v) u.voice = v; u.rate = 0.92; u.pitch = 1.05; u.volume = 1;
     if (urgent) speechSynthesis.cancel();
     const parle = () => { vocPause(u); speechSynthesis.speak(u); };
     if (!urgent && S.ding !== false) { bip(1568, .07, 0); bip(2093, .1, .09); setTimeout(() => { if (!sos) parle(); }, 280); }   // « ding » d'attention
@@ -403,26 +441,26 @@ function jingle() { [523, 659, 784, 1047].forEach((f, i) => bip(f, i < 3 ? .12 :
 let recRef = null, lastH = -1;
 let lastAnn = 0;
 function annonce() {
-  if (lisse === null) return dire("Pas encore de vitesse GPS");
+  if (lisse === null) return dire(tr("Pas encore de vitesse GPS"));
   const e = hauteurEau(Date.now());
-  dire(nb(lisse * K()) + " " + uniL() + ", " + (tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
+  dire(nb(lisse * K()) + " " + uniL() + ", " + tr(tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
 }
 // Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer dans 1 heure 12, à 0,9 mètre. »
 const enMots = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60;
-  return (h ? h + (h > 1 ? " heures" : " heure") + (r ? " " + r : "") : r + " minutes"); };
+  return h ? h + " " + pl(h, "heure", "heures") + (r ? " " + (langue() === "fr" ? r : r + " " + pl(r, "minute", "minutes")) : "") : r + " " + pl(r, "minute", "minutes"); };
 let lastEau = 0;
 function annonceEau() {
   const e = hauteurEau(Date.now());
-  if (!e) return dire("Pas de données de marée");
-  let t = "Hauteur d'eau " + nb(e.h) + (Math.abs(e.h) < 2 ? " mètre" : " mètres") + ", l'eau " + (e.sens > 0 ? "monte" : "baisse");
-  const metres = h => nb(h) + (Math.abs(h) < 2 ? " mètre" : " mètres");
+  if (!e) return dire(tr("Pas de données de marée"));
+  const metres = h => nb(h) + " " + pl(Math.round(h * 10) / 10, "mètre", "mètres");
+  let t = tr(e.sens > 0 ? "Hauteur d'eau {0}, l'eau monte" : "Hauteur d'eau {0}, l'eau baisse", metres(e.h));
   if (S.annEauBm) {
     const bm = prochaine("BM");
     if (bm) {
       const mn = Math.max(0, Math.round((bm.t - Date.now()) / 60000));
       // en minutes jusqu'à 3 h, au-delà en heures et minutes
-      t += ". Basse mer dans " + (mn <= 180 ? mn + " minutes" : enMots(bm.t - Date.now())) +
-           (typeof bm.h === "number" ? ", à " + metres(bm.h + off()) : "");
+      t += ". " + tr("Basse mer dans {0}", mn <= 180 ? mn + " " + pl(mn, "minute", "minutes") : enMots(bm.t - Date.now())) +
+           (typeof bm.h === "number" ? tr(", à {0}", metres(bm.h + off())) : "");
     }
   }
   dire(t);
@@ -465,21 +503,21 @@ function tendVent(now) {
   const p = l.reduce((m, p) => (sens > 0 ? hausse(p) > hausse(m) : p.v < m.v) ? p : m);
   return { sens, p, raf: sens > 0 && p.v - a.v < 2 };   // raf : seules les rafales montent
 }
-const nds = x => { const n = v0(x); return n + (kmh() ? " km/h" : n > 1 ? " nœuds" : " nœud"); };
-const heureV = t => { const d = new Date(t), m = d.getMinutes(); return d.getHours() + (d.getHours() > 1 ? " heures" : " heure") + (m ? " " + m : ""); };
-const detailTend = T => T.raf ? nds(T.p.g) + " vers " + heureV(T.p.t) : nds(T.p.v) + " vers " + heureV(T.p.t) + ", rafales " + v0(T.p.g);
+const nds = x => { const n = v0(x); return n + " " + (kmh() ? "km/h" : pl(n, "nœud", "nœuds")); };
+const heureV = t => { const d = new Date(t), m = d.getMinutes(); if (langue() !== "fr") return hhmm(t); return d.getHours() + (d.getHours() > 1 ? " heures" : " heure") + (m ? " " + m : ""); };
+const detailTend = T => T.raf ? tr("{0} vers {1}", nds(T.p.g), heureV(T.p.t)) : tr("{0} vers {1}, rafales {2}", nds(T.p.v), heureV(T.p.t), v0(T.p.g));
 // « le vent va forcir : 18 nœuds vers 16 heures, rafales 24 »
-const phraseTend = T => (T.raf ? "les rafales vont " : "le vent va ") + (T.sens > 0 ? "forcir" : "mollir") + " : " + detailTend(T);
+const phraseTend = T => tr(T.raf ? "les rafales vont forcir : {0}" : T.sens > 0 ? "le vent va forcir : {0}" : "le vent va mollir : {0}", detailTend(T));
 const maj1 = x => x[0].toUpperCase() + x.slice(1);
 const ageVent = () => Math.floor((Date.now() - S.maj) / 3.6e6);
 let lastVent = 0, ventDebut = 0, ventDit = null;   // ventDit : dernière variation annoncée
 function texteVent(now, T, alerte) {
   const a = ventA(now);
-  if (!a) return "Pas de prévision de vent";
-  const actuel = nds(a.v) + ", " + CARDV[sect(a.d)] + ", rafales " + v0(a.g) + ".";
-  return (alerte ? "Attention, " + phraseTend(T) + ". Prévu en ce moment : " + actuel
-    : "Vent prévu " + actuel + " " + (T ? maj1(phraseTend(T)) : "Peu de changement dans les 3 heures") + ".") +
-    (ageVent() >= 6 ? " Prévision vieille de " + ageVent() + " heures." : "");
+  if (!a) return tr("Pas de prévision de vent");
+  const actuel = nds(a.v) + ", " + tr(CARDV[sect(a.d)]) + ", " + tr("rafales {0}", v0(a.g)) + ".";
+  return (alerte ? tr("Attention, {0}. Prévu en ce moment : {1}", phraseTend(T), actuel)
+    : tr("Vent prévu {0}", actuel) + " " + (T ? maj1(phraseTend(T)) : tr("Peu de changement dans les 3 heures")) + ".") +
+    (ageVent() >= 6 ? " " + tr("Prévision vieille de {0} heures.", ageVent()) : "");
 }
 function annonceVent() {
   const now = Date.now(), T = tendVent(now);
@@ -499,7 +537,7 @@ function sonVent(sens) {
 function alerteVent(T, test) {
   const now = Date.now();
   sonVent(T.sens);
-  const txt = test ? "Ceci est un test. Attention, " + phraseTend(T) + "." : texteVent(now, T, true);
+  const txt = test ? tr("Ceci est un test. Attention, {0}.", phraseTend(T)) : texteVent(now, T, true);
   if (!test) { ventDit = T; lastVent = now; }
   setTimeout(() => dire(txt), 900);
 }
@@ -545,21 +583,22 @@ function retour(now) {
 }
 function rendRetour(now) {
   const R = retour(now);
-  $("depS").textContent = depart() ? "Départ enregistré " + quand(depart().t) + ". « Départ ici » le remplace par ta position actuelle." : "Le départ s'enregistre à la première position GPS.";
-  if (!R) { $("ret").textContent = "--"; $("retS").textContent = "temps de retour : " + (depart() && (ici || sim) ? "position GPS perdue" : "attente du GPS"); return; }
-  if (R.m < 100) { $("ret").textContent = "Au départ"; $("retS").textContent = "temps de retour estimé, dès 100 m du départ"; return; }
-  $("ret").textContent = "Retour ~" + fmtReste(Math.max(60000, R.ms));
-  $("retS").textContent = "arrivée vers " + hhmm(now + R.ms) + ". Départ à " + nb(R.m / (kmh() ? 1000 : 1852)) + (kmh() ? " km" : " mille" + (Math.round(R.m / 185.2) < 20 ? "" : "s")) + ", " +
-    (!R.vent ? "vent inconnu, ligne droite" : R.k > 1 ? "contre le vent, avec des bords" : "route directe") +
-    ", à " + v1(R.v) + " " + uni() + (R.moy ? " (ta moyenne)" : " (vitesse supposée)") + ". Courant non compté.";
+  $("depS").textContent = depart() ? tr("Départ enregistré {0}. « Départ ici » le remplace par ta position actuelle.", quand(depart().t)) : tr("Le départ s'enregistre à la première position GPS.");
+  if (!R) { $("ret").textContent = "--"; $("retS").textContent = tr(depart() && (ici || sim) ? "temps de retour : position GPS perdue" : "temps de retour : attente du GPS"); return; }
+  if (R.m < 100) { $("ret").textContent = tr("Au départ"); $("retS").textContent = tr("temps de retour estimé, dès 100 m du départ"); return; }
+  $("ret").textContent = tr("Retour ~{0}", fmtReste(Math.max(60000, R.ms)));
+  const loin = R.m / (kmh() ? 1000 : 1852);
+  $("retS").textContent = tr("arrivée vers {0}. Départ à {1}", hhmm(now + R.ms), nb(loin) + " " + (kmh() ? "km" : pl(Math.round(loin * 10) / 10, "mille", "milles"))) + ", " +
+    tr(!R.vent ? "vent inconnu, ligne droite" : R.k > 1 ? "contre le vent, avec des bords" : "route directe") +
+    tr(R.moy ? ", à {0} (ta moyenne). Courant non compté." : ", à {0} (vitesse supposée). Courant non compté.", v1(R.v) + " " + uni());
 }
 // « Retour estimé : 52 minutes, contre le vent. Arrivée vers 16 heures 22. Courant non compté. »
 function annonceRetour() {
   const now = Date.now(), R = retour(now);
-  if (!R) return dire("Temps de retour inconnu, pas de position GPS");
-  if (R.m < 100) return dire("Tu es au point de départ");
+  if (!R) return dire(tr("Temps de retour inconnu, pas de position GPS"));
+  if (R.m < 100) return dire(tr("Tu es au point de départ"));
   const ms = Math.max(60000, R.ms);
-  dire("Retour estimé : " + enMots(ms).replace(/^1 minutes/, "1 minute") + (!R.vent ? ", sans connaître le vent" : R.k > 1 ? ", contre le vent" : "") + ". Arrivée vers " + heureV(now + ms) + ". Courant non compté.");
+  dire(tr("Retour estimé : {0}", enMots(ms)) + (!R.vent ? tr(", sans connaître le vent") : R.k > 1 ? tr(", contre le vent") : "") + ". " + tr("Arrivée vers {0}. Courant non compté.", heureV(now + ms)));
 }
 
 /* ---------- GPS ---------- */
@@ -569,8 +608,8 @@ const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.la
 // Dernière vraie position GPS (jamais celle de la simulation), avec son heure et sa précision
 const notePos = p => { S.lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: p.timestamp || Date.now() }; };
 function startGps() {
-  if (!navigator.geolocation) return startSim("Pas de GPS dans ce navigateur : simulation");
-  gpsTxt = "Recherche GPS…";
+  if (!navigator.geolocation) return startSim(tr("Pas de GPS dans ce navigateur : simulation"));
+  gpsTxt = tr("Recherche GPS…");
   gpsId = navigator.geolocation.watchPosition(p => {
     const c = p.coords, now = p.timestamp || Date.now(), cur = { lat: c.latitude, lon: c.longitude, t: now };
     let v = c.speed;
@@ -586,14 +625,14 @@ function startGps() {
     if (v !== null && !isNaN(v)) { onSpeed(v * 1.943844, now); point(cur.lat, cur.lon, now, v * 1.943844); }
   }, e => {
     // GPS perdu en route : on attend qu'il revienne, surtout pas de simulation au milieu d'une vraie trace
-    if (e.code !== 1 && last) { gpsTxt = "GPS perdu, nouvel essai"; lisse = null; hist = []; delta = tend = 0; return rendNav(); }
-    startSim(e.code === 1 ? "GPS refusé : simulation" : "GPS indisponible : simulation");
+    if (e.code !== 1 && last) { gpsTxt = tr("GPS perdu, nouvel essai"); lisse = null; hist = []; delta = tend = 0; return rendNav(); }
+    startSim(tr(e.code === 1 ? "GPS refusé : simulation" : "GPS indisponible : simulation"));
   },
   { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
 }
 function startSim(txt) {
   if (gpsId !== null) { navigator.geolocation.clearWatch(gpsId); gpsId = null; }
-  sim = true; gpsTxt = txt || "Simulation"; $("sim").hidden = false;
+  sim = true; gpsTxt = txt || tr("Simulation"); $("sim").hidden = false;
   clearInterval(simIv);
   const sp = Object.assign({ lat: 46.14, lon: -1.21 }, S.lastPos || {});
   simIv = setInterval(() => {
@@ -669,7 +708,7 @@ function verifAlarmes() {
   const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   if (S.rent) {
     const [h, mi] = S.rent.split(":").map(Number), r = h * 60 + mi;
-    if (minPrec !== null && minPrec < r && m >= r) { minPrec = m; return lance("RENTRÉE", Date.now(), "Il est l'heure de rentrer"); }
+    if (minPrec !== null && minPrec < r && m >= r) { minPrec = m; return lance("RENTRÉE", Date.now(), tr("Il est l'heure de rentrer")); }
   }
   minPrec = m;
   const bm = prochaine("BM");
@@ -679,11 +718,10 @@ function verifAlarmes() {
 }
 function lance(titre, t, texte) {
   let n = 0;
-  $("alT").textContent = titre; $("alH").textContent = hhmm(t); $("al").hidden = false;
-  const maj = () => { $("alX").textContent = texte || "dans " + fmtReste(t - Date.now()); };
+  $("alT").textContent = tr(titre); $("alH").textContent = hhmm(t); $("al").hidden = false;
+  const maj = () => { $("alX").textContent = texte || tr("dans {0}", fmtReste(t - Date.now())); };
   maj();
-  const parle = () => titre === "BASSE MER" ? "Attention, basse mer à " + hhmm(t).replace(":", " heures ") + ", dans " + fmtReste(t - Date.now()).replace("mn", "minutes").replace("h", " heures ")
-                                            : "Attention, c'est l'heure de rentrer";
+  const parle = () => titre === "BASSE MER" ? tr("Attention, basse mer à {0}, dans {1}", heureV(t), enMots(t - Date.now())) : tr("Attention, c'est l'heure de rentrer");
   alarme = setInterval(() => {
     $("al").classList.toggle("inv"); maj();
     if (n % 20 === 0) dire(parle(), true);                                              // voix toutes les 10 s
@@ -705,38 +743,42 @@ function rendNav() {
   $("vmax").textContent = "max " + v1(vmax);
   $("dist").textContent = vD(distKm);
 }
+// « Position GPS » et « Saisie manuelle » sont gardés en français dans les réglages ; un vrai lieu reste tel quel
+const nomLieu = () => S.lieu && (mot(S.lieu) || S.lieu);
 function rendMaree() {
   const pm = prochaine("PM"), bm = prochaine("BM"), e = hauteurEau(Date.now());
-  const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = "hauteur d'eau" + (e ? (e.sens > 0 ? " ▲" : " ▼") : "");
+  const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = tr("hauteur d'eau") + (e ? (e.sens > 0 ? " ▲" : " ▼") : "");
   $("eau").textContent = eauTxt; $("eauS").textContent = sensTxt;
   $("mEau").textContent = eauTxt; $("mEauS").textContent = sensTxt;
-  $("bmR2").textContent = bm ? "BM dans " + fmtReste(bm.t - Date.now()) : "";
+  $("bmR2").textContent = bm ? tr("BM dans {0}", fmtReste(bm.t - Date.now())) : "";
   courbe($("crbMini"), 2, 10, true);
-  $("mLieu").textContent = S.marees.length ? (S.lieu || "Marées saisies") : "Aucune marée saisie";
+  $("mLieu").textContent = S.marees.length ? nomLieu() || tr("Marées saisies") : tr("Aucune marée saisie");
   $("mPm").textContent = pm ? hhmm(pm.t) : "--:--";
-  $("mPmH").textContent = pm ? "pleine mer · " + (pm.h + off()).toFixed(1) + " m" : "pleine mer";
+  $("mPmH").textContent = tr("pleine mer") + (pm ? " · " + (pm.h + off()).toFixed(1) + " m" : "");
   $("mBm").textContent = bm ? hhmm(bm.t) : "--:--";
-  $("mBmH").textContent = bm ? "basse mer · " + (bm.h + off()).toFixed(1) + " m" : "basse mer";
+  $("mBmH").textContent = tr("basse mer") + (bm ? " · " + (bm.h + off()).toFixed(1) + " m" : "");
   const tc = tendCoef(pm);
   $("mCoef").textContent = pm && pm.c ? (S.src === "auto" ? "~" : "") + pm.c + (tc > 0 ? " ▲" : tc < 0 ? " ▼" : "") : "--";
-  $("mCoefS").textContent = tc === null ? "coefficient" : "coef. " + (tc > 0 ? "en hausse" : tc < 0 ? "en baisse" : "stable");
+  $("mCoefS").textContent = tr(tc === null ? "coefficient" : tc > 0 ? "coef. en hausse" : tc < 0 ? "coef. en baisse" : "coef. stable");
+  const saisi = S.z0 !== null && S.z0 !== "";
   $("mNote").textContent = S.src === "auto" && S.port
-    ? "Marées calculées dans le téléphone pour " + S.port.nom + (S.port.km >= 2 ? ", à " + Math.round(S.port.km) + " km" : "") + ", sans internet. " +
-      (S.z0 !== null && S.z0 !== "" ? "Hauteurs au-dessus du zéro des cartes, avec ton niveau moyen : " + nb(off()) + " m."
-        : "Hauteurs au-dessus du zéro des cartes (niveau moyen du Shom : " + nb(S.z0est) + " m).") +
-      " Dans un golfe ou une rivière, la marée arrive plus tard. Indicatif : ne remplace pas l'annuaire du Shom. Données TICON-4 (CC BY 4.0) et Shom (Licence Ouverte)."
+    ? tr("Marées calculées dans le téléphone pour {0}, sans internet.", S.port.nom + (S.port.km >= 2 ? tr(", à {0} km", Math.round(S.port.km)) : "")) + " " +
+      tr(saisi ? "Hauteurs au-dessus du zéro des cartes, avec ton niveau moyen : {0} m." : "Hauteurs au-dessus du zéro des cartes (niveau moyen du Shom : {0} m).", nb(off())) + " " +
+      tr("Dans un golfe ou une rivière, la marée arrive plus tard. Indicatif : ne remplace pas l'annuaire du Shom. Données TICON-4 (CC BY 4.0) et Shom (Licence Ouverte).")
     : S.src === "auto"
-    ? "Courbe heure par heure Open-Meteo, mise à jour " + hhmm(S.maj) + (", hauteurs au-dessus du zéro des cartes (" + (S.z0 !== null && S.z0 !== "" ? "niveau moyen saisi : " : "niveau moyen estimé : ") + nb(off()) + " m). Heures en heure locale.") + " Indicatif : ne remplace pas l'annuaire SHOM."
-    : "Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).";
+    ? tr("Courbe heure par heure Open-Meteo, mise à jour {0}.", hhmm(S.maj)) + " " +
+      tr(saisi ? "Hauteurs au-dessus du zéro des cartes (niveau moyen saisi : {0} m)." : "Hauteurs au-dessus du zéro des cartes (niveau moyen estimé : {0} m).", nb(off())) + " " +
+      tr("Heures en heure locale. Peu fiable près des côtes : ne remplace pas l'annuaire officiel des marées.")
+    : tr("Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).");
   const mt = S.meteo, n = Date.now(), va = ventA(n), T = tendVent(n);
-  $("vent").textContent = va ? v0(va.v) + " " + uni() + " " + CARD[sect(va.d)] : "--";
-  $("ventS").textContent = va ? "rafales " + v0(va.g) + " " + uni() : "vent";
-  $("ventF").textContent = va ? "Force " + force(va.v) : "";
+  $("vent").textContent = va ? v0(va.v) + " " + uni() + " " + tr(CARD[sect(va.d)]) : "--";
+  $("ventS").textContent = va ? tr("rafales {0}", v0(va.g) + " " + uni()) : tr("vent");
+  $("ventF").textContent = va ? tr("Force {0}", force(va.v)) : "";
   coulVent("ventC", va ? Math.max(niv(va.v), nivRaf(va.g)) : null);
   const vt = $("ventT");
   vt.hidden = !va; vt.className = T ? (T.sens > 0 ? "fo" : "mo") : "st";
   vt.children[0].textContent = T ? (T.sens > 0 ? "▲" : "▼") : "";
-  vt.children[1].textContent = T ? (T.raf ? "raf. " + v0(T.p.g) : v0(T.p.v) + " " + uni()) + " à " + new Date(T.p.t).getHours() + "h" : "stable sur 3 h";
+  vt.children[1].textContent = T ? tr("{0} à {1}h", T.raf ? tr("raf. {0}", v0(T.p.g)) : v0(T.p.v) + " " + uni(), new Date(T.p.t).getHours()) : tr("stable sur 3 h");
   const iw = mt ? mt.t.findIndex(x => Math.abs(x - n) <= 1.8e6) : -1;
   $("vag").textContent = iw >= 0 && mt.w[iw] != null ? mt.w[iw].toFixed(1) + " m" : "--";
   if ($("p-vent").classList.contains("on")) rendVent(n, va, T);
@@ -747,14 +789,14 @@ function courbe(s, avant, apres, petit) {
   const W = s.clientWidth, H = s.clientHeight, now = Date.now(), t1 = now - avant * 3.6e6, t2 = now + apres * 3.6e6, fs = petit ? 11 : 13;
   const pts = [];
   for (let t = t1; t <= t2; t += 600000) { const e = hauteurEau(t); if (e) pts.push([t, e.h]); }
-  if (pts.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="${petit ? 12 : 15}">${petit ? "Marées : voir Réglages" : "Saisis ou télécharge les marées"}</text>`; return; }
+  if (pts.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="${petit ? 12 : 15}">${tr(petit ? "Marées : voir Réglages" : "Saisis ou télécharge les marées")}</text>`; return; }
   const hs = pts.map(p => p[1]), lo = Math.min(...hs) - 0.3, hi = Math.max(...hs) + 0.3, pad = petit ? 16 : 26;
   const X = t => (t - t1) / (t2 - t1) * W, Y = h => pad + (hi - h) / (hi - lo) * (H - 2 * pad);
   const line = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
   let lab = "";
   S.marees.filter(m => m.t > t1 && m.t < t2 && typeof m.h === "number").forEach(m => {
     const hm = m.h + off(), x = Math.min(W - 34, Math.max(34, X(m.t))), y = m.ty === "PM" ? Y(hm) - 5 : Math.min(H - 2, Y(hm) + fs + 4);
-    lab += `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">${m.ty} ${hhmm(m.t)}</text>`;
+    lab += `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">${tr(m.ty)} ${hhmm(m.t)}</text>`;
   });
   const e = hauteurEau(now), xn = X(now);
   s.innerHTML = `<path d="${line}L${X(pts[pts.length - 1][0])} ${H}L${X(pts[0][0])} ${H}Z" fill="var(--seaf)"/>
@@ -766,20 +808,20 @@ function courbe(s, avant, apres, petit) {
 function rendVent(n, a, T) {
   let g = '<circle cx="100" cy="100" r="78" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>';
   for (let k = 0; k < 24; k++) g += `<line x1="100" y1="23" x2="100" y2="${k % 6 ? 28 : 33}" stroke="var(--mut)" stroke-width="1.5" transform="rotate(${k * 15} 100 100)"/>`;
-  [["N", 100, 16], ["E", 190, 106], ["S", 100, 197], ["O", 10, 106]].forEach(([t, x, y]) => g += `<text x="${x}" y="${y}" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">${t}</text>`);
+  [["N", 100, 16], ["E", 190, 106], ["S", 100, 197], ["O", 10, 106]].forEach(([t, x, y]) => g += `<text x="${x}" y="${y}" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">${tr(t)}</text>`);
   if (a) g += `<path d="M95 40h10v72h19l-24 48-24-48h19z" fill="var(--vent)" transform="rotate(${a.d.toFixed(0)} 100 100)"/>`;
   $("rose").innerHTML = g;
-  $("rose").setAttribute("aria-label", a ? "Vent " + CARDV[sect(a.d)] + ", " + Math.round(a.d) % 360 + " degrés" : "Direction du vent inconnue");
-  $("vDir").textContent = a ? "Vent " + CARDV[sect(a.d)] + " · " + Math.round(a.d) % 360 + "°" : "--";
+  $("rose").setAttribute("aria-label", a ? tr("Vent {0}, {1} degrés", tr(CARDV[sect(a.d)]), Math.round(a.d) % 360) : tr("Direction du vent inconnue"));
+  $("vDir").textContent = a ? tr("Vent {0}", tr(CARDV[sect(a.d)])) + " · " + Math.round(a.d) % 360 + "°" : "--";
   $("vFor").textContent = a ? v0(a.v) : "--";
   $("vRaf").textContent = a ? v0(a.g) : "--";
-  $("vForS").textContent = a ? uniL() + " · force " + force(a.v) + ", " + BFTN[force(a.v)] : "vent (" + uniL() + ")";
-  $("vRafS").textContent = a ? "rafales · force " + force(a.g) + ", " + BFTN[force(a.g)] : "rafales (" + uniL() + ")";
+  $("vForS").textContent = a ? uniL() + " · " + tr("force {0}", force(a.v)) + ", " + tr(BFTN[force(a.v)]) : tr("vent ({0})", uniL());
+  $("vRafS").textContent = a ? tr("rafales · force {0}", force(a.g)) + ", " + tr(BFTN[force(a.g)]) : tr("rafales ({0})", uniL());
   coulVent("vForC", a ? niv(a.v) : null); coulVent("vRafC", a ? nivRaf(a.g) : null);
   $("vTend").className = T ? "var" : "";
-  $("vTend").textContent = !a ? "Pas encore de prévision de vent" : T ? (T.sens > 0 ? "▲ " : "▼ ") + maj1(phraseTend(T)) : "Peu de changement dans les 3 heures";
-  $("vNote").textContent = a ? "Prévision Open-Meteo pour " + (S.lieu || "ta position") + ", chargée " + (ageVent() >= 1 ? "il y a " + ageVent() + " h" : "à " + hhmm(S.maj)) + ". Ce n'est pas une mesure à bord."
-    : "Le vent se charge avec ta position GPS ou un lieu choisi dans Réglages. Il faut du réseau.";
+  $("vTend").textContent = !a ? tr("Pas encore de prévision de vent") : T ? (T.sens > 0 ? "▲ " : "▼ ") + maj1(phraseTend(T)) : tr("Peu de changement dans les 3 heures");
+  $("vNote").textContent = a ? tr("Prévision Open-Meteo pour {0}, chargée {1}. Ce n'est pas une mesure à bord.", nomLieu() || tr("ta position"), ageVent() >= 1 ? tr("il y a {0} h", ageVent()) : tr("à {0}", hhmm(S.maj)))
+    : tr("Le vent se charge avec ta position GPS ou un lieu choisi dans Réglages. Il faut du réseau.");
   courbeVent(n, a);
 }
 let ventSel = null;   // heure touchée sur la courbe
@@ -787,7 +829,7 @@ function courbeVent(n, a) {
   const s = $("crbVent"), W = s.clientWidth, H = s.clientHeight, t2 = n + 12 * 3.6e6;
   if (!W) return;
   const l = a ? [a].concat(ventPts(n + 1, t2)) : [];
-  if (l.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="15">Pas de prévision de vent</text>`; $("vSel").textContent = ""; return; }
+  if (l.length < 2) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mut)" font-size="15">${tr("Pas de prévision de vent")}</text>`; $("vSel").textContent = ""; return; }
   const G = 30, D = 14, Ht = 14, B = 44, gm = Math.max(...l.map(p => p.g)) * K(), pas = gm > 60 ? 20 : gm > 30 ? 10 : 5;   // axe dans l'unité affichée
   const hi = Math.max(10, Math.ceil(gm / pas) * pas);
   const X = t => G + (t - n) / (t2 - n) * (W - G - D), Y = v => Ht + (1 - v / hi) * (H - Ht - B);
@@ -804,7 +846,7 @@ function courbeVent(n, a) {
   if (q) h += `<line x1="${X(q.t)}" x2="${X(q.t)}" y1="${Ht}" y2="${H - B}" stroke="var(--ink)" stroke-dasharray="4 4"/>` +
     [["g", "raf"], ["v", "vent"]].map(([k, c]) => `<circle cx="${X(q.t)}" cy="${Y(q[k] * K())}" r="5" fill="var(--${c})" stroke="var(--card)" stroke-width="2"/>`).join("");
   s.innerHTML = h;
-  const txt = q ? hhmm(q.t) + " : " + nds(q.v) + " " + CARDV[sect(q.d)] + ", rafales " + v0(q.g) : "Touche la courbe pour lire une heure précise.";
+  const txt = q ? tr("{0} : {1}", hhmm(q.t), nds(q.v) + " " + tr(CARDV[sect(q.d)]) + ", " + tr("rafales {0}", v0(q.g))) : tr("Touche la courbe pour lire une heure précise.");
   if ($("vSel").textContent !== txt) $("vSel").textContent = txt;
   s.onpointerdown = s.onpointermove = e => {
     const t = n + (e.clientX - s.getBoundingClientRect().left - G) / (W - G - D) * (t2 - n);
@@ -823,7 +865,7 @@ function tick() {
   verifAlarmes(); rendMaree(); rendRetour(n);
   const dh = new Date(n), km = dh.getHours() * 60 + dh.getMinutes();
   if (ac && S.annH && !alarme && dh.getMinutes() % 30 === 0 && km !== lastH) {
-    lastH = km; dire("Il est " + dh.getHours() + " heures" + (dh.getMinutes() ? " 30" : ""));
+    lastH = km; dire(tr("Il est {0}", heureV(dh)));
   }
   if (Date.now() - trSave > 30000) { trSave = Date.now(); ecrit(); save(); }
   if (ac && S.annEauM > 0 && !alarme && n - lastEau >= S.annEauM * 60000) { lastEau = n; annonceEau(); }
@@ -835,32 +877,53 @@ function tick() {
 // Degrés et minutes décimales, le format marin : 46°08,400′ Nord
 function dm(x, pos, neg, n) {
   const m = Math.round(Math.abs(x) * 60000);
-  return String(Math.floor(m / 60000)).padStart(n, "0") + "°" + (m % 60000 / 1000).toFixed(3).padStart(6, "0").replace(".", ",") + "′ " + (x < 0 ? neg : pos);
+  return String(Math.floor(m / 60000)).padStart(n, "0") + "°" + (m % 60000 / 1000).toFixed(3).padStart(6, "0").replace(".", langue() === "fr" ? "," : ".") + "′ " + tr(x < 0 ? neg : pos);
 }
 const dmLat = p => dm(p.lat, "Nord", "Sud", 2), dmLon = p => dm(p.lon, "Est", "Ouest", 3);
-const quand = t => (new Date(t).toDateString() === new Date().toDateString() ? "" : "le " + new Date(t).toLocaleDateString("fr-FR") + " ") + "à " + hhmm(t);
+const quand = t => new Date(t).toDateString() === new Date().toDateString() ? tr("à {0}", hhmm(t)) : tr("le {0} à {1}", new Date(t).toLocaleDateString(loc()), hhmm(t));
 const posFraiche = p => !!p.t && Date.now() - p.t < 60000;
+// Numéro des secours : il dépend du pays, jamais de la langue. En automatique, on regarde le fuseau horaire du téléphone.
+function secours() {
+  if (S.secours === "autre") return S.secNum;
+  if (S.secours !== "auto") return S.secours;
+  let z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  return z === "Europe/Paris" ? "196" : PAYS112.includes(z) ? "112" : "";   // ailleurs : pas de numéro deviné
+}
+// Union européenne, Royaume-Uni, Irlande, Islande, Norvège, Suisse, Monaco
+const PAYS112 = "London Dublin Jersey Guernsey Isle_of_Man Belfast Monaco Brussels Amsterdam Luxembourg Berlin Busingen Copenhagen Oslo Stockholm Helsinki Mariehamn Tallinn Riga Vilnius Warsaw Prague Bratislava Vienna Budapest Ljubljana Zagreb Bucharest Sofia Athens Rome Malta Madrid Lisbon Zurich".split(" ").map(x => "Europe/" + x)
+  .concat("Atlantic/Canary", "Atlantic/Madeira", "Atlantic/Azores", "Atlantic/Reykjavik", "Africa/Ceuta", "Asia/Nicosia");
+const secTxt = n => n === "196" ? tr("les secours en mer au 196 (depuis la France)") : n ? tr("les secours en mer au {0}", n) : tr("les secours en mer de mon pays");
 function texteSos() {
-  const p = S.lastPos, fin = " Appelle-moi. Si je ne réponds pas, appelle les secours en mer au 196 (depuis la France) et donne-leur cette position.";
-  if (!p) return "URGENCE en mer, je suis sur mon voilier Tiwal. Position GPS indisponible. Appelle-moi. Si je ne réponds pas, appelle les secours en mer au 196 (depuis la France).";
-  return "URGENCE en mer, je suis sur mon voilier Tiwal. " + (posFraiche(p) ? "Ma position " : "Dernière position connue ") + (p.t ? quand(p.t) : "(heure inconnue)") + " : " +
-    dmLat(p) + ", " + dmLon(p) + (p.acc ? " (à " + Math.round(p.acc) + " m près)" : "") + ". Carte : https://www.google.com/maps?q=" + p.lat.toFixed(6) + "," + p.lon.toFixed(6) + " ." + fin;
+  const p = S.lastPos, n = secTxt(secours()), bat = S.bateau ? tr("URGENCE en mer, je suis sur mon bateau {0}.", S.bateau) : tr("URGENCE en mer, je suis sur mon bateau.");
+  if (!p) return bat + " " + tr("Position GPS indisponible. Appelle-moi. Si je ne réponds pas, appelle {0}.", n);
+  return bat + " " + tr(posFraiche(p) ? "Ma position {0}" : "Dernière position connue {0}", p.t ? quand(p.t) : tr("(heure inconnue)")) + (langue() === "fr" ? " : " : ": ") +
+    dmLat(p) + ", " + dmLon(p) + (p.acc ? " " + tr("(à {0} m près)", Math.round(p.acc)) : "") + ". " + tr("Carte :") + " https://www.google.com/maps?q=" + p.lat.toFixed(6) + "," + p.lon.toFixed(6) + " . " +
+    tr("Appelle-moi. Si je ne réponds pas, appelle {0} et donne-leur cette position.", n);
 }
 let sosGps = null, sosIv = null, sosErr = "", sosFocus = null;
 function rendSos() {
-  const p = S.lastPos, ok = p && posFraiche(p), qui = S.urgN || "mon contact";
-  $("sosLat").textContent = p ? dmLat(p) : "Pas de position"; $("sosLon").textContent = p ? dmLon(p) : "";
+  const p = S.lastPos, ok = p && posFraiche(p), qui = S.urgN || tr("mon contact"), num = secours();
+  $("sosLat").textContent = p ? dmLat(p) : tr("Pas de position"); $("sosLon").textContent = p ? dmLon(p) : "";
   $("sosP").classList.toggle("old", !ok);
   const s = ok ? Math.max(0, Math.round((Date.now() - p.t) / 1000)) : 0;
-  $("sosA").textContent = ok ? "GPS à " + Math.round(p.acc) + " m près, il y a " + s + " s"
-    : (p ? "Ancienne position" + (p.t ? ", relevée " + quand(p.t) : ", heure inconnue") + ". " : "") + (sosErr || "Recherche GPS en cours…");
+  $("sosA").textContent = ok ? tr("GPS à {0} m près, il y a {1} s", Math.round(p.acc), s)
+    : (p ? (p.t ? tr("Ancienne position, relevée {0}.", quand(p.t)) : tr("Ancienne position, heure inconnue.")) + " " : "") + (sosErr || tr("Recherche GPS en cours…"));
+  const nomB = S.bateau || tr("le nom de ton bateau");
+  $("sosAussi").textContent = tr("Dis aussi : {0}, le problème, combien de personnes, s'il y a des blessés.", nomB);
+  $("sosVhf").textContent = tr("Avec une radio VHF, appelle d'abord sur le canal 16 : « Mayday, mayday, mayday, ici {0} », puis ta position et le problème.", nomB);
+  $("sosCross").hidden = !num;
+  if (num) { $("sosCross").href = "tel:" + num; $("sosCross").textContent = tr("Secours en mer : appeler le {0}", num); }
+  $("sosDire").textContent = num ? tr("L'appli n'envoie pas ta position au {0}. Mets le haut-parleur et reviens sur cet écran.", num)
+    : tr("Aucun numéro de secours réglé pour ce pays : appelle le numéro local des secours en mer, ou choisis-le dans Réglages.");
+  $("sosOu").textContent = num === "196" ? tr("Le 196 marche en France ; ailleurs en Europe, appelle le 112.") : num === "112" ? tr("Le 112 marche dans l'Union européenne et au Royaume-Uni : demande les secours en mer.") : "";
+  $("sos112").hidden = num !== "196";
   const c = !!S.urgT;
   $("sosSms").hidden = $("sosTel").hidden = !c; $("sosReg").hidden = c || !ac;
   if (c) {
-    $("sosSms").textContent = "SMS à " + qui + " avec ma position"; $("sosSms").href = "sms:" + S.urgT + "?&body=" + encodeURIComponent(texteSos());
-    $("sosTel").textContent = "Appeler " + qui; $("sosTel").href = "tel:" + S.urgT;
+    $("sosSms").textContent = tr("SMS à {0} avec ma position", qui); $("sosSms").href = "sms:" + S.urgT + "?&body=" + encodeURIComponent(texteSos());
+    $("sosTel").textContent = tr("Appeler {0}", qui); $("sosTel").href = "tel:" + S.urgT;
   }
-  $("sosC").textContent = c ? "Le SMS s'ouvre déjà écrit : il ne part que si tu appuies sur Envoyer." : "Aucun contact personnel enregistré." + (ac ? "" : " Démarre l'appli, puis va dans Réglages.");
+  $("sosC").textContent = c ? tr("Le SMS s'ouvre déjà écrit : il ne part que si tu appuies sur Envoyer.") : tr("Aucun contact personnel enregistré.") + (ac ? "" : " " + tr("Démarre l'appli, puis va dans Réglages."));
 }
 function ouvreSos() {
   if (sos) return;
@@ -869,9 +932,9 @@ function ouvreSos() {
   $("sos").hidden = false; $("sos").scrollTop = 0; $("sosX").focus();
   // GPS propre à cet écran : marche aussi en simulation ou avant le démarrage
   if (navigator.geolocation) sosGps = navigator.geolocation.watchPosition(p => { sosErr = ""; notePos(p); save(); rendSos(); },
-    e => { sosErr = e.code === 1 ? "GPS refusé : autorise la localisation pour ce site." : "Le GPS ne répond pas, nouvel essai en cours."; rendSos(); },
+    e => { sosErr = tr(e.code === 1 ? "GPS refusé : autorise la localisation pour ce site." : "Le GPS ne répond pas, nouvel essai en cours."); rendSos(); },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
-  else sosErr = "Pas de GPS dans ce navigateur.";
+  else sosErr = tr("Pas de GPS dans ce navigateur.");
   document.querySelectorAll(".vise").forEach(a => a.classList.remove("vise"));
   rendSos(); sosIv = setInterval(rendSos, 1000);
 }
@@ -896,7 +959,7 @@ const appliParle = () => { if (voix.size && Date.now() > voixMax) voix.clear(); 
 function vocEcoute() {
   if (!S.voc || !ac || !Reco || rec || vocFin || vocAppel || document.hidden || appliParle() || Date.now() < vocApres) return;
   const r = rec = new Reco();
-  r.lang = "fr-FR"; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3; vocDebut = Date.now();
+  r.lang = loc(); r.continuous = true; r.interimResults = false; r.maxAlternatives = 3; vocDebut = Date.now();
   r.onstart = () => { if (r === rec) { vocOk = true; rendVoc(); } };
   r.onresult = e => {
     if (r !== rec) return;
@@ -913,59 +976,71 @@ function vocEcoute() {
     if (r !== rec) return;
     if (e.error === "no-speech" || e.error === "aborted") return;
     vocFin = e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "language-not-supported";
-    vocErr = e.error === "network" ? "pas de réseau pour reconnaître la voix" : e.error === "language-not-supported" ? "français non disponible" : vocFin ? (navigator.standalone ? "ouvre Tiwal dans Safari, pas depuis l'icône de l'écran d'accueil" : "micro refusé, autorise-le pour ce site") : "micro indisponible";
+    vocErr = tr(e.error === "network" ? "pas de réseau pour reconnaître la voix" : e.error === "language-not-supported" ? "langue non disponible" : !vocFin ? "micro indisponible"
+      : navigator.standalone ? "ouvre VoxiSail dans Safari, pas depuis l'icône de l'écran d'accueil" : "micro refusé, autorise-le pour ce site");
     vocApres = Date.now() + 10000; vocOk = false; rendVoc();
   };
   // Le navigateur arrête l'écoute de lui-même après un silence : on la relance, moins vite si elle s'arrête aussitôt
   r.onend = () => { if (r !== rec) return; rec = null; vocOk = false; vocApres = Math.max(vocApres, Date.now() + (Date.now() - vocDebut < 1000 ? 3000 : 200)); rendVoc(); };
-  try { r.start(); } catch (e) { rec = null; vocErr = "micro indisponible"; vocApres = Date.now() + 10000; rendVoc(); }
+  try { r.start(); } catch (e) { rec = null; vocErr = tr("micro indisponible"); vocApres = Date.now() + 10000; rendVoc(); }
 }
+// Mots compris à la voix, par langue : phrases en minuscules, sans accents. Sans ligne pour une langue, le français sert.
+const MAYDAY2 = /\b(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\W+(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\b/;
+const MOTS = {
+  fr: { vitesse: /\bvitesses?\b/, heure: /^\W*(l\W?)?heures?\W*$|\bquelle heure\b|\bdonne\S* (moi )?l\W?heure\b/, distance: /\bdistances?\b/, retour: /\bretours?\b/,
+        non: /\bpas\b/, oui: /\bconfirme\w*/, annule: /\bannul\w*|\bnon\b/, efface: /\b(effac|supprim)\w*\b.*\btra(c|ss)\w*/, arrete: /\b(arret|stop)\w*\b.*\btra(c|ss)\w*/, nouvelle: /\bnouvel\w*\s+tra(c|ss)\w*/,
+        // « mayday » une fois suffit ; les mots français qui lui ressemblent (m'aider, mes dés…) doivent être dits deux fois de suite
+        mayday: new RegExp(/\b(may|mai|me) ?day\b|\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/.source + "|" + MAYDAY2.source),
+        appel: /\bappel/, contact: /\b(contacte?s?|personnel)\b/, ferme: /\b(fermer?|annuler?)\b/, message: /\b(message|sms|texto)\b/, secours: /\b(secours|196|112|cross)\b/ },
+  en: { vitesse: /\bspeed\b/, heure: /^\W*(the )?time\W*$|\bwhat time\b|\bwhat\W?s the time\b|\btell me the time\b/, distance: /\bdistances?\b/, retour: /\b(return|way back|time back|back home)\b/,
+        non: /\b(don\W?t|do not|not|never)\b/, oui: /\bconfirm\w*/, annule: /\bcancel\w*|\bno\b/, efface: /\b(delet|eras)\w*\b.*\btrac\w*/, arrete: /\b(stop|end|finish)\w*\b.*\btrac\w*/, nouvelle: /\bnew\s+trac\w*/,
+        mayday: /\bmayday\b|\bmay day\b(?! by)|\bs\W{0,2}o\W{0,2}s\b|\bemergency\b/,
+        appel: /\b(call|phone|ring)\b/, contact: /\bcontacts?\b/, ferme: /\b(close|cancel)\b/, message: /\b(message|sms|text)\b/, secours: /\b(rescue|coast ?guards?|999|911|112|196)\b/ }
+};
+const mots = () => MOTS[langue()] || MOTS.fr;
 // Questions posées à l'appli. Phrases courtes seulement, pour ne pas répondre au milieu d'une conversation.
 function question(t) {
-  const court = t.trim().split(/\s+/).length <= 5, d = new Date(), km = kmh(), x = distKm / (km ? 1 : 1.852);
-  const rep = court && /\bvitesses?\b/.test(t) ? annonce
-    : /^\W*(l\W?)?heures?\W*$|\bquelle heure\b|\bdonne\S* (moi )?l\W?heure\b/.test(t) ? () => dire("Il est " + heureV(d))
-    : court && /\bdistances?\b/.test(t) ? () => dire("Distance parcourue : " + nb(x) + (km ? " kilomètre" : " mille") + (Math.round(x * 10) < 20 ? "" : "s"))
-    : court && /\bretours?\b/.test(t) ? annonceRetour
-    : ef && court && !/\bpas\b/.test(t) && /\bconfirme\w*/.test(t) ? effaceOui
-    : ef && court && /\bannul\w*|\bnon\b/.test(t) ? () => { efFin(); dire("Rien n'est effacé", true); }
-    : court && !/\bpas\b/.test(t) && /\b(effac|supprim)\w*\b.*\btra(c|ss)\w*/.test(t) ? effaceVoix
-    : court && !/\bpas\b/.test(t) && /\b(arret|stop)\w*\b.*\btra(c|ss)\w*/.test(t) ? arreteTrace
-    : court && !/\bpas\b/.test(t) && /\bnouvel\w*\s+tra(c|ss)\w*/.test(t) ? nouvelleTrace
+  const M = mots(), court = t.trim().split(/\s+/).length <= 5, d = new Date(), km = kmh(), x = Math.round(distKm / (km ? 1 : 1.852) * 10) / 10, oui = k => court && !M.non.test(t) && M[k].test(t);
+  const rep = court && M.vitesse.test(t) ? annonce
+    : M.heure.test(t) ? () => dire(tr("Il est {0}", heureV(d)))
+    : court && M.distance.test(t) ? () => dire(tr("Distance parcourue : {0}", nb(x) + " " + (km ? pl(x, "kilomètre", "kilomètres") : pl(x, "mille", "milles"))))
+    : court && M.retour.test(t) ? annonceRetour
+    : ef && oui("oui") ? effaceOui
+    : ef && court && M.annule.test(t) ? () => { efFin(); dire(tr("Rien n'est effacé"), true); }
+    : oui("efface") ? effaceVoix
+    : oui("arrete") ? arreteTrace
+    : oui("nouvelle") ? nouvelleTrace
     : null;
   if (!rep) return false;
   if (!alarme) rep();   // une alarme en cours garde la parole
   return true;
 }
-const MAYDAY2 = /\b(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\W+(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\b/;
 // Renvoie true si la phrase est une commande. Hors écran d'urgence, seule l'ouverture est possible.
 function commande(txt) {
-  const t = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), a = x => x.test(t);
-  const nom = S.urgN.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), appel = a(/\bappel/);
-  const contact = appel && (a(/\b(contacte?s?|personnel)\b/) || (nom && t.includes(nom)));
+  const net = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t = net(txt), M = mots();
+  const nom = net(S.urgN), appel = M.appel.test(t), contact = appel && (M.contact.test(t) || (nom && t.includes(nom)));
   if (!sos) {
     // « appel contact », de n'importe quelle page (phrase courte) : l'écran d'urgence s'ouvre et l'appel est préparé
     if (contact && t.trim().split(/\s+/).length <= 6) {
       if (S.urgT) ouvreSos();
       prepare("sosTel", ""); return true;
     }
-    // « mayday » une fois suffit ; les mots français qui lui ressemblent (m'aider, mes dés…) doivent être dits deux fois de suite.
-    // « SOS », « urgence » et « au secours » restent compris.
-    if (!a(/\b(may|mai|me) ?day\b|\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/) && !a(MAYDAY2)) return question(t);
+    if (!M.mayday.test(t)) return question(t);
     ouvreSos();
-    dire("Écran d'urgence ouvert. Dis appeler contact, message, appeler les secours, ou fermer.", true, true);
+    dire(tr("Écran d'urgence ouvert. Dis appeler contact, message, appeler les secours, ou fermer."), true, true);
     return true;
   }
-  if (a(/\b(fermer?|annuler?)\b/)) { fermeSos(); dire("Écran d'urgence fermé", true); return true; }
-  if (a(/\b(message|sms|texto)\b/)) prepare("sosSms", "Appuie sur Envoyer pour que le message parte.");
+  if (M.ferme.test(t)) { fermeSos(); dire(tr("Écran d'urgence fermé"), true); return true; }
+  if (M.message.test(t)) prepare("sosSms", tr("Appuie sur Envoyer pour que le message parte."));
   else if (contact) prepare("sosTel", "");
-  else if (appel && a(/\b(secours|196|cross)\b/)) prepare("sosCross", "");
+  else if (appel && M.secours.test(t)) prepare("sosCross", "");
   else return false;
   return true;
 }
 // Ouvre le téléphone ou le SMS comme un appui sur le bouton ; si le navigateur refuse, le bouton reste entouré
 function prepare(id, txt) {
-  if (id !== "sosCross" && !S.urgT) return dire("Aucun contact enregistré. Ajoute son numéro dans les réglages.", true, true);
+  if (id !== "sosCross" && !S.urgT) return dire(tr("Aucun contact enregistré. Ajoute son numéro dans les réglages."), true, true);
+  if (id === "sosCross" && !secours()) return dire(tr("Aucun numéro de secours réglé pour ce pays."), true, true);
   rendSos();
   document.querySelectorAll(".vise").forEach(x => x.classList.remove("vise"));
   const b = $(id); b.classList.add("vise"); b.scrollIntoView({ block: "center" }); b.click();
@@ -974,13 +1049,13 @@ function prepare(id, txt) {
 // Pendant un appel, l'appli n'écoute plus : elle gênerait la conversation et pourrait relancer un appel
 document.querySelectorAll('#sos a').forEach(x => x.addEventListener("click", () => { if (x.href.startsWith("tel:")) { vocAppel = true; vocCoupe(); } }));
 function rendVoc() {
-  const ko = !Reco || vocErr, t = !Reco ? "Commande vocale impossible dans ce navigateur : utilise le bouton Mayday"
-    : vocErr ? "Commande vocale en panne : " + vocErr + ". Appuie pour réessayer"
-    : vocAppel ? "Écoute arrêtée pour l'appel. Appuie pour la reprendre"
-    : appliParle() ? "Micro en pause, l'appli parle"
-    : !vocOk ? "Micro en cours d'ouverture…"
-    : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
-    : "Micro ouvert. " + (arret ? "Trace arrêtée. " : "") + "En urgence, dis « Mayday, mayday, mayday ». Autres commandes dans Réglages" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+  const ko = !Reco || vocErr, t = !Reco ? tr("Commande vocale impossible dans ce navigateur : utilise le bouton Mayday")
+    : vocErr ? tr("Commande vocale en panne : {0}. Appuie pour réessayer", vocErr)
+    : vocAppel ? tr("Écoute arrêtée pour l'appel. Appuie pour la reprendre")
+    : appliParle() ? tr("Micro en pause, l'appli parle")
+    : !vocOk ? tr("Micro en cours d'ouverture…")
+    : sos ? tr("Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »")
+    : tr("Micro ouvert.") + " " + (arret ? tr("Trace arrêtée.") + " " : "") + tr("En urgence, dis « Mayday, mayday, mayday ». Autres commandes dans Réglages") + (vocDit && Date.now() - vocDitT < 8000 ? " " + tr("(entendu : {0})", vocDit.trim().slice(0, 40)) : "");
   document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
 }
 document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
@@ -995,12 +1070,13 @@ $("sosReg").onclick = () => { fermeSos(); document.querySelector('.tabs [data-p=
 // Numéro : on retire espaces, points et « (0) » ; refusé s'il est incomplet
 const telNet = x => x.replace(/\(0\)/g, "").replace(/[\s.\-()\/]/g, "").replace(/^00/, "+");
 const telOk = x => /^0[1-9]\d{8}$/.test(x) || /^\+(?!33)\d{8,15}$/.test(x) || /^\+33[1-9]\d{8}$/.test(x);
-const rendUrg = () => $("urgMsg").textContent = S.urgT ? "Numéro enregistré : " + S.urgT.replace(/^(0\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "$1 $2 $3 $4 $5") : "Aucun numéro enregistré.";
+const rendUrg = () => $("urgMsg").textContent = S.urgT ? tr("Numéro enregistré : {0}", S.urgT.replace(/^(0\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "$1 $2 $3 $4 $5")) : tr("Aucun numéro enregistré.");
 $("sUrgN").value = S.urgN; $("sUrgT").value = S.urgT; rendUrg();
+$("sBat").value = S.bateau; $("sBat").onchange = () => { S.bateau = $("sBat").value.trim(); save(); };
 $("sUrgN").onchange = () => { S.urgN = $("sUrgN").value.trim(); save(); };
 $("sUrgT").onchange = () => {
   const t = telNet($("sUrgT").value);
-  if (t && !telOk(t)) { $("urgMsg").textContent = "Ce numéro semble incomplet ou faux, il n'est pas enregistré." + (S.urgT ? " L'ancien est gardé : " + S.urgT : ""); return; }
+  if (t && !telOk(t)) { $("urgMsg").textContent = tr("Ce numéro semble incomplet ou faux, il n'est pas enregistré. Hors de France, commence par + et l'indicatif du pays.") + (S.urgT ? " " + tr("L'ancien est gardé : {0}", S.urgT) : ""); return; }
   S.urgT = t; save(); rendUrg();
 };
 
@@ -1124,13 +1200,13 @@ function clot() {   // la trace en cours est finie, la suite ira dans une nouvel
 }
 // Commandes vocales : la trace finie reste dans les dernières traces, rien n'est effacé ici
 function voixTrace(stop) {
-  if (trErr && !sim) return dire("Je n'ai rien changé : l'enregistrement dans le téléphone ne marche pas. Exporte d'abord la trace.", true);
-  if (stop && arret) return dire("La trace est déjà arrêtée", true);
-  if (stop && !cour) return dire("Aucune trace en cours", true);
-  const fin = !cour ? "" : sim ? " C'est une simulation, elle n'est pas gardée." : gardable(cour) ? (stop ? " Elle est gardée." : " La précédente est gardée.")
-    : stop ? " Elle fait moins de 100 mètres, elle n'est pas gardée." : " La précédente faisait moins de 100 mètres, elle n'est pas gardée.";
+  if (trErr && !sim) return dire(tr("Je n'ai rien changé : l'enregistrement dans le téléphone ne marche pas. Exporte d'abord la trace."), true);
+  if (stop && arret) return dire(tr("La trace est déjà arrêtée"), true);
+  if (stop && !cour) return dire(tr("Aucune trace en cours"), true);
+  const fin = !cour ? "" : " " + tr(sim ? "C'est une simulation, elle n'est pas gardée." : gardable(cour) ? (stop ? "Elle est gardée." : "La précédente est gardée.")
+    : stop ? "Elle fait moins de 100 mètres, elle n'est pas gardée." : "La précédente faisait moins de 100 mètres, elle n'est pas gardée.");
   clot(); arret = stop; rendArret();
-  dire((stop ? "Trace arrêtée." : "Nouvelle trace.") + fin, true);
+  dire(tr(stop ? "Trace arrêtée." : "Nouvelle trace.") + fin, true);
 }
 const arreteTrace = () => voixTrace(true), nouvelleTrace = () => voixTrace(false);
 // « efface trace » : la trace en cours, sinon la dernière gardée. Rien ne part sans « confirmer » ou un appui, dans les 20 s.
@@ -1138,12 +1214,12 @@ let ef = null, efT = 0;   // trace désignée au moment de la demande
 function efFin() { clearTimeout(efT); ef = null; $("efOui").hidden = true; }
 function effaceVoix() {
   const r = cour || sorties.filter(gardable).reduce((m, x) => !m || x.id > m.id ? x : m, null);
-  if (!r) return dire("Aucune trace à effacer", true);
-  const x = r.d / (kmh() ? 1000 : 1852), long = nb(x) + (kmh() ? " kilomètre" : " mille") + (Math.round(x * 10) < 20 ? "" : "s");
-  const quoi = date => (r === cour ? "la trace en cours" : "la dernière trace, " + date) + ", " + long;
+  if (!r) return dire(tr("Aucune trace à effacer"), true);
+  const x = Math.round(r.d / (kmh() ? 1000 : 1852) * 10) / 10, long = nb(x) + " " + (kmh() ? pl(x, "kilomètre", "kilomètres") : pl(x, "mille", "milles"));
+  const quoi = date => (r === cour ? tr("la trace en cours") : tr("la dernière trace, {0}", date)) + ", " + long;
   efFin(); ef = r; efT = setTimeout(efFin, 20000);
-  $("efOui").textContent = "Effacer " + quoi(jourH(r.id)) + " ? Dis « confirmer » ou appuie ici. Sinon rien n'est effacé."; $("efOui").hidden = false;
-  dire("Effacer " + quoi(new Date(r.id).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + heureV(r.id)) + " ? Dis confirmer, ou annuler.", true);
+  $("efOui").textContent = tr("Effacer {0} ? Dis « confirmer » ou appuie ici. Sinon rien n'est effacé.", quoi(jourH(r.id))); $("efOui").hidden = false;
+  dire(tr("Effacer {0} ? Dis confirmer, ou annuler.", quoi(tr("{0} à {1}", new Date(r.id).toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" }), heureV(r.id)))), true);
 }
 async function effaceOui() {
   const r = ef; efFin();
@@ -1151,13 +1227,13 @@ async function effaceOui() {
   if (r === cour) { cour = null; trace = []; trDirty = true; }
   const ok = r.sim || await efface([r]);
   if (vue && vue.r === r) await montre(null); else rendArret();
-  dire(ok ? "Trace effacée" : "L'effacement a échoué dans le téléphone, la trace peut revenir à la prochaine ouverture.", true);
+  dire(tr(ok ? "Trace effacée" : "L'effacement a échoué dans le téléphone, la trace peut revenir à la prochaine ouverture."), true);
 }
 $("efOui").onclick = effaceOui;
 function rendArret() { rendVoc(); if ($("p-trace").classList.contains("on")) { rendListe(); rendTrace(); } }
 $("trStop").onclick = () => { arret = false; rendArret(); };
 const coul = k => k < 2 ? "#7f8c9a" : k < 4 ? "#1f78d1" : k < 6 ? "#0a8a3a" : k < 8 ? "#e08a00" : "#d0021b";
-const jourH = t => new Date(t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) + " à " + hhmm(t);
+const jourH = t => tr("{0} à {1}", new Date(t).toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }), hhmm(t));
 function statsTrace() {
   const r = vue ? vue.r : cour || { d: 0, tm: 0, vm: 0, t: 0, id: 0 }, mn = Math.round((r.t - r.id) / 60000);
   $("trD").textContent = vD(r.d / 1000);
@@ -1166,20 +1242,20 @@ function statsTrace() {
   $("trA").textContent = r.tm ? v1(r.d / 1852 / (r.tm / 3.6e6)) : "0.0";
   const q = $("trQuoi"), ko = trErr && !vue && !sim;
   q.className = vue ? "vieux" : ko ? "ko" : "";
-  q.innerHTML = vue ? "Trace du " + jourH(r.id) + (cour && !cour.sim ? "<small>Trace passée. L'enregistrement en cours continue.</small>" : "<small>Trace passée</small>")
-    : (cour ? (sim ? "Trace de simulation" : "Trace en cours, depuis " + hhmm(r.id)) : arret ? "Trace arrêtée" : "Aucune trace en cours") +
-      "<small>" + (ko ? "Attention : l'enregistrement dans le téléphone ne marche pas. Exporte la trace avant de fermer l'appli." : sim ? "Elle n'est pas gardée." : cour ? "Enregistrée au fur et à mesure dans le téléphone" : arret ? "Plus rien ne s'enregistre." : "Elle commence au premier point GPS.") + "</small>";
+  q.innerHTML = vue ? tr("Trace du {0}", jourH(r.id)) + "<small>" + tr(cour && !cour.sim ? "Trace passée. L'enregistrement en cours continue." : "Trace passée") + "</small>"
+    : (cour ? (sim ? tr("Trace de simulation") : tr("Trace en cours, depuis {0}", hhmm(r.id))) : tr(arret ? "Trace arrêtée" : "Aucune trace en cours")) +
+      "<small>" + tr(ko ? "Attention : l'enregistrement dans le téléphone ne marche pas. Exporte la trace avant de fermer l'appli." : sim ? "Elle n'est pas gardée." : cour ? "Enregistrée au fur et à mesure dans le téléphone" : arret ? "Plus rien ne s'enregistre." : "Elle commence au premier point GPS.") + "</small>";
   $("trSuivre").hidden = $("depIci").hidden = !!vue; $("trNouv").hidden = !!vue || arret; $("trStop").hidden = !!vue || !arret; $("trCour").hidden = !vue;
-  $("trCour").textContent = parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ";
+  $("trCour").textContent = tr(parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ");
 }
 function rendListe() {
   const l = sorties.filter(r => r !== cour && gardable(r)).sort((a, b) => b.id - a.id);
-  $("trVide").textContent = l.length ? "Touche une trace pour la revoir, l'exporter ou l'effacer." : "Pas encore de trace passée.";
-  $("trListe").innerHTML = l.map(r => `<button class="srt${vue && vue.r === r ? " on" : ""}" data-id="${r.id}">${jourH(r.id)}<small>${vD(r.d / 1000)} ${kmh() ? "km" : "milles"}, ${fmtReste(r.t - r.id)}, max ${v1(r.vm)} ${uni()}</small></button>`).join("");
+  $("trVide").textContent = tr(l.length ? "Touche une trace pour la revoir, l'exporter ou l'effacer." : "Pas encore de trace passée.");
+  $("trListe").innerHTML = l.map(r => `<button class="srt${vue && vue.r === r ? " on" : ""}" data-id="${r.id}">${jourH(r.id)}<small>${vD(r.d / 1000)} ${kmh() ? "km" : tr("milles")}, ${fmtReste(r.t - r.id)}, max ${v1(r.vm)} ${uni()}</small></button>`).join("");
 }
 async function montre(r) {   // r : trace passée, ou null pour la trace en cours
   let pts = null;
-  try { if (r) pts = await lisPoints(r); } catch (e) { db = null; $("trVide").textContent = "Lecture impossible, réessaie."; return; }
+  try { if (r) pts = await lisPoints(r); } catch (e) { db = null; $("trVide").textContent = tr("Lecture impossible, réessaie."); return; }
   vue = r ? { r, pts } : null; trDirty = true; finConf();
   rendListe(); rendTrace();
   if (carte && vue && pts.length) carte.fitBounds(L.latLngBounds(pts.map(p => [p[0], p[1]])), { padding: [24, 24], maxZoom: 16, animate: false });
@@ -1190,14 +1266,14 @@ $("trCour").onclick = async () => { await montre(null); if (!parti) document.que
 function rendTrace() {
   const pts = vue ? vue.pts : trace;
   statsTrace();
-  if (typeof L === "undefined") { $("carte").textContent = "Carte indisponible hors réseau" + (arret ? "." : " (la trace continue de s'enregistrer)."); return; }
+  if (typeof L === "undefined") { $("carte").textContent = tr(arret ? "Carte indisponible hors réseau." : "Carte indisponible hors réseau (la trace continue de s'enregistrer)."); return; }
   if (!carte) {
     const tactile = matchMedia("(pointer: coarse)").matches;   // au doigt, la carte ne doit pas bloquer le défilement de la page
     carte = L.map("carte", { zoomControl: true, attributionControl: true, dragging: !tactile, touchZoom: true });
     $("trDoigts").hidden = !tactile;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(carte);
     L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenSeaMap" }).addTo(carte);
-    const lache = () => { if (!vue) { suivre = false; $("trSuivre").textContent = "Suivre le bateau : non"; } };
+    const lache = () => { if (!vue) { suivre = false; rendSuivre(); } };
     carte.on("dragstart", lache);
     $("carte").addEventListener("touchstart", e => { if (e.touches.length === 2) lache(); }, { passive: true });
     const p = pts[pts.length - 1] || [46.15, -1.16];
@@ -1223,11 +1299,12 @@ function rendTrace() {
     if (suivre && !vue) carte.panTo([p[0], p[1]], { animate: false });
   } else if (bateau) { bateau.remove(); bateau = null; }
 }
-$("trSuivre").onclick = () => { suivre = !suivre; $("trSuivre").textContent = "Suivre le bateau : " + (suivre ? "oui" : "non"); rendTrace(); };
+const rendSuivre = () => $("trSuivre").textContent = tr(suivre ? "Suivre le bateau : oui" : "Suivre le bateau : non");
+$("trSuivre").onclick = () => { suivre = !suivre; rendSuivre(); rendTrace(); };
 let conf = null, confT = 0;   // deux appuis pour effacer ou finir une trace
-function finConf() { clearTimeout(confT); conf = null; $("trEff").textContent = "Effacer la trace"; $("trNouv").textContent = "Nouvelle trace"; }
+function finConf() { clearTimeout(confT); conf = null; $("trEff").textContent = tr("Effacer la trace"); $("trNouv").textContent = tr("Nouvelle trace"); }
 function confirme(id, fait) {
-  if (conf !== id) { finConf(); conf = id; $(id).textContent = "Appuie encore pour confirmer"; confT = setTimeout(finConf, 4000); return; }
+  if (conf !== id) { finConf(); conf = id; $(id).textContent = tr("Appuie encore pour confirmer"); confT = setTimeout(finConf, 4000); return; }
   finConf(); fait();
 }
 $("trEff").onclick = () => confirme("trEff", async () => {
@@ -1239,26 +1316,26 @@ $("trEff").onclick = () => confirme("trEff", async () => {
 $("trNouv").onclick = () => confirme("trNouv", () => { clot(); arret = false; rendArret(); montre(null); });
 let depConf = 0;
 $("depIci").onclick = () => {   // deux appuis : un départ remplacé par erreur en mer fausserait le retour
-  const dit = x => { $("depIci").textContent = x; setTimeout(() => { if (Date.now() - depConf >= 4000) $("depIci").textContent = "Départ ici"; }, 4050); };
-  if (!ici || Date.now() - ici.t > 60000 || (sim && depVu)) return dit("Pas de position GPS");
-  if (Date.now() - depConf > 4000) { depConf = Date.now(); return dit("Appuie encore"); }
+  const dit = x => { $("depIci").textContent = x; setTimeout(() => { if (Date.now() - depConf >= 4000) $("depIci").textContent = tr("Départ ici"); }, 4050); };
+  if (!ici || Date.now() - ici.t > 60000 || (sim && depVu)) return dit(tr("Pas de position GPS"));
+  if (Date.now() - depConf > 4000) { depConf = Date.now(); return dit(tr("Appuie encore")); }
   depConf = 0;
   if (sim) depSim = ici; else { S.dep = ici; depVu = true; save(); }
-  dit("Départ enregistré"); rendRetour(Date.now());
+  dit(tr("Départ enregistré")); rendRetour(Date.now());
 };
 function gpx(pts) {
-  const iso = t => new Date(t).toISOString(), nom = "Tiwal " + new Date(pts[0][2]).toLocaleDateString("fr-FR");
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Tiwal" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>' + nom + '</name><trkseg>\n' +
-    pts.map((p, i) => (i && p[2] - pts[i - 1][2] > 120000 ? "</trkseg><trkseg>\n" : "") + `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${iso(p[2])}</time><desc>${p[3]} nds</desc></trkpt>`).join("\n") +
+  const iso = t => new Date(t).toISOString(), nom = "VoxiSail " + new Date(pts[0][2]).toLocaleDateString(loc());
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="VoxiSail" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>' + nom + '</name><trkseg>\n' +
+    pts.map((p, i) => (i && p[2] - pts[i - 1][2] > 120000 ? "</trkseg><trkseg>\n" : "") + `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${iso(p[2])}</time><desc>${p[3]} ${tr("nds")}</desc></trkpt>`).join("\n") +
     '\n</trkseg></trk>\n</gpx>\n';
 }
 $("trGpx").onclick = async () => {
   const pts = vue ? vue.pts : trace;
-  if (pts.length < 2) { $("trGpx").textContent = "Trace vide"; setTimeout(() => $("trGpx").textContent = "Exporter / partager GPX", 2000); return; }
-  const d = new Date(pts[0][2]), nom = "tiwal-" + d.getFullYear() + d2(d.getMonth() + 1) + d2(d.getDate()) + "-" + d2(d.getHours()) + d2(d.getMinutes()) + ".gpx";
+  if (pts.length < 2) { $("trGpx").textContent = tr("Trace vide"); setTimeout(() => $("trGpx").textContent = tr("Exporter / partager GPX"), 2000); return; }
+  const d = new Date(pts[0][2]), nom = "voxisail-" + d.getFullYear() + d2(d.getMonth() + 1) + d2(d.getDate()) + "-" + d2(d.getHours()) + d2(d.getMinutes()) + ".gpx";
   const f = new File([gpx(pts)], nom, { type: "application/gpx+xml" });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Trace Tiwal" }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: tr("Trace VoxiSail") }); return; }
   } catch (e) { if (e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = nom;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1275,7 +1352,8 @@ $("goTr").onclick = () => {
   document.querySelector('.tabs [data-p="trace"]').click();
   const r = sorties.filter(gardable).sort((a, b) => b.id - a.id)[0]; if (r) montre(r);
 };
-$("bMuet").onclick = () => { muet = !muet; $("bMuet").textContent = "Alertes vitesse : " + (muet ? "coupées" : "actives"); $("bMuet").classList.toggle("off", muet); };
+const rendMuet = () => { $("bMuet").textContent = tr(muet ? "Alertes vitesse : coupées" : "Alertes vitesse : actives"); $("bMuet").classList.toggle("off", muet); };
+$("bMuet").onclick = () => { muet = !muet; rendMuet(); };
 $("bRaz").onclick = () => { distKm = 0; vmax = 0; recRef = null; t0 = null; tPrev = null; $("hDuree").textContent = "0:00:00"; rendNav(); };
 let lock = null;
 const wake = async () => { try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} };
@@ -1283,9 +1361,9 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function demarre(simu) {
   parti = true; vue = null; trDirty = true;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); bip(1000, .05, 0); } catch (e) {}
-  dire("Tiwal démarré"); lastAnn = Date.now(); lastEau = Date.now() - S.annEauM * 60000 + 20000; ventDebut = Date.now() + 35000;   // 1re hauteur 20 s après le départ   // débloque la voix (iPhone) au premier appui
+  dire(tr("VoxiSail démarré")); lastAnn = Date.now(); lastEau = Date.now() - S.annEauM * 60000 + 20000; ventDebut = Date.now() + 35000;   // 1re hauteur 20 s après le départ   // débloque la voix (iPhone) au premier appui
   wake(); $("start").hidden = true;
-  simu ? startSim("Simulation") : startGps();
+  simu ? startSim(tr("Simulation")) : startGps();
   setInterval(tick, 1000); tick();
 }
 $("go").onclick = () => demarre(false);
@@ -1299,7 +1377,6 @@ $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checke
 ["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
 $("sZ0").value = S.z0 ?? ""; $("sZ0").placeholder = S.z0est ? "auto ≈ " + S.z0est : "auto";
 $("sZ0").onchange = () => { const v = $("sZ0").value.trim(); S.z0 = v === "" ? null : +v.replace(",", "."); save(); rendMaree(); };
-$("ver").textContent = "Version " + VERSION;
 $("sVolB").value = S.volBip; $("sVolB").oninput = () => { S.volBip = +$("sVolB").value; save(); if (ac) bip(1400, .09, 0); };
 try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {}
 $("sAnnEauM").value = S.annEauM; $("sAnnEauM").onchange = () => { S.annEauM = +$("sAnnEauM").value || 0; save(); };
@@ -1310,8 +1387,8 @@ $("tVent").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e)
 function rendCoul() {
   const o = v0(S.ventOr), R = v0(S.ventRo), m = v0(S.ventMa), u = " " + uni();
   $("sVOr").value = o; $("sVRo").value = R; $("sVMa").value = m;
-  $("vCoul").textContent = "Vent : vert sous " + o + u + ", orange dès " + o + u + " (force " + force(S.ventOr) + "), rouge dès " + R + u + " (force " + force(S.ventRo) +
-    "). Rafales : orange dès " + (o + m) + u + ", rouge dès " + (R + m) + u + ". Sur l'accueil, l'encart prend la couleur la plus forte des deux.";
+  $("vCoul").textContent = tr("Vent : vert sous {0}, orange dès {0} (force {1}), rouge dès {2} (force {3}).", o + u, force(S.ventOr), R + u, force(S.ventRo)) + " " +
+    tr("Rafales : orange dès {0}, rouge dès {1}. Sur l'accueil, l'encart prend la couleur la plus forte des deux.", (o + m) + u, (R + m) + u);
 }
 const regCoul = (id, k, def, min) => { $(id).onchange = () => {
   const x = $(id).value.trim(); S[k] = x === "" || isNaN(x) ? def : Math.max(min, Math.round(+x)) / K();   // saisi dans l'unité affichée, gardé en nœuds
@@ -1333,16 +1410,36 @@ function rendUnite() {
   $("sSeuil").value = +v1(S.seuil); $("sVentS").value = v0(S.ventSeuil); $("sVentS").min = Math.ceil(2 * K());
   const [a, b, c, d] = [2, 4, 6, 8].map(v0);   // mêmes couleurs de trace, bornes converties
   ["< " + a + " " + uni(), a + "–" + b, b + "–" + c, c + "–" + d, "> " + d].forEach((t, i) => $("trLeg").children[i].lastChild.textContent = t);
-  document.querySelectorAll(".uniD").forEach(x => x.textContent = kmh() ? "km" : "milles");
+  document.querySelectorAll(".uniD").forEach(x => x.textContent = kmh() ? "km" : tr("milles"));
   rendSim(); rendCoul(); rendNav(); rendMaree(); rendListe(); statsTrace();
 }
 document.querySelectorAll(".uns button").forEach(b => b.onclick = () => { S.uni = b.dataset.u; save(); rendUnite(); });
-rendUnite();
+// Changement de langue : tout se réécrit sur place, sans couper le GPS ni la trace
+function rendLangue() {
+  rendFixes(); finConf(); rendSuivre(); rendMuet(); rendUnite(); rendUrg(); rendSec(); rendRetour(Date.now());
+  $("ver").textContent = tr("Version {0}", VERSION); $("sLang").value = $("stLang").value = langue();
+  if (!parti) gpsTxt = tr("GPS arrêté");
+  $("hGps").textContent = gpsTxt; $("msg").textContent = ""; $("trCour").textContent = tr(parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ");
+  if (carte === null && typeof L === "undefined") $("carte").textContent = "";
+  rendVoc(); if (sos) rendSos();
+}
+document.querySelectorAll(".lgs").forEach(x => {
+  x.innerHTML = '<option value="fr">Français</option>' + Object.keys(LGS).map(k => `<option value="${k}">${LGS[k].nom}</option>`).join("");
+  x.onchange = () => { S.lang = x.value; save(); efFin(); vocErr = ""; vocFin = false; vocCoupe(); rendLangue(); };
+});
+function rendSec() {
+  const n = secours(); $("sSec").value = S.secours; $("sSecN").value = S.secNum; $("secL").hidden = S.secours !== "autre";
+  $("secMsg").textContent = n ? tr("Le bouton des secours appelle le {0}.", n) + (S.secours === "auto" ? " " + tr("Choisi d'après le fuseau horaire du téléphone : vérifie-le si tu navigues à l'étranger.") : "")
+    : tr("Aucun numéro : indique celui des secours en mer du pays où tu navigues.");
+}
+$("sSec").onchange = () => { S.secours = $("sSec").value; save(); rendSec(); };
+$("sSecN").onchange = () => { const n = $("sSecN").value.replace(/[\s.\-()\/]/g, ""); S.secNum = /^\+?\d{3,15}$/.test(n) ? n : ""; save(); rendSec(); };
+rendLangue();
 $("tVoix").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonce(); };
 $("tBips").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} for (let i = 0; i < 3; i++) bip(1400, .09, i * .18); };
 $("sVib").checked = S.vib; $("sVib").onchange = () => { S.vib = $("sVib").checked; save(); };
 $("tBm").onclick = () => lance("BASSE MER", Date.now() + (S.alBm || 30) * 60000, null);
-$("tRent").onclick = () => lance("RENTRÉE", Date.now(), "Il est l'heure de rentrer");
+$("tRent").onclick = () => lance("RENTRÉE", Date.now(), tr("Il est l'heure de rentrer"));
 
 $("mEx").onclick = () => {
   const p = new Date(Date.now() + 2 * 3.6e6), b = new Date(p.getTime() + 372 * 60000);
@@ -1351,10 +1448,10 @@ $("mEx").onclick = () => {
 };
 $("mOk").onclick = () => {
   const ok = $("mPmT").value && $("mBmT").value && $("mPmV").value !== "" && $("mBmV").value !== "";
-  if (!ok) { $("msg").textContent = "Remplis les heures et hauteurs de pleine et basse mer."; return; }
+  if (!ok) { $("msg").textContent = tr("Remplis les heures et hauteurs de pleine et basse mer."); return; }
   S.marees = genere($("mPmT").value, +$("mPmV").value, $("mBmT").value, +$("mBmV").value, +$("mCo").value || null);
   S.src = "manuel"; S.curve = null; S.port = null; S.alFaite = 0; S.lieu = "Saisie manuelle"; save(); rendMaree();
-  $("msg").textContent = "Marées enregistrées. Les suivantes sont calculées à +12 h 25.";
+  $("msg").textContent = tr("Marées enregistrées. Les suivantes sont calculées à +12 h 25.");
 };
 /* ---------- Marées + vent depuis internet (Open-Meteo, gratuit, sans clé) ---------- */
 let enCharge = false;
@@ -1390,7 +1487,7 @@ function mareesPort(lat, lng, nom) {
 async function charge(lat, lng, nom) {
   // Saisie manuelle : gardée tant que le réseau n'a pas vraiment répondu
   const manuel = S.src === "manuel", local = manuel ? typeof MAREES !== "undefined" && !!MAREES.port(+lat, +lng) : mareesPort(lat, lng, nom);
-  enCharge = true; $("msg").textContent = "Chargement des marées et du vent…";
+  enCharge = true; $("msg").textContent = tr("Chargement des marées et du vent…");
   const base = "&past_days=1&forecast_days=3&timeformat=unixtime";
   const mar = (la, ln, v) => `https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${ln}&hourly=${v}${base}`;
   try {
@@ -1398,12 +1495,12 @@ async function charge(lat, lng, nom) {
       fetch(mar(lat, lng, local ? "wave_height" : "sea_level_height_msl,wave_height")),
       local ? null : fetch(mar(48.383, -4.495, "sea_level_height_msl")),
       fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn${base}`)]);
-    if (!r1.ok || (r2 && !r2.ok) || !r3.ok) throw new Error("réponse du serveur");
+    if (!r1.ok || (r2 && !r2.ok) || !r3.ok) throw new Error(tr("réponse du serveur"));
     const j1 = await r1.json(), j3 = await r3.json();
     if (local && manuel) mareesPort(lat, lng, nom);
     if (!local) {
       const c = courbeDe(j1);
-      if (c.length < 12) throw new Error("pas de marée à cet endroit (trop loin de la mer ?)");
+      if (c.length < 12) throw new Error(tr("pas de marée à cet endroit (trop loin de la mer ?)"));
       S.marees = avecCoef(extremes(c), coefs(courbeDe(await r2.json())));
       S.z0est = estimeZ0();
       Object.assign(S, { curve: c, port: null, alFaite: 0 });
@@ -1413,8 +1510,8 @@ async function charge(lat, lng, nom) {
                 g: j3.hourly.wind_gusts_10m, w: j3.hourly.time.map(t => w[t] ?? null) };
     Object.assign(S, { src: "auto", pos: { lat: +lat, lng: +lng }, maj: Date.now(), lieu: nom });
     save(); rendMaree(); $("sZ0").placeholder = S.z0est ? "auto ≈ " + S.z0est : "auto";
-    $("msg").textContent = nom + " : " + S.marees.length + " marées et le vent chargés (" + hhmm(Date.now()) + ").";
-  } catch (e) { $("msg").textContent = "Échec du chargement : " + e.message + (local && !manuel ? ". Marées calculées pour " + S.port.nom + ", vent inchangé." : ". Les dernières données restent utilisées."); }
+    $("msg").textContent = tr("{0} : {1} marées et le vent chargés ({2}).", nomLieu(), S.marees.length, hhmm(Date.now()));
+  } catch (e) { $("msg").textContent = tr("Échec du chargement : {0}.", e.message) + " " + (local && !manuel ? tr("Marées calculées pour {0}, vent inchangé.", S.port.nom) : tr("Les dernières données restent utilisées.")); }
   enCharge = false;
 }
 /* Recherche de lieu avec propositions au fil de la saisie (Open-Meteo geocoding) + lieux récents */
@@ -1440,7 +1537,7 @@ function acCherche() {
   const q = $("lieuQ").value.trim(), rec = (S.recents || []).filter(r => sansAcc(r.name).startsWith(sansAcc(q))).map(r => Object.assign({ recent: true }, r));
   if (q.length < 2) return acAffiche(rec);
   const seq = ++acSeq;
-  fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=fr&name=" + encodeURIComponent(q))
+  fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=" + langue() + "&name=" + encodeURIComponent(q))
     .then(r => r.json()).then(j => {
       if (seq !== acSeq) return;                         // une frappe plus récente a pris le relais
       const web = (j.results || []).filter(g => !rec.some(r => r.name === g.name && r.admin2 === g.admin2));
@@ -1461,7 +1558,7 @@ $("lieuL").addEventListener("pointerdown", e => { const li = e.target.closest("l
 $("lieuQ").addEventListener("blur", () => setTimeout(() => acAffiche([]), 150));
 $("posGo").onclick = () => {
   const p = last || S.lastPos;
-  p ? charge(p.lat, p.lon, "Position GPS") : ($("msg").textContent = "Pas encore de position GPS.");
+  p ? charge(p.lat, p.lon, "Position GPS") : ($("msg").textContent = tr("Pas encore de position GPS."));
 };
 setInterval(() => { if (S.src !== "auto" || !S.pos || enCharge) return; navigator.onLine ? charge(S.pos.lat, S.pos.lng, S.lieu) : finMarees() && mareesPort(S.pos.lat, S.pos.lng, S.lieu); }, 3.6e6);
 rendNav(); tick();

@@ -1,8 +1,12 @@
-# Tiwal
+# VoxiSail
+
+(Nom précédent : Tiwal. Le lien ne change pas.)
 
 Appli voile : vitesse en nœuds ou km/h (au choix, nœuds par défaut) avec alertes de tendance (son + vibration), distance, durée, marées (règle des douzièmes), alarme avant basse mer et heure de rentrée.
 
 Page Vent : direction, force, rafales et courbe des 12 prochaines heures (prévision Open-Meteo), lue à voix haute, avec alerte quand le vent va forcir ou mollir dans les 3 heures.
+
+Langues : français et anglais (réglage au démarrage et dans Réglages). Les traductions sont dans `langues.js`, les mots des commandes vocales dans `MOTS` (`index.html`). Le numéro des secours en mer dépend du pays, pas de la langue.
 
 Marées : à moins de 30 km de 44 ports (France et Monaco), calculées dans le téléphone sans réseau à partir des constantes TICON-4 (Hart-Davis et al., 2025, [SEANOE](https://doi.org/10.17882/109129), CC BY 4.0) et des niveaux moyens du Shom (Références Altimétriques Maritimes 2025, Licence Ouverte 2.0). Ailleurs, Open-Meteo. Indicatif, ne remplace pas l'annuaire du Shom. `marees.js` se refabrique avec `cd outils/marees && npm install && npm run build`.
 
