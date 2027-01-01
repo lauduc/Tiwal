@@ -122,7 +122,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button></header>
+<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="trStop" hidden>Trace arrêtée. Appuie pour en commencer une nouvelle</button></header>
 <main>
 <section id="p-nav" class="page on">
   <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
@@ -201,6 +201,8 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge Mayday, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
   <label class="f">Commande vocale (essai)<input id="sVoc" type="checkbox"></label>
   <p class="small">Dis « vitesse », « heure », « distance » ou « retour » et l'appli te répond à voix haute, dans l'unité choisie.</p>
+  <p class="small">Dis « appel contact », depuis n'importe quelle page, pour préparer l'appel à ton contact d'urgence.</p>
+  <p class="small">Dis « arrêt trace » pour finir et garder la trace en cours : plus rien ne s'enregistre ensuite. Dis « nouvelle trace » pour garder la trace en cours et en commencer une autre. Le point de départ du retour et la distance de l'accueil ne changent pas.</p>
   <p class="small">En urgence, dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
   <h3>Alarmes</h3>
@@ -307,7 +309,7 @@ let S = { nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventR
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 22h00";
+const VERSION = "2027-01-01 22h10";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -915,6 +917,8 @@ function question(t) {
     : /^\W*(l\W?)?heures?\W*$|\bquelle heure\b|\bdonne\S* (moi )?l\W?heure\b/.test(t) ? () => dire("Il est " + heureV(d))
     : court && /\bdistances?\b/.test(t) ? () => dire("Distance parcourue : " + nb(x) + (km ? " kilomètre" : " mille") + (Math.round(x * 10) < 20 ? "" : "s"))
     : court && /\bretours?\b/.test(t) ? annonceRetour
+    : court && !/\bpas\b/.test(t) && /\b(arret|stop)\w*\b.*\btra(c|ss)\w*/.test(t) ? arreteTrace
+    : court && !/\bpas\b/.test(t) && /\bnouvel\w*\s+tra(c|ss)\w*/.test(t) ? nouvelleTrace
     : null;
   if (!rep) return false;
   if (!alarme) rep();   // une alarme en cours garde la parole
@@ -924,7 +928,14 @@ const MAYDAY2 = /\b(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rs
 // Renvoie true si la phrase est une commande. Hors écran d'urgence, seule l'ouverture est possible.
 function commande(txt) {
   const t = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), a = x => x.test(t);
+  const nom = S.urgN.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), appel = a(/\bappel/);
+  const contact = appel && (a(/\b(contacte?s?|personnel)\b/) || (nom && t.includes(nom)));
   if (!sos) {
+    // « appel contact », de n'importe quelle page (phrase courte) : l'écran d'urgence s'ouvre et l'appel est préparé
+    if (contact && t.trim().split(/\s+/).length <= 6) {
+      if (S.urgT) ouvreSos();
+      prepare("sosTel", ""); return true;
+    }
     // « mayday » une fois suffit ; les mots français qui lui ressemblent (m'aider, mes dés…) doivent être dits deux fois de suite.
     // « SOS », « urgence » et « au secours » restent compris.
     if (!a(/\b(may|mai|me) ?day\b|\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/) && !a(MAYDAY2)) return question(t);
@@ -933,8 +944,6 @@ function commande(txt) {
     return true;
   }
   if (a(/\b(fermer?|annuler?)\b/)) { fermeSos(); dire("Écran d'urgence fermé", true); return true; }
-  const nom = S.urgN.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), appel = a(/\bappel/);
-  const contact = appel && (a(/\b(contact|personnel)\b/) || (nom && t.includes(nom)));
   if (a(/\b(message|sms|texto)\b/)) prepare("sosSms", "Appuie sur Envoyer pour que le message parte.");
   else if (contact) prepare("sosTel", "");
   else if (appel && a(/\b(secours|196|cross)\b/)) prepare("sosCross", "");
@@ -943,7 +952,7 @@ function commande(txt) {
 }
 // Ouvre le téléphone ou le SMS comme un appui sur le bouton ; si le navigateur refuse, le bouton reste entouré
 function prepare(id, txt) {
-  if (id !== "sosCross" && !S.urgT) return dire("Aucun contact enregistré", true, true);
+  if (id !== "sosCross" && !S.urgT) return dire("Aucun contact enregistré. Ajoute son numéro dans les réglages.", true, true);
   rendSos();
   document.querySelectorAll(".vise").forEach(x => x.classList.remove("vise"));
   const b = $(id); b.classList.add("vise"); b.scrollIntoView({ block: "center" }); b.click();
@@ -958,7 +967,7 @@ function rendVoc() {
     : appliParle() ? "Micro en pause, l'appli parle"
     : !vocOk ? "Micro en cours d'ouverture…"
     : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
-    : "Micro ouvert. Dis « vitesse », « heure », « distance », « retour » ou « Mayday, mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+    : "Micro ouvert. En urgence, dis « Mayday, mayday, mayday ». Autres commandes dans Réglages" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
   document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
 }
 document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
@@ -988,6 +997,7 @@ $("sUrgT").onchange = () => {
 //   e : éloignement max du départ, c : compteurs de l'accueil } ; points : clé [id, heure] -> [lat, lon, heure, nœuds]
 const REPRISE = 3 * 3.6e6;   // appli fermée moins de 3 h : la même trace continue
 let trace = [], cour = null, trSave = Date.now(), carte = null, couche = null, bateau = null, suivre = true, trDirty = true;
+let arret = false;   // trace arrêtée à la voix : rien ne s'enregistre avant « nouvelle trace » ou la réouverture de l'appli
 let parti = false, sorties = [], vue = null, db = null, pret = false, repris = false, file = [], enEcr = false, trErr = false;
 const pos = p => ({ lat: p[0], lon: p[1] });
 const plage = id => IDBKeyRange.bound([id], [id, []]);
@@ -1068,7 +1078,7 @@ function reprend(ici, acc) {
   repris = false; pret = false;   // le temps de relire les points
   lisPoints(r).then(l => {
     const z = l[l.length - 1];
-    if (!z || hav(pos(z), ici) > 500 + acc + dt / 100) return;   // plus de 10 m/s de moyenne
+    if (arret || !z || hav(pos(z), ici) > 500 + acc + dt / 100) return;   // plus de 10 m/s de moyenne
     cour = r; trace = l; trDirty = true;
     if (r.c) { distKm += r.c.d; vmax = Math.max(vmax, r.c.v); if (r.c.t0) t0 = r.c.t0; if (r.c.dep && (!S.dep || S.dep.t >= ici.t)) { S.dep = r.c.dep; save(); } }
     allure = l.slice(1).map((p, i) => [p[2], p[3], Math.min(p[2] - l[i][2], 5000)]).filter(a => a[1] > 1 && ici.t - a[0] < 3.6e6).concat(allure);
@@ -1076,7 +1086,7 @@ function reprend(ici, acc) {
   }).catch(() => { trErr = true; }).then(() => { repris = pret = true; rendListe(); });
 }
 function point(lat, lon, t, kn) {
-  if (!pret && !sim) return;
+  if (arret || (!pret && !sim)) return;
   const np = [+lat.toFixed(6), +lon.toFixed(6), t, Math.round(kn * 10) / 10];
   let p = trace[trace.length - 1];
   if (!cour || !!cour.sim !== sim || t - p[2] > REPRISE || t < p[2] - 60000) {   // nouvelle trace ; celle de la simulation n'est jamais gardée
@@ -1099,6 +1109,19 @@ function clot() {   // la trace en cours est finie, la suite ira dans une nouvel
   if (cour && !cour.sim) { cour.fin = true; file.push({ r: Object.assign({}, cour), p: trace[trace.length - 1] }); ecrit(); }
   cour = null; trace = []; trDirty = true;
 }
+// Commandes vocales : la trace finie reste dans les dernières traces, rien n'est effacé ici
+function voixTrace(stop) {
+  if (trErr && !sim) return dire("Je n'ai rien changé : l'enregistrement dans le téléphone ne marche pas. Exporte d'abord la trace.", true);
+  if (stop && arret) return dire("La trace est déjà arrêtée", true);
+  if (stop && !cour) return dire("Aucune trace en cours", true);
+  const fin = !cour ? "" : sim ? " C'est une simulation, elle n'est pas gardée." : gardable(cour) ? (stop ? " Elle est gardée." : " La précédente est gardée.")
+    : stop ? " Elle fait moins de 100 mètres, elle n'est pas gardée." : " La précédente faisait moins de 100 mètres, elle n'est pas gardée.";
+  clot(); arret = stop; rendArret();
+  dire((stop ? "Trace arrêtée." : "Nouvelle trace.") + fin, true);
+}
+const arreteTrace = () => voixTrace(true), nouvelleTrace = () => voixTrace(false);
+function rendArret() { $("trStop").hidden = !arret; if ($("p-trace").classList.contains("on")) { rendListe(); rendTrace(); } }
+$("trStop").onclick = () => { arret = false; rendArret(); };
 const coul = k => k < 2 ? "#7f8c9a" : k < 4 ? "#1f78d1" : k < 6 ? "#0a8a3a" : k < 8 ? "#e08a00" : "#d0021b";
 const jourH = t => new Date(t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) + " à " + hhmm(t);
 function statsTrace() {
@@ -1111,7 +1134,7 @@ function statsTrace() {
   q.className = vue ? "vieux" : ko ? "ko" : "";
   q.innerHTML = vue ? "Trace du " + jourH(r.id) + (cour && !cour.sim ? "<small>Trace passée. L'enregistrement en cours continue.</small>" : "<small>Trace passée</small>")
     : (cour ? (sim ? "Trace de simulation" : "Trace en cours, depuis " + hhmm(r.id)) : "Aucune trace en cours") +
-      "<small>" + (ko ? "Attention : l'enregistrement dans le téléphone ne marche pas. Exporte la trace avant de fermer l'appli." : sim ? "Elle n'est pas gardée." : cour ? "Enregistrée au fur et à mesure dans le téléphone" : "Elle commence au premier point GPS.") + "</small>";
+      "<small>" + (ko ? "Attention : l'enregistrement dans le téléphone ne marche pas. Exporte la trace avant de fermer l'appli." : sim ? "Elle n'est pas gardée." : cour ? "Enregistrée au fur et à mesure dans le téléphone" : arret ? "Enregistrement arrêté." : "Elle commence au premier point GPS.") + "</small>";
   $("trSuivre").hidden = $("trNouv").hidden = $("depIci").hidden = !!vue; $("trCour").hidden = !vue;
   $("trCour").textContent = parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ";
 }
@@ -1179,7 +1202,7 @@ $("trEff").onclick = () => confirme("trEff", async () => {
   if (r && !r.sim) await efface([r]);
   montre(null);
 });
-$("trNouv").onclick = () => confirme("trNouv", () => { clot(); montre(null); });
+$("trNouv").onclick = () => confirme("trNouv", () => { clot(); arret = false; rendArret(); montre(null); });
 let depConf = 0;
 $("depIci").onclick = () => {   // deux appuis : un départ remplacé par erreur en mer fausserait le retour
   const dit = x => { $("depIci").textContent = x; setTimeout(() => { if (Date.now() - depConf >= 4000) $("depIci").textContent = "Départ ici"; }, 4050); };
