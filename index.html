@@ -128,8 +128,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
     <div class="fig mini"><svg id="crbMini" role="img" aria-label="Courbe de marée des 12 prochaines heures"></svg></div>
   </div>
   <div class="grid">
-    <div class="cell"><b id="dNm">0.00</b><small>milles parcourus</small></div>
-    <div class="cell"><b id="dKm">0.00</b><small>km parcourus</small></div>
+    <div class="cell" style="grid-column:1/-1"><b id="dist">0.00</b><small><span class="uniD">milles</span> parcourus</small></div>
     <div class="cell" id="ventC"><b id="vent">--</b><div id="ventF"></div><small id="ventS">vent</small><div id="ventT" hidden><i></i><span></span></div></div>
     <div class="cell"><b id="vag">--</b><small>hauteur des vagues</small></div>
   </div>
@@ -171,7 +170,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 <section id="p-trace" class="page">
   <div id="carte" role="img" aria-label="Carte de la trace GPS"></div>
   <div class="grid">
-    <div class="cell"><b id="trD">0.00</b><small id="trDS">milles</small></div>
+    <div class="cell"><b id="trD">0.00</b><small class="uniD">milles</small></div>
     <div class="cell"><b id="trT">0:00</b><small>durée de la trace</small></div>
     <div class="cell"><b id="trM">0.0</b><small>vitesse max (<span class="uni">nds</span>)</small></div>
     <div class="cell"><b id="trA">0.0</b><small>moyenne en route (<span class="uni">nds</span>)</small></div>
@@ -291,13 +290,14 @@ let S = { voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ve
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 18h30";
+const VERSION = "2027-01-01 18h40";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
 // Tous les calculs et réglages restent en nœuds : on ne convertit qu'à l'affichage, à la voix et à la saisie
 const kmh = () => S.uni === "kmh";
 const K = () => kmh() ? 1.852 : 1;
+const vD = km => (kmh() ? km : km / 1.852).toFixed(2);   // distance : km ou milles
 const uni = () => kmh() ? "km/h" : "nds";
 const uniL = () => kmh() ? "km/h" : "nœuds";
 const v0 = kn => Math.round(kn * K());            // vent : valeur entière affichée
@@ -620,8 +620,7 @@ function rendNav() {
   $("fl").querySelector("polygon").setAttribute("points", tend < 0 ? "22,36 2,2 42,2" : "22,2 2,36 42,36");
   $("delta").textContent = (delta >= 0 ? "+" : "") + v1(delta);
   $("vmax").textContent = "max " + v1(vmax);
-  $("dNm").textContent = (distKm / 1.852).toFixed(2);
-  $("dKm").textContent = distKm.toFixed(2);
+  $("dist").textContent = vD(distKm);
 }
 function rendMaree() {
   const pm = prochaine("PM"), bm = prochaine("BM"), e = hauteurEau(Date.now());
@@ -924,7 +923,7 @@ function statsTrace() {
     d += m; if (b[3] > 0.5) tm += b[2] - a[2]; vm = Math.max(vm, b[3]);
   }
   const dur = trace.length > 1 ? (trace[trace.length - 1][2] - trace[0][2]) / 60000 : 0;
-  $("trD").textContent = (d / (kmh() ? 1000 : 1852)).toFixed(2);
+  $("trD").textContent = vD(d / 1000);
   $("trT").textContent = Math.floor(dur / 60) + ":" + d2(Math.round(dur % 60));
   $("trM").textContent = v1(vm);
   $("trA").textContent = tm ? v1(d / 1852 / (tm / 3.6e6)) : "0.0";
@@ -1047,7 +1046,7 @@ function rendUnite() {
   $("sSeuil").value = +v1(S.seuil); $("sVentS").value = v0(S.ventSeuil); $("sVentS").min = Math.ceil(2 * K());
   const [a, b, c, d] = [2, 4, 6, 8].map(v0);   // mêmes couleurs de trace, bornes converties
   ["< " + a + " " + uni(), a + "–" + b, b + "–" + c, c + "–" + d, "> " + d].forEach((t, i) => $("trLeg").children[i].lastChild.textContent = t);
-  $("trDS").textContent = kmh() ? "km" : "milles";
+  document.querySelectorAll(".uniD").forEach(x => x.textContent = kmh() ? "km" : "milles");
   rendSim(); rendCoul(); rendNav(); rendMaree(); statsTrace();
 }
 document.querySelectorAll(".uns button").forEach(b => b.onclick = () => { S.uni = b.dataset.u; save(); rendUnite(); });
