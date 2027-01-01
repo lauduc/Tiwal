@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node construit.mjs" },
+  "devDependencies": {
+    "@neaps/tide-database": "0.10.20260924",
+    "@neaps/tide-predictor": "0.11.0",
+    "esbuild": "^0.25.0"
+  }
+}
