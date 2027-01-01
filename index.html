@@ -108,12 +108,17 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #sosA{font-size:15px}.sosP.old{border-color:var(--down)}.sosP.old #sosA{color:var(--down);font-weight:600}
 a.sosL{display:flex;align-items:center;justify-content:center;min-height:60px;margin-top:10px;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);background:var(--card);font-size:19px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere}
 a.sosL[hidden]{display:none}a.sosL.red{background:#c4001a;border-color:#c4001a;color:#fff}
+.voc{display:block;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:0;border-bottom:1px solid var(--line);background:var(--seaf);color:var(--ink);font-size:15px;line-height:1.25;text-align:center}
+.voc[hidden]{display:none}.voc.ko{background:#c25e00;color:#fff}
+.ov button.voc{margin:10px 0 0;min-height:44px;font-size:15px;border-radius:10px}
+a.sosL.vise{outline:5px solid #e08a00;outline-offset:2px}
+.top{flex-wrap:wrap}.top .voc{flex:1 0 100%;margin:0 -12px -6px;width:auto}
 a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 .sos p{margin:8px 0}.sos .note a{color:inherit;font-weight:600}
 </style>
 </head>
 <body>
-<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Urgence">SOS</button></header>
+<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Urgence">SOS</button><button class="voc" data-voc hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
   <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
@@ -183,6 +188,8 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <label class="f">Téléphone mobile<input id="sUrgT" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
   <p class="small" id="urgMsg" aria-live="polite"></p>
   <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge SOS, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
+  <label class="f">Commande vocale du SOS (essai)<input id="sVoc" type="checkbox"></label>
+  <p class="small">Dis « SOS » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton SOS à portée de main.</p>
 
   <h3>Alarmes</h3>
   <label class="f">Alarme avant basse mer (mn, 0 = off)<input id="sAlBm" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
@@ -256,7 +263,8 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 <div id="sos" class="ov sos" role="dialog" aria-modal="true" aria-labelledby="sosT" hidden><div>
   <div class="sosH"><h1 id="sosT">Urgence</h1><button id="sosX">Fermer</button></div>
   <div class="sosP" id="sosP"><small>Ma position</small><b id="sosLat" class="num">--</b><b id="sosLon" class="num"></b><span id="sosA" aria-live="off"></span></div>
-  <a class="sosL red" href="tel:196">Secours en mer : appeler le&nbsp;196</a>
+  <button class="voc" data-voc hidden></button>
+  <a class="sosL red" id="sosCross" href="tel:196">Secours en mer : appeler le&nbsp;196</a>
   <p>L'appli n'envoie pas ta position au 196. Mets le haut-parleur, reviens sur cet écran et <b>lis ta position</b>. Dis aussi : voilier Tiwal, le problème, combien de personnes, s'il y a des blessés.</p>
   <a class="sosL" id="sosSms" hidden></a>
   <a class="sosL" id="sosTel" hidden></a>
@@ -278,11 +286,11 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 13h35";
+const VERSION = "2027-01-01 18h00";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -355,14 +363,15 @@ function voixFr() {
     return v.find(x => /google/i.test(x.name)) || v.find(x => /fr-FR/i.test(x.lang) && !x.localService) || v.find(x => /fr-FR/i.test(x.lang)) || v[0] || null;
   } catch (e) { return null; }
 }
-function dire(txt, urgent) {
-  if (sos) return;
+function dire(txt, urgent, enSos) {   // enSos : réponse à une commande vocale, seule voix permise pendant l'urgence
+  if (sos && !enSos) return;
   try {
     const u = new SpeechSynthesisUtterance(txt.replace(/km\/h/g, "kilomètres-heure")), v = voixFr();
     u.lang = "fr-FR"; if (v) u.voice = v; u.rate = 0.92; u.pitch = 1.05; u.volume = 1;
     if (urgent) speechSynthesis.cancel();
-    if (!urgent && S.ding !== false) { bip(1568, .07, 0); bip(2093, .1, .09); setTimeout(() => { if (!sos) speechSynthesis.speak(u); }, 280); }   // « ding » d'attention
-    else speechSynthesis.speak(u);
+    const parle = () => { vocPause(u); speechSynthesis.speak(u); };
+    if (!urgent && S.ding !== false) { bip(1568, .07, 0); bip(2093, .1, .09); setTimeout(() => { if (!sos) parle(); }, 280); }   // « ding » d'attention
+    else parle();
   } catch (e) {}
 }
 /* Jingle de record : arpège montant do-mi-sol-do */
@@ -775,13 +784,97 @@ function ouvreSos() {
     e => { sosErr = e.code === 1 ? "GPS refusé : autorise la localisation pour ce site." : "Le GPS ne répond pas, nouvel essai en cours."; rendSos(); },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
   else sosErr = "Pas de GPS dans ce navigateur.";
+  document.querySelectorAll(".vise").forEach(a => a.classList.remove("vise"));
   rendSos(); sosIv = setInterval(rendSos, 1000);
 }
 function fermeSos() {
   if (sosGps !== null) navigator.geolocation.clearWatch(sosGps);
-  clearInterval(sosIv); sosGps = null; sos = false; $("sos").hidden = true;
+  clearInterval(sosIv); sosGps = null; sos = false; $("sos").hidden = true; vocAppel = false; rendVoc();
   if (sosFocus) sosFocus.focus();
 }
+
+/* Commande vocale (essai) : la voix ouvre l'écran d'urgence et prépare l'appel ou le SMS, jamais plus */
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, vocOk = false, vocErr = "", vocFin = false, vocApres = 0, vocDebut = 0, vocAppel = false, vocDit = "", vocDitT = 0;
+const voix = new Set(); let voixMax = 0;   // phrases que l'appli est en train de dire
+// L'appli parle : on coupe l'écoute, pour qu'elle ne réagisse pas à sa propre voix
+function vocPause(u) {
+  voix.add(u); voixMax = Date.now() + 30000;
+  u.onend = u.onerror = () => { voix.delete(u); vocApres = Math.max(vocApres, Date.now() + 500); };
+  vocCoupe();
+}
+function vocCoupe() { const r = rec; rec = null; vocOk = false; if (r) try { r.abort(); } catch (e) {} rendVoc(); }
+const appliParle = () => { if (voix.size && Date.now() > voixMax) voix.clear(); return voix.size > 0; };
+function vocEcoute() {
+  if (!S.voc || !ac || !Reco || rec || vocFin || vocAppel || document.hidden || appliParle() || Date.now() < vocApres) return;
+  const r = rec = new Reco();
+  r.lang = "fr-FR"; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3; vocDebut = Date.now();
+  r.onstart = () => { if (r === rec) { vocOk = true; rendVoc(); } };
+  r.onresult = e => {
+    if (r !== rec) return;
+    vocErr = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) {
+      const l = Array.from(e.results[i], a => a.transcript);
+      if (l[0] === vocDit && Date.now() - vocDitT < 1500) continue;   // certains Android donnent deux fois la même phrase
+      vocDit = l[0]; vocDitT = Date.now();
+      if (l.some(commande)) break;
+    }
+    rendVoc();
+  };
+  r.onerror = e => {
+    if (r !== rec) return;
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    vocFin = e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "language-not-supported";
+    vocErr = e.error === "network" ? "pas de réseau pour reconnaître la voix" : e.error === "language-not-supported" ? "français non disponible" : vocFin ? (navigator.standalone ? "ouvre Tiwal dans Safari, pas depuis l'icône de l'écran d'accueil" : "micro refusé, autorise-le pour ce site") : "micro indisponible";
+    vocApres = Date.now() + 10000; vocOk = false; rendVoc();
+  };
+  // Le navigateur arrête l'écoute de lui-même après un silence : on la relance, moins vite si elle s'arrête aussitôt
+  r.onend = () => { if (r !== rec) return; rec = null; vocOk = false; vocApres = Math.max(vocApres, Date.now() + (Date.now() - vocDebut < 1000 ? 3000 : 200)); rendVoc(); };
+  try { r.start(); } catch (e) { rec = null; vocErr = "micro indisponible"; vocApres = Date.now() + 10000; rendVoc(); }
+}
+// Renvoie true si la phrase est une commande. Hors écran d'urgence, seule l'ouverture est possible.
+function commande(txt) {
+  const t = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), a = x => x.test(t);
+  if (!sos) {
+    if (!a(/\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/)) return false;
+    ouvreSos();
+    dire("Écran d'urgence ouvert. Dis appeler contact, message, appeler les secours, ou fermer.", true, true);
+    return true;
+  }
+  if (a(/\b(fermer?|annuler?)\b/)) { fermeSos(); dire("Écran d'urgence fermé", true); return true; }
+  const nom = S.urgN.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), appel = a(/\bappel/);
+  const contact = appel && (a(/\b(contact|personnel)\b/) || (nom && t.includes(nom)));
+  if (a(/\b(message|sms|texto)\b/)) prepare("sosSms", "Appuie sur Envoyer pour que le message parte.");
+  else if (contact) prepare("sosTel", "");
+  else if (appel && a(/\b(secours|196|cross)\b/)) prepare("sosCross", "");
+  else return false;
+  return true;
+}
+// Ouvre le téléphone ou le SMS comme un appui sur le bouton ; si le navigateur refuse, le bouton reste entouré
+function prepare(id, txt) {
+  if (id !== "sosCross" && !S.urgT) return dire("Aucun contact enregistré", true, true);
+  rendSos();
+  document.querySelectorAll(".vise").forEach(x => x.classList.remove("vise"));
+  const b = $(id); b.classList.add("vise"); b.scrollIntoView({ block: "center" }); b.click();
+  if (txt) dire(txt, true, true);
+}
+// Pendant un appel, l'appli n'écoute plus : elle gênerait la conversation et pourrait relancer un appel
+document.querySelectorAll('#sos a').forEach(x => x.addEventListener("click", () => { if (x.href.startsWith("tel:")) { vocAppel = true; vocCoupe(); } }));
+function rendVoc() {
+  const ko = !Reco || vocErr, t = !Reco ? "Commande vocale impossible dans ce navigateur : utilise le bouton SOS"
+    : vocErr ? "Commande vocale en panne : " + vocErr + ". Appuie pour réessayer"
+    : vocAppel ? "Écoute arrêtée pour l'appel. Appuie pour la reprendre"
+    : appliParle() ? "Micro en pause, l'appli parle"
+    : !vocOk ? "Micro en cours d'ouverture…"
+    : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
+    : "Micro ouvert. Dis « SOS »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+  document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
+}
+document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) vocCoupe(); });
+$("sVoc").checked = S.voc;
+$("sVoc").onchange = () => { S.voc = $("sVoc").checked; save(); vocErr = ""; vocFin = false; vocApres = 0; S.voc ? vocEcoute() : vocCoupe(); rendVoc(); };
+setInterval(() => { if (S.voc && ac) { if (vocOk && Date.now() - vocDebut > 5000) vocErr = ""; vocEcoute(); rendVoc(); } }, 500);
 document.querySelectorAll("[data-sos]").forEach(b => b.onclick = ouvreSos);
 $("sosX").onclick = fermeSos;
 document.addEventListener("keydown", e => { if (sos && e.key === "Escape") fermeSos(); });
