@@ -4,6 +4,8 @@ Appli voile : vitesse en nœuds ou km/h (au choix, nœuds par défaut) avec aler
 
 Page Vent : direction, force, rafales et courbe des 12 prochaines heures (prévision Open-Meteo), lue à voix haute, avec alerte quand le vent va forcir ou mollir dans les 3 heures.
 
+Marées : à moins de 30 km de 44 ports (France et Monaco), calculées dans le téléphone sans réseau à partir des constantes TICON-4 (Hart-Davis et al., 2025, [SEANOE](https://doi.org/10.17882/109129), CC BY 4.0). Ailleurs, Open-Meteo. Indicatif, ne remplace pas l'annuaire du Shom. `marees.js` se refabrique avec `cd outils/marees && npm install && npm run build`.
+
 Temps de retour : estimation du temps pour revenir au point de départ (vitesse moyenne de la dernière heure, bords comptés si le retour est contre le vent prévu, courant non compté). Lu à voix haute en disant « retour ».
 
 Traces : chaque point est enregistré aussitôt dans le téléphone. Si l'appli se ferme, la trace continue à la réouverture (dans les 3 heures). Les 20 dernières traces (réglable) se revoient, s'exportent en GPX ou s'effacent depuis la page Trace.
