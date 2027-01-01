@@ -76,6 +76,10 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #lieuL li b{font-weight:600}#lieuL li small{display:block;color:var(--mut);font-size:13px}
 #lieuL li.sel,#lieuL li:hover{background:var(--seaf)}
 #carte{height:min(56vh,520px);border-radius:12px;border:1px solid var(--line);margin-bottom:12px;background:var(--seaf)}
+#trQuoi{margin:0 0 8px;font-weight:600}#trQuoi small{display:block;font-weight:400;font-size:14px;color:var(--mut)}#trQuoi.vieux{padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
+#trQuoi.ko small{color:var(--down);font-weight:600}
+.srt{display:block;width:100%;margin-top:8px;padding:8px 14px;min-height:56px;text-align:left;line-height:1.3;font-weight:600}.srt small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.srt.on{border:2px solid var(--ink)}#p-trace [hidden]{display:none}#p-trace{overflow-anchor:none}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:10px}
 .leg i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .tabs button{padding:0 2px;flex:1 1 auto;font-size:15px}
@@ -169,6 +173,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </section>
 
 <section id="p-trace" class="page">
+  <p id="trQuoi"></p>
   <div id="carte" role="img" aria-label="Carte de la trace GPS"></div>
   <div class="grid">
     <div class="cell"><b id="trD">0.00</b><small class="uniD">milles</small></div>
@@ -177,10 +182,14 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
     <div class="cell"><b id="trA">0.0</b><small>moyenne en route (<span class="uni">nds</span>)</small></div>
   </div>
   <div class="row"><button id="trSuivre">Suivre le bateau : oui</button><button id="trGpx" class="pri">Exporter / partager GPX</button></div>
-  <div class="row"><button id="trEff">Effacer la trace</button><button id="depIci">Départ ici</button></div>
+  <div class="row"><button id="trEff">Effacer la trace</button><button id="trNouv">Nouvelle trace</button><button id="depIci">Départ ici</button><button id="trCour" hidden>Revenir à la trace en cours</button></div>
   <p class="small" id="depS" aria-live="polite"></p>
   <div class="leg" id="trLeg"><span><i style="background:#7f8c9a"></i><span>&lt; 2 nds</span></span><span><i style="background:#1f78d1"></i><span>2–4</span></span><span><i style="background:#0a8a3a"></i><span>4–6</span></span><span><i style="background:#e08a00"></i><span>6–8</span></span><span><i style="background:#d0021b"></i><span>&gt; 8</span></span></div>
   <p class="small">Fond OpenStreetMap et balisage OpenSeaMap : il faut du réseau pour le fond de carte. La trace, elle, s'enregistre toujours dans le téléphone.</p>
+  <h3>Dernières traces</h3>
+  <p class="small" id="trVide"></p>
+  <div id="trListe"></div>
+  <p class="small">Si l'appli se ferme, rouvre-la dans les 3 heures : la trace continue. Sinon une nouvelle trace commence. Les traces restent seulement dans ce téléphone : effacer les données du navigateur les efface aussi. Pour en garder une ailleurs, exporte-la en GPX.</p>
 </section>
 
 <section id="p-reg" class="page">
@@ -217,6 +226,10 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <label class="f">Niveau moyen au-dessus du zéro des cartes (m)<input id="sZ0" type="number" step="0.1" min="0" max="10" inputmode="decimal"></label>
   <p class="small">Laisse vide : l'appli l'estime toute seule à partir du marnage et du coefficient (± 30 cm environ). Pour être exact, mets la valeur de ton port (annuaire SHOM).</p>
   <p id="msg" class="note" aria-live="polite"></p>
+
+  <h3>Traces</h3>
+  <label class="f">Nombre de traces gardées<input id="sNTr" type="number" min="1" max="200" step="1" inputmode="numeric"></label>
+  <p class="small">Au début d'une nouvelle trace, les plus anciennes en trop s'effacent, ainsi que celles restées à moins de 100 m de leur point de départ.</p>
 
   <h3>Alertes vitesse</h3>
   <label class="f"><span>Seuil de variation (<span class="uni">nds</span>)</span><input id="sSeuil" type="number" step="0.1" min="0.1" max="2" inputmode="decimal"></label>
@@ -258,6 +271,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <p>Vitesse en nœuds ou en km/h, tendance au son et à la vibration, distance, marée et alarmes.</p>
   <button id="go" class="pri">Démarrer avec le GPS</button>
   <button id="goSim">Essayer en simulation</button>
+  <button id="goTr">Voir mes dernières traces</button>
   <p class="small">Garde l'écran allumé et l'appli au premier plan : un navigateur en arrière-plan coupe le GPS et le son.</p>
   <button class="sosB" data-sos>MAYDAY : urgence</button>
 </div></div>
@@ -288,11 +302,11 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 19h00";
+const VERSION = "2027-01-01 19h45";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -560,8 +574,13 @@ function startGps() {
     // Marées + vent automatiques : au 1er fix si données vieilles de 3 h ou lieu à plus de 5 km
     if (!enCharge && navigator.onLine && (Date.now() - S.maj > 3 * 3.6e6 || !S.pos || hav({ lat: S.pos.lat, lon: S.pos.lng }, cur) > 5000))
       charge(cur.lat, cur.lon, "Position GPS");
+    reprend(cur, c.accuracy);
     if (v !== null && !isNaN(v)) { onSpeed(v * 1.943844, now); point(cur.lat, cur.lon, now, v * 1.943844); }
-  }, e => startSim(e.code === 1 ? "GPS refusé : simulation" : "GPS indisponible : simulation"),
+  }, e => {
+    // GPS perdu en route : on attend qu'il revienne, surtout pas de simulation au milieu d'une vraie trace
+    if (e.code !== 1 && last) { gpsTxt = "GPS perdu, nouvel essai"; lisse = null; hist = []; delta = tend = 0; return rendNav(); }
+    startSim(e.code === 1 ? "GPS refusé : simulation" : "GPS indisponible : simulation");
+  },
   { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
 }
 function startSim(txt) {
@@ -793,7 +812,7 @@ function tick() {
   if (ac && S.annH && !alarme && dh.getMinutes() % 30 === 0 && km !== lastH) {
     lastH = km; dire("Il est " + dh.getHours() + " heures" + (dh.getMinutes() ? " 30" : ""));
   }
-  if (Date.now() - trSave > 30000) { trSave = Date.now(); try { localStorage.setItem("tiwal.trace", JSON.stringify(trace)); } catch (e) {} save(); }
+  if (Date.now() - trSave > 30000) { trSave = Date.now(); ecrit(); save(); }
   if (ac && S.annEauM > 0 && !alarme && n - lastEau >= S.annEauM * 60000) { lastEau = n; annonceEau(); }
   if (ac && S.ann > 0 && !alarme && n - lastAnn >= S.ann * 60000) { lastAnn = n; annonce(); }
   verifVent(n);
@@ -963,29 +982,155 @@ $("sUrgT").onchange = () => {
 };
 
 /* ---------- Trace GPS + carte ---------- */
-let trace = [], trSave = Date.now(), carte = null, couche = null, bateau = null, suivre = true, trDirty = true;
-try { trace = JSON.parse(localStorage.getItem("tiwal.trace") || "[]"); } catch (e) {}
+// Chaque point part aussitôt dans la base du téléphone (IndexedDB) : une fermeture brutale ne perd rien.
+// sorties : une fiche par trace { id : heure du 1er point, t : du dernier, n, d : mètres, tm : ms en route, vm : nœuds,
+//   e : éloignement max du départ, c : compteurs de l'accueil } ; points : clé [id, heure] -> [lat, lon, heure, nœuds]
+const REPRISE = 3 * 3.6e6;   // appli fermée moins de 3 h : la même trace continue
+let trace = [], cour = null, trSave = Date.now(), carte = null, couche = null, bateau = null, suivre = true, trDirty = true;
+let parti = false, sorties = [], vue = null, db = null, pret = false, repris = false, file = [], enEcr = false, trErr = false;
+const pos = p => ({ lat: p[0], lon: p[1] });
+const plage = id => IDBKeyRange.bound([id], [id, []]);
+const fiche = p => ({ id: p[2], t: p[2], n: 0, d: 0, tm: 0, vm: 0, e: 0, p0: p });
+function compte(r, a, b) {   // ajoute le point b (a : le précédent) à la fiche r
+  if (a) { r.d += hav(pos(a), pos(b)); if (b[3] > 0.5) r.tm += b[2] - a[2]; r.vm = Math.max(r.vm, b[3]); }
+  r.e = Math.max(r.e, hav(pos(r.p0), pos(b))); r.t = b[2]; r.n++;
+}
+const attend = q => new Promise((ok, ko) => { q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); });
+const fini = tx => new Promise((ok, ko) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => ko(tx.error); });
+function ouvre() {
+  const q = indexedDB.open("tiwal", 1);
+  q.onupgradeneeded = () => { q.result.createObjectStore("sorties", { keyPath: "id" }); q.result.createObjectStore("points"); };
+  return attend(q).then(d => { d.onclose = () => { if (db === d) db = null; }; return d; });
+}
+// Écrit les points en attente ; en cas d'échec ils restent dans la file et on réessaie
+async function ecrit() {
+  if (enEcr || !file.length || !pret) return;
+  enEcr = true;
+  const lot = new Set(file);
+  try {
+    if (!db) db = await ouvre();
+    const tx = db.transaction(["sorties", "points"], "readwrite"), f = fini(tx);
+    lot.forEach(x => { tx.objectStore("points").put(x.p, [x.r.id, x.p[2]]); tx.objectStore("sorties").put(x.r); });
+    await f;
+    file = file.filter(x => !lot.has(x)); trErr = false;
+  } catch (e) { trErr = true; db = null; }
+  enEcr = false;
+  if (!trErr && file.length) ecrit();
+}
+async function efface(l) {
+  const ids = new Set(l.map(r => r.id));
+  sorties = sorties.filter(r => !ids.has(r.id)); file = file.filter(x => !ids.has(x.r.id));
+  try {
+    if (!db) db = await ouvre();
+    const tx = db.transaction(["sorties", "points"], "readwrite"), f = fini(tx);
+    ids.forEach(id => { tx.objectStore("sorties").delete(id); tx.objectStore("points").delete(plage(id)); });
+    await f;
+  } catch (e) { db = null; }
+}
+const lisPoints = async r => {
+  if (!db) db = await ouvre();
+  const l = await attend(db.transaction("points").objectStore("points").getAll(plage(r.id)));
+  return l.concat(file.filter(x => x.r.id === r.id).map(x => x.p)).sort((a, b) => a[2] - b[2]).filter((p, i, t) => !i || p[2] !== t[i - 1][2]);
+};
+// Ancienne version : une seule trace sans fin dans localStorage, découpée ici en sorties
+async function migre() {
+  const l = JSON.parse(localStorage.getItem("tiwal.trace") || "[]");
+  if (l.length) {
+    const tx = db.transaction(["sorties", "points"], "readwrite"), f = fini(tx);
+    let r = null, a = null;
+    const note = () => { if (r) tx.objectStore("sorties").put(r); };
+    l.forEach(p => {
+      if (!r || p[2] - a[2] > REPRISE) { note(); r = fiche(p); a = null; }
+      compte(r, a, p); a = p; tx.objectStore("points").put(p, [r.id, p[2]]);
+    });
+    note(); await f;
+  }
+  localStorage.removeItem("tiwal.trace");
+}
+(async () => {
+  setTimeout(() => { if (!pret && !sorties.length) pret = trErr = true; }, 5000);   // base muette : on enregistre au moins en mémoire
+  try {
+    db = await ouvre();
+    try { await migre(); } catch (e) {}   // l'ancienne trace reste en place, nouvel essai au prochain lancement
+    sorties = (await attend(db.transaction("sorties").objectStore("sorties").getAll())).concat(sorties);
+  } catch (e) { trErr = true; db = null; }
+  pret = true;
+  if ($("p-trace").classList.contains("on")) { rendListe(); rendTrace(); }
+})();
+// Premier point GPS après l'ouverture : suite de la dernière trace, sauf si elle est trop ancienne ou trop loin (retour en voiture)
+function reprend(ici, acc) {
+  if (repris || !pret) return;
+  repris = true;
+  try { navigator.storage.persist().catch(() => {}); } catch (e) {}
+  const r = sorties.reduce((m, x) => !m || x.t > m.t ? x : m, null), dt = r ? ici.t - r.t : 0;
+  if (!r || r.fin || dt < 0 || dt > REPRISE) return;
+  repris = false; pret = false;   // le temps de relire les points
+  lisPoints(r).then(l => {
+    const z = l[l.length - 1];
+    if (!z || hav(pos(z), ici) > 500 + acc + dt / 100) return;   // plus de 10 m/s de moyenne
+    cour = r; trace = l; trDirty = true;
+    if (r.c) { distKm += r.c.d; vmax = Math.max(vmax, r.c.v); if (r.c.t0) t0 = r.c.t0; if (r.c.dep && (!S.dep || S.dep.t >= ici.t)) { S.dep = r.c.dep; save(); } }
+    allure = l.slice(1).map((p, i) => [p[2], p[3], Math.min(p[2] - l[i][2], 5000)]).filter(a => a[1] > 1 && ici.t - a[0] < 3.6e6).concat(allure);
+    rendNav();
+  }).catch(() => { trErr = true; }).then(() => { repris = pret = true; rendListe(); });
+}
 function point(lat, lon, t, kn) {
-  const p = trace[trace.length - 1];
-  if (p && t - p[2] < 5000 && hav({ lat: p[0], lon: p[1] }, { lat, lon }) < 10) return;   // 1 point / 5 s ou / 10 m
-  trace.push([+lat.toFixed(6), +lon.toFixed(6), t, Math.round(kn * 10) / 10]);
-  trDirty = true;
-  if ($("p-trace").classList.contains("on")) rendTrace();
+  if (!pret && !sim) return;
+  const np = [+lat.toFixed(6), +lon.toFixed(6), t, Math.round(kn * 10) / 10];
+  let p = trace[trace.length - 1];
+  if (!cour || !!cour.sim !== sim || t - p[2] > REPRISE || t < p[2] - 60000) {   // nouvelle trace ; celle de la simulation n'est jamais gardée
+    cour = fiche(np); trace = []; p = null;
+    if (sim) cour.sim = true; else { sorties.push(cour); menage(); }
+    rendListe();
+  } else if ( t <= p[2] || (t - p[2] < 5000 && hav(pos(p), { lat, lon }) < 10)) return;   // 1 point / 5 s ou / 10 m
+  trace.push(np); compte(cour, p, np); cour.c = { d: distKm, v: vmax, t0, dep: S.dep };
+  if (!sim) { file.push({ r: Object.assign({}, cour), p: np }); ecrit(); }
+  if (!vue) trDirty = true;
+  if ($("p-trace").classList.contains("on") && !vue) rendTrace();
+}
+const gardable = r => r.e >= 100;   // l'appli ouverte à terre ne compte pas comme une sortie
+function menage() {
+  const l = sorties.filter(r => r !== cour).sort((a, b) => b.id - a.id), ok = l.filter(gardable).slice(0, Math.max(0, S.nTr - 1));
+  const trop = l.filter(r => !ok.includes(r));
+  if (trop.length) efface(trop);
+}
+function clot() {   // la trace en cours est finie, la suite ira dans une nouvelle
+  if (cour && !cour.sim) { cour.fin = true; file.push({ r: Object.assign({}, cour), p: trace[trace.length - 1] }); ecrit(); }
+  cour = null; trace = []; trDirty = true;
 }
 const coul = k => k < 2 ? "#7f8c9a" : k < 4 ? "#1f78d1" : k < 6 ? "#0a8a3a" : k < 8 ? "#e08a00" : "#d0021b";
+const jourH = t => new Date(t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" }) + " à " + hhmm(t);
 function statsTrace() {
-  let d = 0, tm = 0, vm = 0;
-  for (let i = 1; i < trace.length; i++) {
-    const a = trace[i - 1], b = trace[i], m = hav({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
-    d += m; if (b[3] > 0.5) tm += b[2] - a[2]; vm = Math.max(vm, b[3]);
-  }
-  const dur = trace.length > 1 ? (trace[trace.length - 1][2] - trace[0][2]) / 60000 : 0;
-  $("trD").textContent = vD(d / 1000);
-  $("trT").textContent = Math.floor(dur / 60) + ":" + d2(Math.round(dur % 60));
-  $("trM").textContent = v1(vm);
-  $("trA").textContent = tm ? v1(d / 1852 / (tm / 3.6e6)) : "0.0";
+  const r = vue ? vue.r : cour || { d: 0, tm: 0, vm: 0, t: 0, id: 0 }, mn = Math.round((r.t - r.id) / 60000);
+  $("trD").textContent = vD(r.d / 1000);
+  $("trT").textContent = Math.floor(mn / 60) + ":" + d2(mn % 60);
+  $("trM").textContent = v1(r.vm);
+  $("trA").textContent = r.tm ? v1(r.d / 1852 / (r.tm / 3.6e6)) : "0.0";
+  const q = $("trQuoi"), ko = trErr && !vue && !sim;
+  q.className = vue ? "vieux" : ko ? "ko" : "";
+  q.innerHTML = vue ? "Trace du " + jourH(r.id) + (cour && !cour.sim ? "<small>Trace passée. L'enregistrement en cours continue.</small>" : "<small>Trace passée</small>")
+    : (cour ? (sim ? "Trace de simulation" : "Trace en cours, depuis " + hhmm(r.id)) : "Aucune trace en cours") +
+      "<small>" + (ko ? "Attention : l'enregistrement dans le téléphone ne marche pas. Exporte la trace avant de fermer l'appli." : sim ? "Elle n'est pas gardée." : cour ? "Enregistrée au fur et à mesure dans le téléphone" : "Elle commence au premier point GPS.") + "</small>";
+  $("trSuivre").hidden = $("trNouv").hidden = $("depIci").hidden = !!vue; $("trCour").hidden = !vue;
+  $("trCour").textContent = parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ";
 }
+function rendListe() {
+  const l = sorties.filter(r => r !== cour && gardable(r)).sort((a, b) => b.id - a.id);
+  $("trVide").textContent = l.length ? "Touche une trace pour la revoir, l'exporter ou l'effacer." : "Pas encore de trace passée.";
+  $("trListe").innerHTML = l.map(r => `<button class="srt${vue && vue.r === r ? " on" : ""}" data-id="${r.id}">${jourH(r.id)}<small>${vD(r.d / 1000)} ${kmh() ? "km" : "milles"}, ${fmtReste(r.t - r.id)}, max ${v1(r.vm)} ${uni()}</small></button>`).join("");
+}
+async function montre(r) {   // r : trace passée, ou null pour la trace en cours
+  let pts = null;
+  try { if (r) pts = await lisPoints(r); } catch (e) { db = null; $("trVide").textContent = "Lecture impossible, réessaie."; return; }
+  vue = r ? { r, pts } : null; trDirty = true; finConf();
+  rendListe(); rendTrace();
+  if (carte && vue && pts.length) carte.fitBounds(L.latLngBounds(pts.map(p => [p[0], p[1]])), { padding: [24, 24], maxZoom: 16, animate: false });
+  if (r) window.scrollTo(0, 0);
+}
+$("trListe").onclick = e => { const b = e.target.closest("button"), r = b && sorties.find(x => x.id === +b.dataset.id); if (r) montre(r); };
+$("trCour").onclick = async () => { await montre(null); if (!parti) document.querySelector('.tabs [data-p="nav"]').click(); };
 function rendTrace() {
+  const pts = vue ? vue.pts : trace;
   statsTrace();
   if (typeof L === "undefined") { $("carte").textContent = "Carte indisponible hors réseau (la trace continue de s'enregistrer)."; return; }
   if (!carte) {
@@ -993,7 +1138,7 @@ function rendTrace() {
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(carte);
     L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenSeaMap" }).addTo(carte);
     carte.on("dragstart", () => { suivre = false; $("trSuivre").textContent = "Suivre le bateau : non"; });
-    const p = trace[trace.length - 1] || [46.15, -1.16];
+    const p = pts[pts.length - 1] || [46.15, -1.16];
     carte.setView([p[0], p[1]], 14);
   }
   setTimeout(() => carte.invalidateSize(), 50);
@@ -1002,28 +1147,34 @@ function rendTrace() {
     if (couche) couche.remove();
     couche = L.layerGroup().addTo(carte);
     let seg = [], c = null;
-    trace.forEach(p => {
+    pts.forEach(p => {
       const k = coul(p[3]);
       if (k !== c && seg.length) { L.polyline(seg.concat([[p[0], p[1]]]), { color: c, weight: 4 }).addTo(couche); seg = []; }
       c = k; seg.push([p[0], p[1]]);
     });
     if (seg.length > 1) L.polyline(seg, { color: c, weight: 4 }).addTo(couche);
   }
-  const p = trace[trace.length - 1];
+  const p = pts[pts.length - 1];
   if (p) {
     if (!bateau) bateau = L.circleMarker([p[0], p[1]], { radius: 8, color: "#fff", weight: 3, fillColor: "#0d1b2a", fillOpacity: 1 }).addTo(carte);
-    bateau.setLatLng([p[0], p[1]]);
-    if (suivre) carte.panTo([p[0], p[1]], { animate: false });
-  }
+    bateau.setLatLng([p[0], p[1]]).bringToFront();
+    if (suivre && !vue) carte.panTo([p[0], p[1]], { animate: false });
+  } else if (bateau) { bateau.remove(); bateau = null; }
 }
 $("trSuivre").onclick = () => { suivre = !suivre; $("trSuivre").textContent = "Suivre le bateau : " + (suivre ? "oui" : "non"); rendTrace(); };
-let effConf = 0;
-$("trEff").onclick = () => {
-  if (Date.now() - effConf > 4000) { effConf = Date.now(); $("trEff").textContent = "Appuie encore pour confirmer"; return; }
-  trace = []; trDirty = true; effConf = 0; $("trEff").textContent = "Effacer la trace";
-  try { localStorage.setItem("tiwal.trace", "[]"); } catch (e) {}
-  if (bateau) { bateau.remove(); bateau = null; } rendTrace();
-};
+let conf = null, confT = 0;   // deux appuis pour effacer ou finir une trace
+function finConf() { clearTimeout(confT); conf = null; $("trEff").textContent = "Effacer la trace"; $("trNouv").textContent = "Nouvelle trace"; }
+function confirme(id, fait) {
+  if (conf !== id) { finConf(); conf = id; $(id).textContent = "Appuie encore pour confirmer"; confT = setTimeout(finConf, 4000); return; }
+  finConf(); fait();
+}
+$("trEff").onclick = () => confirme("trEff", async () => {
+  const r = vue ? vue.r : cour;
+  if (!vue) { cour = null; trace = []; }
+  if (r && !r.sim) await efface([r]);
+  montre(null);
+});
+$("trNouv").onclick = () => confirme("trNouv", () => { clot(); montre(null); });
 let depConf = 0;
 $("depIci").onclick = () => {   // deux appuis : un départ remplacé par erreur en mer fausserait le retour
   const dit = x => { $("depIci").textContent = x; setTimeout(() => { if (Date.now() - depConf >= 4000) $("depIci").textContent = "Départ ici"; }, 4050); };
@@ -1033,16 +1184,17 @@ $("depIci").onclick = () => {   // deux appuis : un départ remplacé par erreur
   if (sim) depSim = ici; else { S.dep = ici; depVu = true; save(); }
   dit("Départ enregistré"); rendRetour(Date.now());
 };
-function gpx() {
-  const iso = t => new Date(t).toISOString(), nom = "Tiwal " + new Date(trace[0][2]).toLocaleDateString("fr-FR");
+function gpx(pts) {
+  const iso = t => new Date(t).toISOString(), nom = "Tiwal " + new Date(pts[0][2]).toLocaleDateString("fr-FR");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Tiwal" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>' + nom + '</name><trkseg>\n' +
-    trace.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${iso(p[2])}</time><desc>${p[3]} nds</desc></trkpt>`).join("\n") +
+    pts.map((p, i) => (i && p[2] - pts[i - 1][2] > 120000 ? "</trkseg><trkseg>\n" : "") + `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${iso(p[2])}</time><desc>${p[3]} nds</desc></trkpt>`).join("\n") +
     '\n</trkseg></trk>\n</gpx>\n';
 }
 $("trGpx").onclick = async () => {
-  if (trace.length < 2) { $("trGpx").textContent = "Trace vide"; setTimeout(() => $("trGpx").textContent = "Exporter / partager GPX", 2000); return; }
-  const d = new Date(trace[0][2]), nom = "tiwal-" + d.getFullYear() + d2(d.getMonth() + 1) + d2(d.getDate()) + "-" + d2(d.getHours()) + d2(d.getMinutes()) + ".gpx";
-  const f = new File([gpx()], nom, { type: "application/gpx+xml" });
+  const pts = vue ? vue.pts : trace;
+  if (pts.length < 2) { $("trGpx").textContent = "Trace vide"; setTimeout(() => $("trGpx").textContent = "Exporter / partager GPX", 2000); return; }
+  const d = new Date(pts[0][2]), nom = "tiwal-" + d.getFullYear() + d2(d.getMonth() + 1) + d2(d.getDate()) + "-" + d2(d.getHours()) + d2(d.getMinutes()) + ".gpx";
+  const f = new File([gpx(pts)], nom, { type: "application/gpx+xml" });
   try {
     if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Trace Tiwal" }); return; }
   } catch (e) { if (e.name === "AbortError") return; }
@@ -1054,14 +1206,20 @@ $("trGpx").onclick = async () => {
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
-  rendMaree(); if (b.dataset.p === "trace") rendTrace();
+  $("start").hidden = parti || b.dataset.p === "trace";   // avant le démarrage, seules les traces se consultent
+  rendMaree(); if (b.dataset.p === "trace") { rendListe(); rendTrace(); }
 });
+$("goTr").onclick = () => {
+  document.querySelector('.tabs [data-p="trace"]').click();
+  const r = sorties.filter(gardable).sort((a, b) => b.id - a.id)[0]; if (r) montre(r);
+};
 $("bMuet").onclick = () => { muet = !muet; $("bMuet").textContent = "Alertes vitesse : " + (muet ? "coupées" : "actives"); $("bMuet").classList.toggle("off", muet); };
 $("bRaz").onclick = () => { distKm = 0; vmax = 0; recRef = null; t0 = null; tPrev = null; $("hDuree").textContent = "0:00:00"; rendNav(); };
 let lock = null;
 const wake = async () => { try { lock = await navigator.wakeLock.request("screen"); } catch (e) {} };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ac) wake(); });
 function demarre(simu) {
+  parti = true; vue = null; trDirty = true;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); bip(1000, .05, 0); } catch (e) {}
   dire("Tiwal démarré"); lastAnn = Date.now(); lastEau = Date.now() - S.annEauM * 60000 + 20000; ventDebut = Date.now() + 35000;   // 1re hauteur 20 s après le départ   // débloque la voix (iPhone) au premier appui
   wake(); $("start").hidden = true;
@@ -1101,6 +1259,7 @@ regCoul("sVOr", "ventOr", 11, 1); regCoul("sVRo", "ventRo", 17, 2); regCoul("sVM
 $("sVentM").value = S.ventM; $("sVentM").onchange = () => { S.ventM = +$("sVentM").value || 0; save(); };
 $("sAlVent").checked = S.alVent; $("sAlVent").onchange = () => { S.alVent = $("sAlVent").checked; save(); };
 $("sVentS").onchange = () => { S.ventSeuil = Math.max(2, +$("sVentS").value / K() || 5); $("sVentS").value = v0(S.ventSeuil); ventDit = null; save(); rendMaree(); };
+$("sNTr").value = S.nTr; $("sNTr").onchange = () => { S.nTr = Math.min(200, Math.max(1, Math.round(+$("sNTr").value) || 20)); $("sNTr").value = S.nTr; save(); };
 $("sSeuil").onchange = () => { S.seuil = +$("sSeuil").value / K(); save(); };
 // Bascule nœuds / km/h : textes, réglages et valeurs affichées
 const bornes = ["sSeuil", "sVOr", "sVRo", "sVMa", "sVentS"].map(id => [$(id), +$(id).max]);
@@ -1113,7 +1272,7 @@ function rendUnite() {
   const [a, b, c, d] = [2, 4, 6, 8].map(v0);   // mêmes couleurs de trace, bornes converties
   ["< " + a + " " + uni(), a + "–" + b, b + "–" + c, c + "–" + d, "> " + d].forEach((t, i) => $("trLeg").children[i].lastChild.textContent = t);
   document.querySelectorAll(".uniD").forEach(x => x.textContent = kmh() ? "km" : "milles");
-  rendSim(); rendCoul(); rendNav(); rendMaree(); statsTrace();
+  rendSim(); rendCoul(); rendNav(); rendMaree(); rendListe(); statsTrace();
 }
 document.querySelectorAll(".uns button").forEach(b => b.onclick = () => { S.uni = b.dataset.u; save(); rendUnite(); });
 rendUnite();
