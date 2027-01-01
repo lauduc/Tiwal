@@ -96,7 +96,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #vTend{margin:10px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 #vTend.var{border:2px solid var(--ink)}
 #crbVent{touch-action:pan-y;cursor:crosshair}
-.sosB{flex:none;min-height:44px;min-width:64px;padding:0 12px;background:#c4001a;color:#fff;border-color:#c4001a;font:600 22px "Barlow Condensed",sans-serif}
+.sosB{flex:none;min-height:44px;min-width:64px;padding:0 10px;background:#c4001a;color:#fff;border-color:#c4001a;font:600 22px "Barlow Condensed",sans-serif}
 .top{gap:10px;padding:6px 12px;position:sticky;top:0;z-index:1001;background:var(--bg)}#regUrg{scroll-margin-top:64px}.top .gps{flex:1;text-align:center}
 .ov.sos{display:block;overflow-y:auto;z-index:3000;text-align:left;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
 .ov.sos[hidden]{display:none}.ov.sos>div{margin:0 auto}
@@ -118,7 +118,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Urgence">SOS</button><button class="voc" data-voc hidden></button></header>
+<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
   <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
@@ -187,9 +187,9 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <label class="f">Nom<input id="sUrgN" type="text" maxlength="30" autocomplete="off" placeholder="Prénom"></label>
   <label class="f">Téléphone mobile<input id="sUrgT" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
   <p class="small" id="urgMsg" aria-live="polite"></p>
-  <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge SOS, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
-  <label class="f">Commande vocale du SOS (essai)<input id="sVoc" type="checkbox"></label>
-  <p class="small">Dis « SOS » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton SOS à portée de main.</p>
+  <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge Mayday, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
+  <label class="f">Commande vocale du Mayday (essai)<input id="sVoc" type="checkbox"></label>
+  <p class="small">Dis « Mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
   <h3>Alarmes</h3>
   <label class="f">Alarme avant basse mer (mn, 0 = off)<input id="sAlBm" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
@@ -257,11 +257,11 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   <button id="go" class="pri">Démarrer avec le GPS</button>
   <button id="goSim">Essayer en simulation</button>
   <p class="small">Garde l'écran allumé et l'appli au premier plan : un navigateur en arrière-plan coupe le GPS et le son.</p>
-  <button class="sosB" data-sos>SOS Urgence</button>
+  <button class="sosB" data-sos>MAYDAY : urgence</button>
 </div></div>
 
 <div id="sos" class="ov sos" role="dialog" aria-modal="true" aria-labelledby="sosT" hidden><div>
-  <div class="sosH"><h1 id="sosT">Urgence</h1><button id="sosX">Fermer</button></div>
+  <div class="sosH"><h1 id="sosT">Mayday</h1><button id="sosX">Fermer</button></div>
   <div class="sosP" id="sosP"><small>Ma position</small><b id="sosLat" class="num">--</b><b id="sosLon" class="num"></b><span id="sosA" aria-live="off"></span></div>
   <button class="voc" data-voc hidden></button>
   <a class="sosL red" id="sosCross" href="tel:196">Secours en mer : appeler le&nbsp;196</a>
@@ -290,7 +290,7 @@ let S = { voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ve
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 18h00";
+const VERSION = "2027-01-01 18h05";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -832,11 +832,14 @@ function vocEcoute() {
   r.onend = () => { if (r !== rec) return; rec = null; vocOk = false; vocApres = Math.max(vocApres, Date.now() + (Date.now() - vocDebut < 1000 ? 3000 : 200)); rendVoc(); };
   try { r.start(); } catch (e) { rec = null; vocErr = "micro indisponible"; vocApres = Date.now() + 10000; rendVoc(); }
 }
+const MAYDAY2 = /\b(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\W+(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\b/;
 // Renvoie true si la phrase est une commande. Hors écran d'urgence, seule l'ouverture est possible.
 function commande(txt) {
   const t = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), a = x => x.test(t);
   if (!sos) {
-    if (!a(/\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/)) return false;
+    // « mayday » une fois suffit ; les mots français qui lui ressemblent (m'aider, mes dés…) doivent être dits deux fois de suite.
+    // « SOS », « urgence » et « au secours » restent compris.
+    if (!a(/\b(may|mai|me) ?day\b|\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/) && !a(MAYDAY2)) return false;
     ouvreSos();
     dire("Écran d'urgence ouvert. Dis appeler contact, message, appeler les secours, ou fermer.", true, true);
     return true;
@@ -861,13 +864,13 @@ function prepare(id, txt) {
 // Pendant un appel, l'appli n'écoute plus : elle gênerait la conversation et pourrait relancer un appel
 document.querySelectorAll('#sos a').forEach(x => x.addEventListener("click", () => { if (x.href.startsWith("tel:")) { vocAppel = true; vocCoupe(); } }));
 function rendVoc() {
-  const ko = !Reco || vocErr, t = !Reco ? "Commande vocale impossible dans ce navigateur : utilise le bouton SOS"
+  const ko = !Reco || vocErr, t = !Reco ? "Commande vocale impossible dans ce navigateur : utilise le bouton Mayday"
     : vocErr ? "Commande vocale en panne : " + vocErr + ". Appuie pour réessayer"
     : vocAppel ? "Écoute arrêtée pour l'appel. Appuie pour la reprendre"
     : appliParle() ? "Micro en pause, l'appli parle"
     : !vocOk ? "Micro en cours d'ouverture…"
     : sos ? "Micro ouvert. Dis « appeler contact », « message », « appeler les secours » ou « fermer »"
-    : "Micro ouvert. Dis « SOS »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
+    : "Micro ouvert. Dis « Mayday, mayday »" + (vocDit && Date.now() - vocDitT < 8000 ? " (entendu : " + vocDit.trim().slice(0, 40) + ")" : "");
   document.querySelectorAll("[data-voc]").forEach(b => { b.hidden = !S.voc || !ac; b.classList.toggle("ko", !!ko); if (b.textContent !== t) b.textContent = t; });
 }
 document.querySelectorAll("[data-voc]").forEach(b => b.onclick = () => { vocErr = ""; vocFin = vocAppel = false; vocApres = 0; vocEcoute(); rendVoc(); });
