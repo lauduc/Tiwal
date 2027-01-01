@@ -96,10 +96,24 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #vTend{margin:10px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 #vTend.var{border:2px solid var(--ink)}
 #crbVent{touch-action:pan-y;cursor:crosshair}
+.sosB{flex:none;min-height:44px;min-width:64px;padding:0 12px;background:#c4001a;color:#fff;border-color:#c4001a;font:600 22px "Barlow Condensed",sans-serif}
+.top{gap:10px;padding:6px 12px;position:sticky;top:0;z-index:1001;background:var(--bg)}#regUrg{scroll-margin-top:64px}.top .gps{flex:1;text-align:center}
+.ov.sos{display:block;overflow-y:auto;z-index:3000;text-align:left;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.ov.sos[hidden]{display:none}.ov.sos>div{margin:0 auto}
+.sosH{display:flex;justify-content:space-between;align-items:center}
+.ov .sosH h1{font-size:40px;margin:0}
+.ov .sosH button{width:auto;flex:none;margin:0;min-height:46px;font-size:16px}
+.sosP{margin:10px 0 14px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
+.sosP b{display:block;font:600 clamp(26px,8.8vw,40px)/1.15 "Barlow Condensed",sans-serif;white-space:nowrap}
+#sosA{font-size:15px}.sosP.old{border-color:var(--down)}.sosP.old #sosA{color:var(--down);font-weight:600}
+a.sosL{display:flex;align-items:center;justify-content:center;min-height:60px;margin-top:10px;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);background:var(--card);font-size:19px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+a.sosL[hidden]{display:none}a.sosL.red{background:#c4001a;border-color:#c4001a;color:#fff}
+a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.sos p{margin:8px 0}.sos .note a{color:inherit;font-weight:600}
 </style>
 </head>
 <body>
-<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span></header>
+<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Urgence">SOS</button></header>
 <main>
 <section id="p-nav" class="page on">
   <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
@@ -164,6 +178,12 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 </section>
 
 <section id="p-reg" class="page">
+  <h3 id="regUrg">Urgence : contact personnel</h3>
+  <label class="f">Nom<input id="sUrgN" type="text" maxlength="30" autocomplete="off" placeholder="Prénom"></label>
+  <label class="f">Téléphone mobile<input id="sUrgT" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
+  <p class="small" id="urgMsg" aria-live="polite"></p>
+  <p class="small">Le nom et le numéro restent dans ce téléphone. Le bouton rouge SOS, en haut de l'écran, permet d'appeler ce contact, de lui envoyer ta position par SMS, ou d'appeler les secours en mer (196).</p>
+
   <h3>Alarmes</h3>
   <label class="f">Alarme avant basse mer (mn, 0 = off)<input id="sAlBm" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
   <label class="f">Heure de rentrée<input id="sRent" type="time"></label>
@@ -230,6 +250,19 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
   <button id="go" class="pri">Démarrer avec le GPS</button>
   <button id="goSim">Essayer en simulation</button>
   <p class="small">Garde l'écran allumé et l'appli au premier plan : un navigateur en arrière-plan coupe le GPS et le son.</p>
+  <button class="sosB" data-sos>SOS Urgence</button>
+</div></div>
+
+<div id="sos" class="ov sos" role="dialog" aria-modal="true" aria-labelledby="sosT" hidden><div>
+  <div class="sosH"><h1 id="sosT">Urgence</h1><button id="sosX">Fermer</button></div>
+  <div class="sosP" id="sosP"><small>Ma position</small><b id="sosLat" class="num">--</b><b id="sosLon" class="num"></b><span id="sosA" aria-live="off"></span></div>
+  <a class="sosL red" href="tel:196">Secours en mer : appeler le&nbsp;196</a>
+  <p>L'appli n'envoie pas ta position au 196. Mets le haut-parleur, reviens sur cet écran et <b>lis ta position</b>. Dis aussi : voilier Tiwal, le problème, combien de personnes, s'il y a des blessés.</p>
+  <a class="sosL" id="sosSms" hidden></a>
+  <a class="sosL" id="sosTel" hidden></a>
+  <p class="note" id="sosC"></p>
+  <button id="sosReg" hidden>Ajouter mon contact personnel</button>
+  <p class="note">Avec une radio VHF, appelle d'abord sur le canal 16. Le 196 marche en France ; ailleurs en Europe, appelle le <a href="tel:112">112</a>. Sans réseau téléphonique, ni appel ni SMS ne partent.</p>
 </div></div>
 
 <div id="al" class="ov al" hidden><div>
@@ -245,11 +278,11 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " mn" : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-01 11h45";
+const VERSION = "2027-01-01 13h35";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- Unité de vitesse ---------- */
@@ -262,9 +295,9 @@ const v0 = kn => Math.round(kn * K());            // vent : valeur entière affi
 const v1 = kn => (kn * K()).toFixed(1);           // bateau : une décimale
 
 /* ---------- Son et vibration ---------- */
-let ac = null;
+let ac = null, sos = false;   // sos : écran d'urgence ouvert, l'appli se tait pour ne pas gêner l'appel
 function bip(f, d, at) {
-  if (!ac) return;
+  if (!ac || sos) return;
   const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
   o.type = "square"; o.frequency.value = f;
   const vol = Math.max(0.02, Math.min(0.5, S.volBip ?? 0.2));
@@ -272,7 +305,7 @@ function bip(f, d, at) {
   g.gain.setValueAtTime(vol, t + d - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
 }
-const vib = p => { try { if (S.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+const vib = p => { try { if (S.vib && !sos && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 
 /* ---------- Vitesse, tendance, distance ---------- */
 let lisse = null, hist = [], delta = 0, tend = 0, vmax = 0, muet = false, dernier = 0;
@@ -323,11 +356,12 @@ function voixFr() {
   } catch (e) { return null; }
 }
 function dire(txt, urgent) {
+  if (sos) return;
   try {
     const u = new SpeechSynthesisUtterance(txt.replace(/km\/h/g, "kilomètres-heure")), v = voixFr();
     u.lang = "fr-FR"; if (v) u.voice = v; u.rate = 0.92; u.pitch = 1.05; u.volume = 1;
     if (urgent) speechSynthesis.cancel();
-    if (!urgent && S.ding !== false) { bip(1568, .07, 0); bip(2093, .1, .09); setTimeout(() => speechSynthesis.speak(u), 280); }   // « ding » d'attention
+    if (!urgent && S.ding !== false) { bip(1568, .07, 0); bip(2093, .1, .09); setTimeout(() => { if (!sos) speechSynthesis.speak(u); }, 280); }   // « ding » d'attention
     else speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -437,7 +471,7 @@ function alerteVent(T, test) {
   setTimeout(() => dire(txt), 900);
 }
 function verifVent(now) {
-  if (!ac || alarme || now < ventDebut || !ventA(now)) return;   // pas de donnée : on attend le chargement
+  if (!ac || sos || alarme || now < ventDebut || !ventA(now)) return;   // pas de donnée : on attend le chargement
   const T = S.alVent ? tendVent(now) : null;
   if (T && ventNouveau(T, now)) alerteVent(T);
   else if (S.ventM > 0 && now - lastVent >= S.ventM * 60000) annonceVent();
@@ -447,6 +481,8 @@ function verifVent(now) {
 let last = null, gpsId = null, simIv = null;
 const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r;
   const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+// Dernière vraie position GPS (jamais celle de la simulation), avec son heure et sa précision
+const notePos = p => { S.lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: p.timestamp || Date.now() }; };
 function startGps() {
   if (!navigator.geolocation) return startSim("Pas de GPS dans ce navigateur : simulation");
   gpsTxt = "Recherche GPS…";
@@ -454,7 +490,7 @@ function startGps() {
     const c = p.coords, now = p.timestamp || Date.now(), cur = { lat: c.latitude, lon: c.longitude, t: now };
     let v = c.speed;
     if ((v === null || isNaN(v)) && last && now > last.t) v = hav(last, cur) / ((now - last.t) / 1000);
-    last = cur; S.lastPos = { lat: cur.lat, lon: cur.lon };
+    last = cur; notePos(p);
     gpsTxt = "GPS ±" + Math.round(c.accuracy) + " m";
     // Marées + vent automatiques : au 1er fix si données vieilles de 3 h ou lieu à plus de 5 km
     if (!enCharge && navigator.onLine && (Date.now() - S.maj > 3 * 3.6e6 || !S.pos || hav({ lat: S.pos.lat, lon: S.pos.lng }, cur) > 5000))
@@ -537,7 +573,7 @@ function genere(pmT, pmH, bmT, bmH, coef) {
 /* ---------- Alarmes ---------- */
 let alarme = null, minPrec = null;
 function verifAlarmes() {
-  if (alarme) return;
+  if (alarme || sos) return;   // écran d'urgence : l'alarme sonnera à sa fermeture
   const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   if (S.rent) {
     const [h, mi] = S.rent.split(":").map(Number), r = h * 60 + mi;
@@ -692,11 +728,75 @@ function tick() {
   if (ac && S.annH && !alarme && dh.getMinutes() % 30 === 0 && km !== lastH) {
     lastH = km; dire("Il est " + dh.getHours() + " heures" + (dh.getMinutes() ? " 30" : ""));
   }
-  if (Date.now() - trSave > 30000) { trSave = Date.now(); try { localStorage.setItem("tiwal.trace", JSON.stringify(trace)); } catch (e) {} }
+  if (Date.now() - trSave > 30000) { trSave = Date.now(); try { localStorage.setItem("tiwal.trace", JSON.stringify(trace)); } catch (e) {} save(); }
   if (ac && S.annEauM > 0 && !alarme && n - lastEau >= S.annEauM * 60000) { lastEau = n; annonceEau(); }
   if (ac && S.ann > 0 && !alarme && n - lastAnn >= S.ann * 60000) { lastAnn = n; annonce(); }
   verifVent(n);
 }
+
+/* ---------- Urgence ---------- */
+// Degrés et minutes décimales, le format marin : 46°08,400′ Nord
+function dm(x, pos, neg, n) {
+  const m = Math.round(Math.abs(x) * 60000);
+  return String(Math.floor(m / 60000)).padStart(n, "0") + "°" + (m % 60000 / 1000).toFixed(3).padStart(6, "0").replace(".", ",") + "′ " + (x < 0 ? neg : pos);
+}
+const dmLat = p => dm(p.lat, "Nord", "Sud", 2), dmLon = p => dm(p.lon, "Est", "Ouest", 3);
+const quand = t => (new Date(t).toDateString() === new Date().toDateString() ? "" : "le " + new Date(t).toLocaleDateString("fr-FR") + " ") + "à " + hhmm(t);
+const posFraiche = p => !!p.t && Date.now() - p.t < 60000;
+function texteSos() {
+  const p = S.lastPos, fin = " Appelle-moi. Si je ne réponds pas, appelle les secours en mer au 196 (depuis la France) et donne-leur cette position.";
+  if (!p) return "URGENCE en mer, je suis sur mon voilier Tiwal. Position GPS indisponible. Appelle-moi. Si je ne réponds pas, appelle les secours en mer au 196 (depuis la France).";
+  return "URGENCE en mer, je suis sur mon voilier Tiwal. " + (posFraiche(p) ? "Ma position " : "Dernière position connue ") + (p.t ? quand(p.t) : "(heure inconnue)") + " : " +
+    dmLat(p) + ", " + dmLon(p) + (p.acc ? " (à " + Math.round(p.acc) + " m près)" : "") + ". Carte : https://www.google.com/maps?q=" + p.lat.toFixed(6) + "," + p.lon.toFixed(6) + " ." + fin;
+}
+let sosGps = null, sosIv = null, sosErr = "", sosFocus = null;
+function rendSos() {
+  const p = S.lastPos, ok = p && posFraiche(p), qui = S.urgN || "mon contact";
+  $("sosLat").textContent = p ? dmLat(p) : "Pas de position"; $("sosLon").textContent = p ? dmLon(p) : "";
+  $("sosP").classList.toggle("old", !ok);
+  const s = ok ? Math.max(0, Math.round((Date.now() - p.t) / 1000)) : 0;
+  $("sosA").textContent = ok ? "GPS à " + Math.round(p.acc) + " m près, il y a " + s + " s"
+    : (p ? "Ancienne position" + (p.t ? ", relevée " + quand(p.t) : ", heure inconnue") + ". " : "") + (sosErr || "Recherche GPS en cours…");
+  const c = !!S.urgT;
+  $("sosSms").hidden = $("sosTel").hidden = !c; $("sosReg").hidden = c || !ac;
+  if (c) {
+    $("sosSms").textContent = "SMS à " + qui + " avec ma position"; $("sosSms").href = "sms:" + S.urgT + "?&body=" + encodeURIComponent(texteSos());
+    $("sosTel").textContent = "Appeler " + qui; $("sosTel").href = "tel:" + S.urgT;
+  }
+  $("sosC").textContent = c ? "Le SMS s'ouvre déjà écrit : il ne part que si tu appuies sur Envoyer." : "Aucun contact personnel enregistré." + (ac ? "" : " Démarre l'appli, puis va dans Réglages.");
+}
+function ouvreSos() {
+  if (sos) return;
+  sos = true; sosErr = ""; sosFocus = document.activeElement;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  $("sos").hidden = false; $("sos").scrollTop = 0; $("sosX").focus();
+  // GPS propre à cet écran : marche aussi en simulation ou avant le démarrage
+  if (navigator.geolocation) sosGps = navigator.geolocation.watchPosition(p => { sosErr = ""; notePos(p); save(); rendSos(); },
+    e => { sosErr = e.code === 1 ? "GPS refusé : autorise la localisation pour ce site." : "Le GPS ne répond pas, nouvel essai en cours."; rendSos(); },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  else sosErr = "Pas de GPS dans ce navigateur.";
+  rendSos(); sosIv = setInterval(rendSos, 1000);
+}
+function fermeSos() {
+  if (sosGps !== null) navigator.geolocation.clearWatch(sosGps);
+  clearInterval(sosIv); sosGps = null; sos = false; $("sos").hidden = true;
+  if (sosFocus) sosFocus.focus();
+}
+document.querySelectorAll("[data-sos]").forEach(b => b.onclick = ouvreSos);
+$("sosX").onclick = fermeSos;
+document.addEventListener("keydown", e => { if (sos && e.key === "Escape") fermeSos(); });
+$("sosReg").onclick = () => { fermeSos(); document.querySelector('.tabs [data-p="reg"]').click(); $("regUrg").scrollIntoView(); $("sUrgN").focus(); };
+// Numéro : on retire espaces, points et « (0) » ; refusé s'il est incomplet
+const telNet = x => x.replace(/\(0\)/g, "").replace(/[\s.\-()\/]/g, "").replace(/^00/, "+");
+const telOk = x => /^0[1-9]\d{8}$/.test(x) || /^\+(?!33)\d{8,15}$/.test(x) || /^\+33[1-9]\d{8}$/.test(x);
+const rendUrg = () => $("urgMsg").textContent = S.urgT ? "Numéro enregistré : " + S.urgT.replace(/^(0\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "$1 $2 $3 $4 $5") : "Aucun numéro enregistré.";
+$("sUrgN").value = S.urgN; $("sUrgT").value = S.urgT; rendUrg();
+$("sUrgN").onchange = () => { S.urgN = $("sUrgN").value.trim(); save(); };
+$("sUrgT").onchange = () => {
+  const t = telNet($("sUrgT").value);
+  if (t && !telOk(t)) { $("urgMsg").textContent = "Ce numéro semble incomplet ou faux, il n'est pas enregistré." + (S.urgT ? " L'ancien est gardé : " + S.urgT : ""); return; }
+  S.urgT = t; save(); rendUrg();
+};
 
 /* ---------- Trace GPS + carte ---------- */
 let trace = [], trSave = Date.now(), carte = null, couche = null, bateau = null, suivre = true, trDirty = true;
