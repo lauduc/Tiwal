@@ -105,8 +105,6 @@ en: { nom: "English", loc: "en-GB", txt: {
 "Marées : voir Réglages": "Tides: see Settings",
 "Saisis ou télécharge les marées": "Enter or download the tides",
 "Compas": "Compass",
-"cap suivi {0} degrés, {1}": "course {0} degrees, {1}",
-"Annoncer le cap suivi toutes les (mn, 0 = off)": "Announce the GPS course every (min, 0 = off)",
 "vent prévu {0}": "forecast wind {0}",
 "pas de vent prévu": "no wind forecast",
 "Flèche bleue : le vent prévu, {0}. Elle part du côté d'où il vient. C'est une prévision pour {1}, pas une mesure à bord.": "Blue arrow: the forecast wind, {0}. It starts from the side the wind comes from. This is a forecast for {1}, not an onboard measurement.",
