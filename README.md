@@ -6,7 +6,7 @@ Appli voile : vitesse en nœuds ou km/h (au choix, nœuds par défaut) avec aler
 
 Page Vent : direction, force, rafales et courbe des 12 prochaines heures (prévision Open-Meteo), lue à voix haute, avec alerte quand le vent va forcir ou mollir dans les 3 heures.
 
-Page Compas : boussole du téléphone (nord magnétique) sur une rose qui tourne, et à côté le cap suivi (direction de déplacement donnée par le GPS, nord vrai). Sans boussole, la rose suit le cap GPS. Une flèche bleue montre d'où vient le vent prévu (Open-Meteo, pas une mesure). Sous 1 nœud environ, aucun cap GPS n'est affiché : il ne serait pas fiable. La lecture du capteur est dans `boussole.js`, réutilisable par les autres pages.
+Page Compas : boussole du téléphone (nord magnétique) sur une rose qui tourne, et à côté le cap suivi (direction de déplacement donnée par le GPS, nord vrai). Sans boussole, la rose suit le cap GPS. Une flèche bleue montre d'où vient le vent prévu (Open-Meteo, pas une mesure). Le cap suivi est aussi dit à voix haute, toutes les 10 minutes (réglable), sauf quand il n'est pas fiable. Sous 1 nœud environ, aucun cap GPS n'est affiché : il ne serait pas fiable. La lecture du capteur est dans `boussole.js`, réutilisable par les autres pages.
 
 Homme à la mer (bouton MOB, à côté de Mayday, ou « homme à la mer » à la voix) : garde la position de l'appui et ouvre une page avec la distance (cercle à l'échelle), le cap à suivre et une flèche. La flèche suit la route GPS du bateau, ou la boussole du téléphone sous 1 nœud environ ; sans cap fiable (nord en haut), GPS perdu, ou plus près que la précision du GPS, elle passe en pointillé et la page dit pourquoi. Les coordonnées du point sont affichées. La dérive de la personne n'est pas calculée.
 
