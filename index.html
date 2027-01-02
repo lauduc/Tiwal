@@ -72,6 +72,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #msg{min-height:1.5em}
 .mm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px;padding:8px 10px 8px 14px}
 .mm b{font:600 44px/1 var(--titre)}.mm small{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
+.eauL{display:flex;align-items:baseline;gap:8px}#mar1{font:600 17px/1.2 var(--titre);white-space:nowrap}#mar1:empty,#mar2:empty{display:none}
 .fig.mini{height:104px;margin:0;border:0;border-radius:8px}
 .ac{position:relative;margin:8px 0}
 .ac input{margin-top:4px}
@@ -326,7 +327,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 <section id="p-nav" class="page on">
   <div class="speed"><svg class="voile" viewBox="0 54 390 386" preserveAspectRatio="none" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C150 66 6 160 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M118 130L334 146M32 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><svg class="bague" viewBox="0 0 390 376" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="195" cy="188" r="180" fill="#fff"/><path d="M195.0 8.0L195.0 26.0M210.7 8.7L209.9 17.7M226.3 10.7L224.7 19.6M241.6 14.1L239.3 22.8M256.6 18.9L253.5 27.3M271.1 24.9L267.3 33.0M285.0 32.1L276.0 47.7M298.2 40.6L293.1 47.9M310.7 50.1L304.9 57.0M322.3 60.7L315.9 67.1M332.9 72.3L326.0 78.1M342.4 84.8L335.1 89.9M350.9 98.0L335.3 107.0M358.1 111.9L350.0 115.7M364.1 126.4L355.7 129.5M368.9 141.4L360.2 143.7M372.3 156.7L363.4 158.3M374.3 172.3L365.3 173.1M375.0 188.0L357.0 188.0M374.3 203.7L365.3 202.9M372.3 219.3L363.4 217.7M368.9 234.6L360.2 232.3M364.1 249.6L355.7 246.5M358.1 264.1L350.0 260.3M350.9 278.0L335.3 269.0M342.4 291.2L335.1 286.1M332.9 303.7L326.0 297.9M322.3 315.3L315.9 308.9M310.7 325.9L304.9 319.0M298.2 335.4L293.1 328.1M285.0 343.9L276.0 328.3M271.1 351.1L267.3 343.0M256.6 357.1L253.5 348.7M241.6 361.9L239.3 353.2M226.3 365.3L224.7 356.4M210.7 367.3L209.9 358.3M195.0 368.0L195.0 350.0M179.3 367.3L180.1 358.3M163.7 365.3L165.3 356.4M148.4 361.9L150.7 353.2M133.4 357.1L136.5 348.7M118.9 351.1L122.7 343.0M105.0 343.9L114.0 328.3M91.8 335.4L96.9 328.1M79.3 325.9L85.1 319.0M67.7 315.3L74.1 308.9M57.1 303.7L64.0 297.9M47.6 291.2L54.9 286.1M39.1 278.0L54.7 269.0M31.9 264.1L40.0 260.3M25.9 249.6L34.3 246.5M21.1 234.6L29.8 232.3M17.7 219.3L26.6 217.7M15.7 203.7L24.7 202.9M15.0 188.0L33.0 188.0M15.7 172.3L24.7 173.1M17.7 156.7L26.6 158.3M21.1 141.4L29.8 143.7M25.9 126.4L34.3 129.5M31.9 111.9L40.0 115.7M39.1 98.0L54.7 107.0M47.6 84.8L54.9 89.9M57.1 72.3L64.0 78.1M67.7 60.7L74.1 67.1M79.3 50.1L85.1 57.0M91.8 40.6L96.9 47.9M105.0 32.1L114.0 47.7M118.9 24.9L122.7 33.0M133.4 18.9L136.5 27.3M148.4 14.1L150.7 22.8M163.7 10.7L165.3 19.6M179.3 8.7L180.1 17.7" stroke="#9c0f5f" stroke-width="2"/><circle cx="195" cy="188" r="180" fill="none" stroke="#9c0f5f" stroke-width="3"/><circle cx="195" cy="188" r="156" fill="none" stroke="#9c0f5f" stroke-width="1.5"/></svg><div id="vit" class="num">--.-</div><div class="pied"><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div><div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div></div></div>
   <div class="cell mm">
-    <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
+    <div><div class="eauL"><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small></div><div id="mar1" class="num"></div><small id="mar2"></small></div>
     <div class="fig mini"><svg id="crbMini" role="img" aria-label="Courbe de marée des 12 prochaines heures"></svg></div>
   </div>
   <div class="cell retC"><b id="ret">--</b><small id="retS">temps de retour estimé</small></div>
@@ -371,8 +372,8 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <h2 id="mLieu">Aucune marée saisie</h2>
   <div class="fig"><svg id="crb" role="img" aria-label="Courbe de marée"></svg></div>
   <div class="grid">
-    <div class="cell"><b id="mPm">--:--</b><small id="mPmH">pleine mer</small></div>
-    <div class="cell"><b id="mBm">--:--</b><small id="mBmH">basse mer</small></div>
+    <div class="cell"><b id="mT1">--:--</b><small id="mT1S">pleine mer</small></div>
+    <div class="cell"><b id="mT2">--:--</b><small id="mT2S">basse mer</small></div>
     <div class="cell"><b id="mEau">--</b><small id="mEauS">hauteur d'eau</small></div>
     <div class="cell"><b id="mCoef">--</b><small id="mCoefS">coefficient</small></div>
   </div>
@@ -469,7 +470,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <h3>Annonce vocale</h3>
   <label class="f">Annoncer la vitesse toutes les (mn, 0 = off)<input id="sAnn" type="number" min="0" max="60" inputmode="numeric"></label>
   <label class="f">Annoncer la hauteur d'eau toutes les (mn, 0 = off)<input id="sAnnEauM" type="number" min="0" max="120" inputmode="numeric"></label>
-  <label class="f">Avec les minutes avant la basse mer<input id="sAnnEauBm" type="checkbox"></label>
+  <label class="f">Avec la prochaine marée (pleine ou basse mer)<input id="sAnnEauBm" type="checkbox"></label>
   <label class="f">Annoncer le vent prévu toutes les (mn, 0 = off)<input id="sVentM" type="number" min="0" max="120" inputmode="numeric"></label>
   <label class="f">Prévenir quand le vent va forcir ou mollir<input id="sAlVent" type="checkbox"></label>
   <label class="f"><span>Variation qui déclenche l'alerte vent (<span class="uni">nds</span>)</span><input id="sVentS" type="number" min="2" max="20" step="1" inputmode="numeric"></label>
@@ -551,7 +552,7 @@ try {
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 09h00";
+const VERSION = "2027-01-02 09h30";
 function rendStyle() {
   const barre = { regate: "#000000", pavillons: "#ffffff", carte: "#ffffff" }[S.style];   // couleur de la barre du navigateur
   if (barre) document.documentElement.dataset.style = S.style; else delete document.documentElement.dataset.style;
@@ -679,7 +680,7 @@ function annonce() {
   const e = hauteurEau(Date.now());
   dire(nb(lisse * K()) + " " + uniL() + ", " + tr(tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
 }
-// Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer dans 1 heure 12, à 0,9 mètre. »
+// Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer à 15 heures 40, dans 1 heure 12, hauteur 0,9 mètre. »
 const enMots = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60;
   return h ? h + " " + pl(h, "heure", "heures") + (r ? " " + (langue() === "fr" ? r : r + " " + pl(r, "minute", "minutes")) : "") : r + " " + pl(r, "minute", "minutes"); };
 let lastEau = 0;
@@ -689,13 +690,9 @@ function annonceEau() {
   const metres = h => nb(h) + " " + pl(Math.round(h * 10) / 10, "mètre", "mètres");
   let t = tr(e.sens > 0 ? "Hauteur d'eau {0}, l'eau monte" : "Hauteur d'eau {0}, l'eau baisse", metres(e.h));
   if (S.annEauBm) {
-    const bm = prochaine("BM");
-    if (bm) {
-      const mn = Math.max(0, Math.round((bm.t - Date.now()) / 60000));
-      // en minutes jusqu'à 3 h, au-delà en heures et minutes
-      t += ". " + tr("Basse mer dans {0}", mn <= 180 ? mn + " " + pl(mn, "minute", "minutes") : enMots(bm.t - Date.now())) +
-           (typeof bm.h === "number" ? tr(", à {0}", metres(bm.h + off())) : "");
-    }
+    const m = [prochaine("PM"), prochaine("BM")].filter(Boolean).sort((a, b) => a.t - b.t)[0];
+    if (m) t += ". " + tr(m.ty === "PM" ? "Pleine mer à {0}, dans {1}" : "Basse mer à {0}, dans {1}", heureV(m.t), enMots(m.t - Date.now())) +
+      (typeof m.h === "number" ? tr(", hauteur {0}", metres(m.h + off())) : "");
   }
   dire(t);
 }
@@ -1044,13 +1041,18 @@ function rendMaree() {
   const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = tr("hauteur d'eau") + (e ? (e.sens > 0 ? " ▲" : " ▼") : "");
   $("eau").textContent = eauTxt; $("eauS").textContent = sensTxt;
   $("mEau").textContent = eauTxt; $("mEauS").textContent = sensTxt;
-  $("bmR2").textContent = bm ? tr("BM dans {0}", fmtReste(bm.t - Date.now())) : "";
+  // La marée la plus proche d'abord, pleine ou basse mer, puis l'autre
+  const [m1, m2] = [pm, bm].filter(Boolean).sort((a, b) => a.t - b.t), hM = m => typeof m.h === "number" ? " · " + (m.h + off()).toFixed(1) + " m" : "";
+  const r1 = m1 ? tr("dans {0}", fmtReste(m1.t - Date.now())) : "";
+  $("mar1").textContent = m1 ? tr(m1.ty) + " " + hhmm(m1.t) + hM(m1) : "";
+  $("mar2").textContent = m2 ? r1 + tr(", puis {0}", tr(m2.ty) + " " + hhmm(m2.t)) : r1;
   courbe($("crbMini"), 2, 10, true);
   $("mLieu").textContent = S.marees.length ? nomLieu() || tr("Marées saisies") : tr("Aucune marée saisie");
-  $("mPm").textContent = pm ? hhmm(pm.t) : "--:--";
-  $("mPmH").textContent = tr("pleine mer") + (pm ? " · " + (pm.h + off()).toFixed(1) + " m" : "");
-  $("mBm").textContent = bm ? hhmm(bm.t) : "--:--";
-  $("mBmH").textContent = tr("basse mer") + (bm ? " · " + (bm.h + off()).toFixed(1) + " m" : "");
+  [m1, m2].forEach((m, i) => {
+    const ty = m ? m.ty : i ? (m1 && m1.ty === "BM" ? "PM" : "BM") : "PM";
+    $("mT" + (i + 1)).textContent = m ? hhmm(m.t) : "--:--";
+    $("mT" + (i + 1) + "S").textContent = tr(ty === "PM" ? "pleine mer" : "basse mer") + (m ? hM(m) + (i ? "" : ", " + r1.replace(/ /g, "\u00a0")) : "");
+  });
   const tc = tendCoef(pm);
   $("mCoef").textContent = pm && pm.c ? (S.src === "auto" ? "~" : "") + pm.c + (tc > 0 ? " ▲" : tc < 0 ? " ▼" : "") : "--";
   $("mCoefS").textContent = tr(tc === null ? "coefficient" : tc > 0 ? "coef. en hausse" : tc < 0 ? "coef. en baisse" : "coef. stable");
