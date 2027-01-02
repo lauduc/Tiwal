@@ -14,6 +14,8 @@ Langues : français et anglais (réglage au démarrage et dans Réglages). Les t
 
 Marées : à moins de 30 km de 44 ports (France et Monaco), calculées dans le téléphone sans réseau à partir des constantes TICON-4 (Hart-Davis et al., 2025, [SEANOE](https://doi.org/10.17882/109129), CC BY 4.0) et des niveaux moyens du Shom (Références Altimétriques Maritimes 2025, Licence Ouverte 2.0). Ailleurs, Open-Meteo. Indicatif, ne remplace pas l'annuaire du Shom. `marees.js` se refabrique avec `cd outils/marees && npm install && npm run build`.
 
+Passage (page Marée) : avec le tirant d'eau et le tirant d'air du bateau (Réglages), la sonde et la hauteur de pont recopiées de la carte marine, l'appli calcule ce qui reste sous la quille et au-dessus du mât selon la marée, et sonne avant que la marge soit perdue. La hauteur de pont est rapportée à la pleine mer moyenne de vive-eau (coefficient 95), comme sur les cartes du Shom. Aucune donnée de fond ou de pont n'est fournie : le modèle gratuit du Shom a une maille de 111 m, trop large pour un passage. L'appli donne une marge, jamais un feu vert.
+
 Temps de retour : estimation du temps pour revenir au point de départ (vitesse moyenne de la dernière heure, bords comptés si le retour est contre le vent prévu, courant non compté). Lu à voix haute en disant « retour ».
 
 Traces : chaque point est enregistré aussitôt dans le téléphone. Si l'appli se ferme, la trace continue à la réouverture (dans les 3 heures). Les 20 dernières traces (réglable) se revoient, s'exportent en GPX ou s'effacent depuis la page Trace.
