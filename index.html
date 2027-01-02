@@ -157,7 +157,8 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #capR{display:block;width:min(78vw,340px,37dvh);margin:6px auto 0}
 #capD{transform-origin:100px 106px;transition:transform .9s linear}
 @media(prefers-reduced-motion:reduce){#capD{transition:none}}
-#capD.vif{transition-duration:.12s}#capS{display:block;min-height:1.4em;font-size:14px}#capB{margin:8px 0}#capB[hidden]{display:none}#p-cap .grid{margin-top:12px}
+#capD.vif{transition-duration:.12s}#capS{display:block;min-height:1.4em;font-size:14px}#capB{margin:8px 0}#capB[hidden]{display:none}#p-cap .grid{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#p-cap .cell{padding:8px 4px}#p-cap .cell b{font-size:26px}#p-cap .cell small{display:block;line-height:1.25}
+#p-cap .cell svg{width:11px;height:13px;margin-right:4px;vertical-align:-1px}#capW[hidden],#p-cap .cell svg[hidden]{display:none}
 @media(max-height:700px){#capV{font-size:84px}#capR{width:35dvh}#capT{font-size:20px}}#p-cap .note{text-align:left}
 /* Page Homme à la mer : par-dessus tout, sauf l'écran Mayday */
 #mob{--fl:var(--or);display:flex;flex-direction:column;align-items:center;z-index:2500;padding:10px 16px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
@@ -347,7 +348,8 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <div class="ciel"><b id="capV" class="num">--</b><div id="capT"></div><small id="capS"></small>
   <svg id="capR" viewBox="0 0 200 206" role="img" aria-label="Compas"></svg></div>
   <div class="row" id="capB" hidden><button class="pri">Activer la boussole</button></div>
-  <div class="grid"><div class="cell"><b id="capG" class="num">--</b><small id="capGS">cap suivi (GPS)</small></div><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div></div>
+  <div class="grid"><div class="cell"><b id="capG" class="num">--</b><small id="capGS">cap suivi (GPS)</small></div><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div><div class="cell"><b id="capV2" class="num">--</b><small><svg id="capVi" viewBox="0 0 16 19" aria-hidden="true" hidden><path d="M5 0h6v8h5L8 19 0 8h5z" fill="var(--vent)"/></svg><span id="capVS"></span></small></div></div>
+  <p class="note" id="capVN"></p>
   <p class="note">Boussole : la direction où pointe le téléphone, depuis le nord magnétique. Tiens-le à plat, le haut vers l'avant du bateau, loin du métal, des aimants et des enceintes.</p>
   <p class="note">Cap suivi : la direction dans laquelle le bateau avance vraiment, mesurée par le GPS depuis le nord vrai. Avec la dérive, le courant ou la déclinaison, il peut différer du compas magnétique du bord.</p>
 </section>
@@ -551,7 +553,7 @@ try {
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 09h00";
+const VERSION = "2027-01-02 09h10";
 function rendStyle() {
   const barre = { regate: "#000000", pavillons: "#ffffff", carte: "#ffffff" }[S.style];   // couleur de la barre du navigateur
   if (barre) document.documentElement.dataset.style = S.style; else delete document.documentElement.dataset.style;
@@ -867,7 +869,9 @@ function dessineCap() {
   for (let k = 0; k < 36; k++) g += `<line x1="100" y1="16" x2="100" y2="${k % 3 ? 22 : 27}" stroke="var(--${k % 3 ? "mut" : "ink"})" stroke-width="${k % 3 ? 1.2 : 2.2}" transform="rotate(${k * 10} 100 106)"/>`;
   for (let k = 0; k < 12; k++) g += k % 3 ? `<text x="100" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="var(--mut)" transform="rotate(${k * 30} 100 106)">${k * 30}</text>`
     : `<text x="100" y="47" text-anchor="middle" font-size="24" font-weight="700" fill="var(--${k ? "ink" : "down"})" transform="rotate(${k * 30} 100 106)">${tr(["N", "E", "S", "O"][k / 3])}</text>`;
-  $("capR").innerHTML = g + '</g><path d="M100 72C113 88 115 112 110 138H90C85 112 87 88 100 72Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 20L90 1H110Z" fill="var(--or)" stroke="var(--card)" stroke-width="1.5"/>';
+  // Flèche du vent prévu : elle tourne avec la rose, part du côté d'où vient le vent et pointe vers le bateau
+  g += '<path id="capW" d="M95.5 50h9v14h6.5L100 80 89 64h6.5z" fill="var(--vent)" hidden/>';
+  $("capR").innerHTML = g + '</g><path d="M100 82C109 93 111 110 107 129H93C89 110 91 93 100 82Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 20L90 1H110Z" fill="var(--or)" stroke="var(--card)" stroke-width="1.5"/>';
 }
 const deg3 = c => c === null ? "--" : String(Math.round(c) % 360).padStart(3, "0") + "°";
 // La boussole d'abord ; sans elle (absente, refusée), la rose suit le cap GPS, et l'écran le dit
@@ -884,7 +888,14 @@ function rendCap() {
   $("capG").textContent = deg3(g);
   $("capGS").textContent = tr(g === null && frais && capLent ? "cap suivi (GPS) : avance un peu" : "cap suivi (GPS)");
   $("capN").textContent = lisse === null || !frais ? "--" : v1(lisse);
-  $("capR").setAttribute("aria-label", c === null ? tr("Cap inconnu") : tr("Cap {0} degrés", Math.round(c) % 360));
+  const w = ventA(Date.now()), W = $("capW");
+  W.toggleAttribute("hidden", !w || c === null); $("capVi").toggleAttribute("hidden", !w);
+  if (w) W.setAttribute("transform", `rotate(${w.d.toFixed(0)} 100 106)`);
+  $("capV2").textContent = w ? deg3(w.d) : "--";
+  $("capVS").textContent = w ? tr("vent prévu {0}", tr(CARDV[sect(w.d)])) : tr("pas de vent prévu");
+  $("capVN").textContent = w ? tr("Flèche bleue : le vent prévu, {0}. Elle part du côté d'où il vient. C'est une prévision pour {1}, pas une mesure à bord.", nds(w.v), nomLieu() || tr("ta position")) + (ageVent() >= 6 ? " " + tr("Prévision vieille de {0} heures.", ageVent()) : "")
+    : tr("Le vent se charge avec ta position GPS ou un lieu choisi dans Réglages. Il faut du réseau.");
+  $("capR").setAttribute("aria-label", (c === null ? tr("Cap inconnu") : tr("Cap {0} degrés", Math.round(c) % 360)) + (w ? ", " + tr("vent prévu {0}", tr(CARDV[sect(w.d)])) : ""));
   const D = $("capD");
   D.classList.toggle("vif", !gps); D.style.opacity = c === null ? .35 : 1;
   if (c !== null) capRot += ((-c - capRot) % 360 + 540) % 360 - 180;   // par le plus court chemin, même en passant le nord
