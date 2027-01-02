@@ -470,6 +470,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 
   <h3>Annonce vocale</h3>
   <label class="f">Annoncer la vitesse toutes les (mn, 0 = off)<input id="sAnn" type="number" min="0" max="60" inputmode="numeric"></label>
+  <label class="f">Annoncer le cap suivi toutes les (mn, 0 = off)<input id="sAnnC" type="number" min="0" max="60" inputmode="numeric"></label>
   <label class="f">Annoncer la hauteur d'eau toutes les (mn, 0 = off)<input id="sAnnEauM" type="number" min="0" max="120" inputmode="numeric"></label>
   <label class="f">Avec les minutes avant la basse mer<input id="sAnnEauBm" type="checkbox"></label>
   <label class="f">Annoncer le vent prévu toutes les (mn, 0 = off)<input id="sVentM" type="number" min="0" max="120" inputmode="numeric"></label>
@@ -546,14 +547,14 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " " + tr("mn") : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { lang: "", style: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { lang: "", style: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annCap: 10, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try {
   const garde = JSON.parse(localStorage.getItem(KEY) || "null");
   if (garde) Object.assign(S, { bateau: "Tiwal" }, garde);   // réglages d'avant le nom du bateau : l'appli disait « voilier Tiwal »
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 09h10";
+const VERSION = "2027-01-02 09h40";
 function rendStyle() {
   const barre = { regate: "#000000", pavillons: "#ffffff", carte: "#ffffff" }[S.style];   // couleur de la barre du navigateur
   if (barre) document.documentElement.dataset.style = S.style; else delete document.documentElement.dataset.style;
@@ -675,11 +676,20 @@ function dire(txt, urgent, enSos) {   // enSos : réponse à une commande vocale
 /* Jingle de record : arpège montant do-mi-sol-do */
 function jingle() { [523, 659, 784, 1047].forEach((f, i) => bip(f, i < 3 ? .12 : .35, i * .13)); }
 let recRef = null, lastH = -1;
-let lastAnn = 0;
-function annonce() {
+let lastAnn = 0, lastCap = 0;
+// « cap suivi 245 degrés, sud-ouest » : toujours celui du GPS, rien s'il n'est pas fiable (arrêt, GPS perdu)
+const phraseCap = () => { const c = capSuivi(); return c === null ? "" : tr("cap suivi {0} degrés, {1}", Math.round(c) % 360, tr(CARDN[sect(c)])); };
+// Cap à dire de temps en temps : avec la vitesse si son annonce tombe dans les 90 s, sinon seul
+function verifCap(n) {
+  if (!(S.annCap > 0) || n - lastCap < S.annCap * 60000 || (S.ann > 0 && lastAnn + S.ann * 60000 - n < 90000)) return;
+  const t = phraseCap(); if (t) { lastCap = n; dire(maj1(t)); }
+}
+function annonce(test) {
   if (lisse === null) return dire(tr("Pas encore de vitesse GPS"));
-  const e = hauteurEau(Date.now());
-  dire(nb(lisse * K()) + " " + uniL() + ", " + tr(tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
+  const n = Date.now();
+  let cap = test === true || (S.annCap > 0 && n - lastCap >= S.annCap * 60000 - 90000) ? phraseCap() : "";
+  if (cap) { if (test !== true) lastCap = n; cap = ". " + maj1(cap); }
+  dire(nb(lisse * K()) + " " + uniL() + ", " + tr(tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable") + cap);
 }
 // Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer dans 1 heure 12, à 0,9 mètre. »
 const enMots = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60;
@@ -1175,6 +1185,7 @@ function tick() {
   if (Date.now() - trSave > 30000) { trSave = Date.now(); ecrit(); save(); }
   if (ac && S.annEauM > 0 && !alarme && !mobVu && n - lastEau >= S.annEauM * 60000) { lastEau = n; annonceEau(); }
   if (ac && S.ann > 0 && !alarme && !mobVu && n - lastAnn >= S.ann * 60000) { lastAnn = n; annonce(); }
+  if (ac && !alarme && !mobVu) verifCap(n);
   verifVent(n);
 }
 
@@ -1766,7 +1777,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function demarre(simu) {
   parti = true; vue = null; trDirty = true;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); bip(1000, .05, 0); } catch (e) {}
-  dire(tr("VoxiSail démarré")); lastAnn = Date.now(); lastEau = Date.now() - S.annEauM * 60000 + 20000; ventDebut = Date.now() + 35000;   // 1re hauteur 20 s après le départ   // débloque la voix (iPhone) au premier appui
+  dire(tr("VoxiSail démarré")); lastAnn = lastCap = Date.now(); lastEau = Date.now() - S.annEauM * 60000 + 20000; ventDebut = Date.now() + 35000;   // 1re hauteur 20 s après le départ   // débloque la voix (iPhone) au premier appui
   wake(); $("start").hidden = true;
   simu ? startSim(tr("Simulation")) : startGps();
   // Appli fermée pendant une recherche : on la reprend
@@ -1778,7 +1789,7 @@ $("goSim").onclick = () => demarre(true);
 
 /* Réglages liés aux champs */
 if (S.src === "auto" && !S.z0est) { S.z0est = estimeZ0(); save(); }   // données chargées par une ancienne version
-const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
+const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sFen", "fen", Number], ["sAnn", "ann", Number], ["sAnnC", "annCap", Number]];
 champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
 $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
 ["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
@@ -1842,7 +1853,7 @@ function rendSec() {
 $("sSec").onchange = () => { S.secours = $("sSec").value; save(); rendSec(); };
 $("sSecN").onchange = () => { const n = $("sSecN").value.replace(/[\s.\-()\/]/g, ""); S.secNum = /^\+?\d{3,15}$/.test(n) ? n : ""; save(); rendSec(); };
 rendLangue();
-$("tVoix").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonce(); };
+$("tVoix").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} annonce(true); };
 $("tBips").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} for (let i = 0; i < 3; i++) bip(1400, .09, i * .18); };
 $("sVib").checked = S.vib; $("sVib").onchange = () => { S.vib = $("sVib").checked; save(); };
 $("tBm").onclick = () => lance("BASSE MER", Date.now() + (S.alBm || 30) * 60000, null);
