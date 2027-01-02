@@ -157,7 +157,8 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #capR{display:block;width:min(78vw,340px,37dvh);margin:6px auto 0}
 #capD{transform-origin:100px 106px;transition:transform .9s linear}
 @media(prefers-reduced-motion:reduce){#capD{transition:none}}
-#p-cap .grid{margin-top:12px;grid-template-columns:1fr}#p-cap .note{text-align:left}
+#capD.vif{transition-duration:.12s}#capS{display:block;min-height:1.4em;font-size:14px}#capB{margin:8px 0}#capB[hidden]{display:none}#p-cap .grid{margin-top:12px}
+@media(max-height:700px){#capV{font-size:84px}#capR{width:35dvh}#capT{font-size:20px}}#p-cap .note{text-align:left}
 /* Page Homme à la mer : par-dessus tout, sauf l'écran Mayday */
 #mob{--fl:var(--or);display:flex;flex-direction:column;align-items:center;z-index:2500;padding:10px 16px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
 #mob[hidden]{display:none}[data-style=pavillons] #mob{--fl:#0050b5}
@@ -343,9 +344,11 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 </section>
 
 <section id="p-cap" class="page">
-  <div class="ciel"><b id="capV" class="num">--</b><div id="capT"></div>
+  <div class="ciel"><b id="capV" class="num">--</b><div id="capT"></div><small id="capS"></small>
   <svg id="capR" viewBox="0 0 200 206" role="img" aria-label="Compas"></svg></div>
-  <div class="grid"><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div></div>
+  <div class="row" id="capB" hidden><button class="pri">Activer la boussole</button></div>
+  <div class="grid"><div class="cell"><b id="capG" class="num">--</b><small id="capGS">cap suivi (GPS)</small></div><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div></div>
+  <p class="note">Boussole : la direction où pointe le téléphone, depuis le nord magnétique. Tiens-le à plat, le haut vers l'avant du bateau, loin du métal, des aimants et des enceintes.</p>
   <p class="note">Cap suivi : la direction dans laquelle le bateau avance vraiment, mesurée par le GPS depuis le nord vrai. Avec la dérive, le courant ou la déclinaison, il peut différer du compas magnétique du bord.</p>
 </section>
 
@@ -533,6 +536,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="marees.js"></script>
 <script src="langues.js"></script>
+<script src="boussole.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -865,18 +869,28 @@ function dessineCap() {
     : `<text x="100" y="47" text-anchor="middle" font-size="24" font-weight="700" fill="var(--${k ? "ink" : "down"})" transform="rotate(${k * 30} 100 106)">${tr(["N", "E", "S", "O"][k / 3])}</text>`;
   $("capR").innerHTML = g + '</g><path d="M100 72C113 88 115 112 110 138H90C85 112 87 88 100 72Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 20L90 1H110Z" fill="var(--or)" stroke="var(--card)" stroke-width="1.5"/>';
 }
+const deg3 = c => c === null ? "--" : String(Math.round(c) % 360).padStart(3, "0") + "°";
+// La boussole d'abord ; sans elle (absente, refusée), la rose suit le cap GPS, et l'écran le dit
 function rendCap() {
   if (!$("p-cap").classList.contains("on")) return;
-  const c = capSuivi(), d = c === null ? null : Math.round(c) % 360, frais = capVu && Date.now() - capVu <= 10000;
-  $("capV").textContent = d === null ? "--" : String(d).padStart(3, "0") + "°";
-  $("capT").className = d === null ? "att" : "";
-  $("capT").textContent = d !== null ? maj1(tr(CARDN[sect(d)])) : !parti || !frais ? tr("En attente du GPS") : tr(capLent ? "Avance un peu : à l'arrêt, le cap GPS n'est pas fiable" : "Recherche du cap…");
+  const g = capSuivi(), e = Boussole.etat(), b = e === "ok" ? Boussole.cap() : null, gps = ["absente", "refusee", "appui"].includes(e);
+  const c = gps ? g : b, frais = capVu && Date.now() - capVu <= 10000;
+  $("capV").textContent = deg3(c);
+  $("capT").className = c === null ? "att" : "";
+  $("capT").textContent = c !== null ? maj1(tr(CARDN[sect(c)])) : !gps ? tr("Recherche de la boussole…") : !parti || !frais ? tr("En attente du GPS") : tr(capLent ? "Avance un peu : à l'arrêt, le cap GPS n'est pas fiable" : "Recherche du cap…");
+  $("capS").textContent = tr(e === "absente" ? "Pas de boussole sur cet appareil : cap suivi par le GPS" : e === "refusee" ? "Boussole refusée : cap suivi par le GPS. Autorise les capteurs de mouvement pour ce site, puis rouvre l'appli."
+    : e === "appui" ? "Boussole pas encore autorisée : cap suivi par le GPS" : Boussole.douteuse() ? "Boussole imprécise : fais des 8 dans l'air avec le téléphone" : "boussole du téléphone");
+  $("capB").hidden = e !== "appui";
+  $("capG").textContent = deg3(g);
+  $("capGS").textContent = tr(g === null && frais && capLent ? "cap suivi (GPS) : avance un peu" : "cap suivi (GPS)");
   $("capN").textContent = lisse === null || !frais ? "--" : v1(lisse);
-  $("capR").setAttribute("aria-label", d === null ? tr("Cap inconnu") : tr("Cap {0} degrés", d));
-  $("capD").style.opacity = d === null ? .35 : 1;
+  $("capR").setAttribute("aria-label", c === null ? tr("Cap inconnu") : tr("Cap {0} degrés", Math.round(c) % 360));
+  const D = $("capD");
+  D.classList.toggle("vif", !gps); D.style.opacity = c === null ? .35 : 1;
   if (c !== null) capRot += ((-c - capRot) % 360 + 540) % 360 - 180;   // par le plus court chemin, même en passant le nord
-  $("capD").style.transform = `rotate(${capRot.toFixed(1)}deg)`;
+  D.style.transform = `rotate(${capRot.toFixed(1)}deg)`;
 }
+$("capB").firstChild.onclick = () => { Boussole.demarre(rendCap); rendCap(); };
 
 /* ---------- GPS ---------- */
 let last = null, gpsId = null, simIv = null, simSubie = false, gpsVoulu = false;   // simSubie : simulation faute de GPS, pas choisie
@@ -1255,31 +1269,23 @@ function poseMob() {
 function ouvreMob() {
   if (alarme) stop();
   mobVu = true; $("mob").hidden = false; $("mob").scrollTop = 0; mobFinNon();
-  ["deviceorientationabsolute", "deviceorientation"].forEach(e => addEventListener(e, mobBoussole));
+  if (mobBouOk) Boussole.demarre(rendMob);
   rendMob();
 }
 function reduitMob() {
-  mobVu = false; $("mob").hidden = true; mobBou = null;
-  ["deviceorientationabsolute", "deviceorientation"].forEach(e => removeEventListener(e, mobBoussole));
+  mobVu = false; $("mob").hidden = true; Boussole.arrete(rendMob);
   rendMob();
 }
-// Boussole du téléphone : seulement quand le bateau est trop lent pour que le GPS donne un cap
-let mobBou = null, mobBouT = 0, mobBouR = 0, mobPlat = true;   // mobBou : [cos, sin] lissés du cap vers lequel pointe le haut de l'écran
-function mobBoussole(e) {
-  const ios = typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0 && !(e.webkitCompassAccuracy < 0);
-  if (!ios && (!e.absolute || typeof e.alpha !== "number")) return;   // sans référence au nord, l'angle ne veut rien dire
-  const n = Date.now();
-  mobPlat = Math.abs(e.beta || 0) < 60 && Math.abs(e.gamma || 0) < 60;
-  const a = ((screen.orientation && screen.orientation.angle) ?? window.orientation) || 0, h = ((ios ? e.webkitCompassHeading : 360 - e.alpha) + a) * Math.PI / 180, c = [Math.cos(h), Math.sin(h)];
-  mobBou = mobBou && n - mobBouT < 1000 ? mobBou.map((x, i) => x * .85 + c[i] * .15) : c; mobBouT = n;
-  if (n - mobBouR > 200) { mobBouR = n; rendMob(); }
-}
-const mobBouCap = () => mobBou && mobPlat && Date.now() - mobBouT < 2000 ? (Math.atan2(mobBou[1], mobBou[0]) * 180 / Math.PI + 360) % 360 : null;
+// Boussole du téléphone (boussole.js) : seulement quand le bateau est trop lent pour que le GPS donne un cap.
+// iPhone : sa demande d'autorisation cacherait la page, on ne la provoque donc que par le bouton.
+let mobBouOk = typeof DeviceOrientationEvent === "undefined" || !("webkitCompassHeading" in DeviceOrientationEvent.prototype);   // Chrome a aussi requestPermission (151), sans fenêtre
+const mobBouCap = () => Boussole.etat() === "ok" && !Boussole.douteuse() ? Boussole.cap() : null;
 const mobM = d => d < 1000 ? Math.round(d) + " m" : kmh() ? (d / 1000).toFixed(2) + " km" : (d / 1852).toFixed(2) + " " + tr("milles");
 let mobEch = 0, mobRot = [0, 0];
 const tourne = (i, a) => mobRot[i] += ((a - mobRot[i]) % 360 + 540) % 360 - 180;   // par le plus court chemin
 function rendMob() {
   document.querySelectorAll("[data-mob]").forEach(b => b.classList.toggle("on", !!mob));
+  if (Boussole.etat() === "ok") mobBouOk = true;
   if (!mob || !mobVu) return;
   const n = Date.now(), p = mobIci(), age = p && p.t ? n - p.t : Infinity, frais = age <= 10000, su = mob.lat !== null && !!p;
   const perdu = !mob.sim && sim;   // plus de vrai GPS : surtout pas de position simulée
@@ -1299,8 +1305,8 @@ function rendMob() {
     : pres ? tr("Le GPS n'est pas assez précis pour donner la direction d'aussi près.")
     : route !== null ? tr("Haut du cercle : la direction où avance le bateau (GPS).")
     : bou !== null ? tr("Bateau lent : boussole du téléphone, approximative. Tiens-le à plat, le haut vers l'avant.")
-    : tr("Pas de flèche : bateau trop lent pour que le GPS donne ton cap. Haut du cercle : le nord.") + (mobBou && !mobPlat ? " " + tr("Tiens le téléphone à plat.") : "");
-  $("mobBou").hidden = fleche || mobBou !== null || mob.sim || typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function";
+    : tr("Pas de flèche : bateau trop lent pour que le GPS donne ton cap. Haut du cercle : le nord.") + (Boussole.douteuse() ? " " + tr("Boussole imprécise : fais des 8 dans l'air avec le téléphone") + "." : "");
+  $("mobBou").hidden = fleche || mob.sim || ["ok", "refusee"].includes(Boussole.etat()) || mobBouOk && Boussole.etat() !== "appui";
   const s = Math.floor((n - mob.t) / 1000), ec = Math.round((mob.tp - mob.t) / 1000), dur = (s >= 3600 ? Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + d2(s % 60);
   $("mobI").textContent = (mob.sim ? tr("SIMULATION, fausse position.") + " " : "") + tr("Appui à {0}, il y a {1}.", hhmm(mob.t), dur)
     + (mob.lat === null ? "" : " " + dmLat(mob) + ", " + dmLon(mob) + "." + (Math.abs(ec) > 3 ? " " + tr(ec < 0 ? "Position relevée {0} s avant l'appui." : "Position relevée {0} s après l'appui.", Math.abs(ec)) : "") + " " + tr("La personne a pu dériver depuis."));
@@ -1325,7 +1331,7 @@ $("mobFin").onclick = () => {
   mobFinNon(); if (!mob.sim) { S.mob = null; save(); } mob = null; reduitMob();
 };
 $("mobX").onclick = reduitMob;
-$("mobBou").onclick = () => DeviceOrientationEvent.requestPermission().then(x => { if (x !== "granted") $("mobBou").textContent = tr("Boussole refusée"); }).catch(() => {});
+$("mobBou").onclick = () => { Boussole.demarre(rendMob); rendMob(); };
 document.querySelectorAll("[data-mob]").forEach(b => b.onclick = poseMob);
 
 /* Commande vocale (essai) : la voix ouvre l'écran d'urgence et prépare l'appel ou le SMS, jamais plus */
@@ -1733,6 +1739,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
   $("start").hidden = parti || b.dataset.p === "trace";   // avant le démarrage, seules les traces se consultent
+  if (b.dataset.p === "cap") Boussole.demarre(rendCap); else Boussole.arrete(rendCap);
   rendMaree(); rendCap(); if (b.dataset.p === "trace") { rendListe(); rendTrace(); }
 });
 $("goTr").onclick = () => {
