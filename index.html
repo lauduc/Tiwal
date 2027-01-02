@@ -162,7 +162,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #p-cap .cell svg{width:11px;height:13px;margin-right:4px;vertical-align:-1px}#capW[hidden],#p-cap .cell svg[hidden]{display:none}
 @media(max-height:700px){#capV{font-size:84px}#capR{width:35dvh}#capT{font-size:20px}}#p-cap .note{text-align:left}
 /* Page Homme à la mer : par-dessus tout, sauf l'écran Mayday */
-#mob{--fl:var(--or);display:flex;flex-direction:column;align-items:center;z-index:2500;padding:10px 16px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
+#mob{--fl:var(--or);display:flex;flex-direction:column;align-items:center;z-index:2500;bottom:auto;height:var(--vv,100dvh);padding:10px 16px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
 #mob[hidden]{display:none}[data-style=pavillons] #mob{--fl:#0050b5}
 #mob>div{flex:1;display:flex;flex-direction:column;max-width:480px}
 #mob h1{font-size:25px;margin:0;text-align:left}#mob .sosH{gap:10px}
@@ -172,9 +172,11 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #mobR{display:block;flex:1 1 200px;min-height:160px;width:100%}
 #mobR text{font:600 13px var(--texte);fill:var(--mut)}#mobR #mobNo text{font-size:20px;font-weight:700;fill:var(--ink)}
 #mobF,#mobNo{transition:transform .25s linear}@media(prefers-reduced-motion:reduce){#mobF,#mobNo{transition:none}}
-#mob.vieux :is(.mobN,#mobR){opacity:.45}
+#mob.vieux .mobN{opacity:.45}#mobF .flou{fill-opacity:.25;stroke:var(--fl);stroke-width:5;stroke-dasharray:11 7}
+#mobP{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:14px;margin-top:4px}#mobP[hidden]{display:none}#mobP small{grid-column:1/-1;font-size:13px;line-height:1.2;color:var(--mut)}#mobP b{font:700 clamp(16px,5vw,22px)/1.25 var(--titre)}
 #mob p{margin:2px 0;font-size:14px;line-height:1.3}#mobM{font-weight:600}#mobM.att{color:var(--down)}#mobI{color:var(--mut)}
 #mob button{flex:none}#mob .sosB{min-height:60px;font-size:24px;margin-top:8px}#mob #mobFin{min-height:46px;font-size:16px;margin-top:8px}#mob #mobBou{min-height:44px;font-size:16px;margin-top:6px}
+@media(max-height:700px){#mob #mobD{font-size:22px}#mob #mobR{min-height:128px;flex-basis:128px}#mob .sosB{min-height:52px;margin-top:6px}#mob #mobFin{min-height:44px;margin-top:6px}#mob #mobBou{margin-top:4px}#mob p{font-size:13px;line-height:1.25}}
 .urgD{display:flex;gap:10px}.urgD .sosB{width:auto;flex:1 1 auto}
 #sosMob{margin:0 0 12px;font-weight:600}
 /* Style « Grand-voile » */
@@ -542,6 +544,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <svg id="mobR" viewBox="0 0 300 300" role="img" aria-label="Direction de la personne"></svg>
   <p id="mobM"></p>
   <button id="mobBou" hidden>Utiliser la boussole du téléphone</button>
+  <div id="mobP" hidden><small>Coordonnées GPS du MOB</small><b id="mobLat" class="num"></b><b id="mobLon" class="num"></b></div>
   <p id="mobI"></p>
   <button class="sosB" data-sos>MAYDAY</button>
   <button id="mobFin">Terminer</button>
@@ -1385,11 +1388,14 @@ function poseMob() {
   vib([400, 100, 400]);
   dire(tr("Homme à la mer.") + " " + tr(mob.lat === null ? "Recherche de la position." : "Position enregistrée."), true);
 }
+// Hauteur vraiment visible : sur Android, avec la barre de Chrome en bas, un écran « plein » peut dépasser et couper le dernier bouton
+const mobHaut = () => { const v = window.visualViewport; if (v) $("mob").style.setProperty("--vv", Math.round(v.height * v.scale) + "px"); };
+if (window.visualViewport) visualViewport.addEventListener("resize", mobHaut);
 function ouvreMob() {
   if (alarme) stop();
   mobVu = true; $("mob").hidden = false; $("mob").scrollTop = 0; mobFinNon();
   if (mobBouOk) Boussole.demarre(rendMob);
-  rendMob();
+  mobHaut(); rendMob();
 }
 function reduitMob() {
   mobVu = false; $("mob").hidden = true; Boussole.arrete(rendMob);
@@ -1398,7 +1404,7 @@ function reduitMob() {
 // Boussole du téléphone (boussole.js) : seulement quand le bateau est trop lent pour que le GPS donne un cap.
 // iPhone : sa demande d'autorisation cacherait la page, on ne la provoque donc que par le bouton.
 let mobBouOk = typeof DeviceOrientationEvent === "undefined" || !("webkitCompassHeading" in DeviceOrientationEvent.prototype);   // Chrome a aussi requestPermission (151), sans fenêtre
-const mobBouCap = () => Boussole.etat() === "ok" && !Boussole.douteuse() ? Boussole.cap() : null;
+const mobBouCap = () => Boussole.etat() === "ok" ? Boussole.cap() : null;
 const mobM = d => d < 1000 ? Math.round(d) + " m" : kmh() ? (d / 1000).toFixed(2) + " km" : (d / 1852).toFixed(2) + " " + tr("milles");
 let mobEch = 0, mobRot = [0, 0];
 const tourne = (i, a) => mobRot[i] += ((a - mobRot[i]) % 360 + 540) % 360 - 180;   // par le plus court chemin
@@ -1408,39 +1414,45 @@ function rendMob() {
   if (!mob || !mobVu) return;
   const n = Date.now(), p = mobIci(), age = p && p.t ? n - p.t : Infinity, frais = age <= 10000, su = mob.lat !== null && !!p;
   const perdu = !mob.sim && sim;   // plus de vrai GPS : surtout pas de position simulée
-  const d = su ? hav(p, mob) : null, cap = su ? versCap(p, mob) : null;
-  const pres = su && d <= Math.max(10, Math.hypot(p.acc || 0, mob.acc));
+  const d = su ? hav(p, mob) : null, sur0 = su && d < .5;
+  const lim = su ? Math.max(10, Math.hypot(p.acc || 0, mob.acc)) : 0, pres = su && d <= lim;   // plus près, l'erreur du GPS peut fausser la direction
   const route = mob.sim === sim && frais ? capSuivi() : null, bou = route === null && !mob.sim ? mobBouCap() : null, face = route ?? bou;
-  const fleche = su && frais && !pres && face !== null, rel = fleche ? ((cap - face) % 360 + 540) % 360 - 180 : 0, o = Math.round(Math.abs(rel) / 5) * 5;
+  // La flèche reste dès qu'une direction existe ; sans certitude elle est en pointillé, et la page dit pourquoi et où est le haut
+  // Juste après l'appui la distance est nulle : la personne est derrière si le bateau avance, sinon la direction n'est pas encore connue
+  const cap = !su ? null : !sur0 ? versCap(p, mob) : route !== null ? (route + 180) % 360 : null, fleche = cap !== null, sure = fleche && frais && !pres && face !== null && !(bou !== null && Boussole.douteuse());
+  const rel = fleche ? ((cap - (face ?? 0)) % 360 + 540) % 360 - 180 : 0, o = Math.round(Math.abs(rel) / 5) * 5;
   $("mob").classList.toggle("vieux", su && !frais);
   $("mobDist").textContent = su ? mobM(d) : "--"; $("mobDist").classList.toggle("long", su && d >= 1000);
-  $("mobCap").textContent = su && !pres ? String(Math.round(cap) % 360).padStart(3, "0") + "°" : "--";
-  $("mobCapS").textContent = tr("cap à suivre") + (su && !pres ? ", " + tr(CARD[sect(cap)]) : "");
-  const t = !su || !frais ? "" : pres ? tr("Tout près, regarde l'eau") : !fleche ? tr("Avance un peu") : o <= 10 ? tr("Droit devant") : o >= 160 ? tr("Demi-tour") : tr(rel > 0 ? "À droite, {0}°" : "À gauche, {0}°", o);
+  $("mobCap").textContent = fleche ? (pres ? "≈" : "") + String(Math.round(cap) % 360).padStart(3, "0") + "°" : "--";
+  $("mobCapS").textContent = tr("cap à suivre") + (fleche ? ", " + tr(CARD[sect(cap)]) : "");
+  const t = !su ? "" : sur0 ? tr("Tu es sur le point MOB") : pres ? tr("Tout près, regarde l'eau") : face === null ? tr("Vers : {0}", tr(CARDN[sect(cap)])) : o <= 10 ? tr("Droit devant") : o >= 160 ? tr("Demi-tour") : tr(rel > 0 ? "À droite, {0}°" : "À gauche, {0}°", o);
   if ($("mobD").textContent !== t) $("mobD").textContent = t;
-  $("mobM").className = fleche && route !== null || pres && frais ? "" : "att";
+  $("mobM").className = sure ? "" : "att";
   $("mobM").textContent = mob.lat === null ? tr(perdu ? "Pas de GPS : position impossible à enregistrer. Autorise la localisation, ou appuie sur Mayday." : "Recherche GPS : la position sera enregistrée au premier signal.")
-    : perdu || !frais ? tr("GPS perdu : distance et cap relevés {0}, sans flèche.", p && p.t ? quand(p.t) : tr("(heure inconnue)"))
-    : pres ? tr("Le GPS n'est pas assez précis pour donner la direction d'aussi près.")
-    : route !== null ? tr("Haut du cercle : la direction où avance le bateau (GPS).")
-    : bou !== null ? tr("Bateau lent : boussole du téléphone, approximative. Tiens-le à plat, le haut vers l'avant.")
-    : tr("Pas de flèche : bateau trop lent pour que le GPS donne ton cap. Haut du cercle : le nord.") + (Boussole.douteuse() ? " " + tr("Boussole imprécise : fais des 8 dans l'air avec le téléphone") + "." : "");
-  $("mobBou").hidden = fleche || mob.sim || ["ok", "refusee"].includes(Boussole.etat()) || mobBouOk && Boussole.etat() !== "appui";
+    : !su ? tr("Recherche GPS…")
+    : (perdu || !frais ? tr("Flèche incertaine : GPS perdu, ta position date de {0}.", p.t ? hhmm(p.t) : tr("(heure inconnue)")) + " "
+      : pres ? tr("Flèche pas encore sûre : elle le sera à plus de {0} m.", Math.ceil(lim)) + " " : "")
+    + (route !== null ? tr("Haut du cercle : la direction où avance le bateau (GPS).")
+      : bou === null ? tr("Haut du cercle : le nord. Avance un peu pour que la flèche suive le bateau.")
+      : tr(Boussole.douteuse() ? "Boussole imprécise : fais des 8 dans l'air avec le téléphone" : "Haut du cercle : le haut du téléphone, tenu à plat (boussole, approximative).") + (Boussole.douteuse() ? "." : ""));
+  $("mobBou").hidden = face !== null || mob.sim || ["ok", "refusee"].includes(Boussole.etat()) || mobBouOk && Boussole.etat() !== "appui";
   const s = Math.floor((n - mob.t) / 1000), ec = Math.round((mob.tp - mob.t) / 1000), dur = (s >= 3600 ? Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + d2(s % 60);
   $("mobI").textContent = (mob.sim ? tr("SIMULATION, fausse position.") + " " : "") + tr("Appui à {0}, il y a {1}.", hhmm(mob.t), dur)
-    + (mob.lat === null ? "" : " " + dmLat(mob) + ", " + dmLon(mob) + "." + (Math.abs(ec) > 3 ? " " + tr(ec < 0 ? "Position relevée {0} s avant l'appui." : "Position relevée {0} s après l'appui.", Math.abs(ec)) : "") + " " + tr("La personne a pu dériver depuis."));
+    + (mob.lat === null ? "" : (Math.abs(ec) > 3 ? " " + tr(ec < 0 ? "Position relevée {0} s avant l'appui." : "Position relevée {0} s après l'appui.", Math.abs(ec)) : "") + " " + tr("La personne a pu dériver depuis."));
+  $("mobP").hidden = mob.lat === null;
+  if (mob.lat !== null) { $("mobLat").textContent = dmLat(mob); $("mobLon").textContent = dmLon(mob); }
   // Cercle : son rayon est la distance, à l'échelle écrite en bas
   if (!su) { $("mobR").innerHTML = ""; return; }
   if (!mobEch || d > mobEch || d < mobEch * .45) { mobEch = 25; while (mobEch < d) mobEch *= 2; }
-  const r = Math.max(8, 126 * d / mobEch), haut = face ?? 0;
-  if (!$("mobF")) $("mobR").innerHTML = '<g transform="translate(150 146)"><circle r="126" fill="none" stroke="var(--line)" stroke-width="1.5"/><circle r="63" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/><circle id="mobC" fill="var(--fl)" fill-opacity=".16" stroke="var(--fl)" stroke-width="5"/><g id="mobNo"><text y="-129" text-anchor="middle"></text></g><circle id="mobMoi" r="6" fill="var(--ink)"/><g id="mobF"><path fill="var(--fl)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><circle r="9" fill="#fff" stroke="#c4001a" stroke-width="6"/></g></g><text id="mobE" x="298" y="292" text-anchor="end"></text>';
+  const r = Math.max(8, 126 * d / mobEch), haut = face ?? 0, vers = cap ?? haut;
+  if (!$("mobF")) $("mobR").innerHTML = '<g transform="translate(150 146)"><circle r="126" fill="none" stroke="var(--line)" stroke-width="1.5"/><circle r="63" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/><circle id="mobC" fill="var(--fl)" fill-opacity=".16" stroke="var(--fl)" stroke-width="5"/><g id="mobNo"><text y="-129" text-anchor="middle"></text></g><g id="mobF"><path fill="var(--fl)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><circle r="9" fill="#fff" stroke="#c4001a" stroke-width="6"/></g></g><text id="mobE" x="298" y="292" text-anchor="end"></text>';
   $("mobC").setAttribute("r", r); $("mobNo").firstChild.textContent = tr("N");
   $("mobE").textContent = tr("bord : {0}", mobM(mobEch));
   const [f, moi] = $("mobF").children;
-  f.style.display = fleche ? "" : "none"; moi.style.display = pres || !frais ? "none" : "";
-  f.setAttribute("d", `M0 ${16 - r}L${r * .55} ${r * .55}L0 ${r * .3}L${-r * .55} ${r * .55}Z`); moi.setAttribute("cy", -r);
-  $("mobMoi").style.display = fleche ? "none" : "";
-  $("mobNo").style.transform = `rotate(${tourne(0, -haut).toFixed(1)}deg)`; $("mobF").style.transform = `rotate(${tourne(1, cap - haut).toFixed(1)}deg)`;
+  moi.style.display = fleche && r >= 60 ? "" : "none"; f.classList.toggle("flou", !sure);
+  const g = Math.max(r, 110);   // tout près, le cercle rapetisse mais la flèche reste grande
+  f.setAttribute("d", `M0 ${16 - g}L${g * .5} ${16 - g * .35}H${g * .2}V${g * .7}H${-g * .2}V${16 - g * .35}H${-g * .5}Z`); moi.setAttribute("cy", -r);
+  $("mobNo").style.transform = `rotate(${tourne(0, -haut).toFixed(1)}deg)`; $("mobF").style.transform = `rotate(${tourne(1, vers - haut).toFixed(1)}deg)`;
   $("mobR").setAttribute("aria-label", t || tr("Direction de la personne"));
 }
 let mobFinT = 0;
