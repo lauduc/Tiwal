@@ -105,7 +105,8 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #vTend.var{border:2px solid var(--ink)}
 #crbVent{touch-action:pan-y;cursor:crosshair}
 .sosB{flex:none;min-height:44px;min-width:64px;padding:0 10px;background:#c4001a;color:#fff;border-color:#c4001a;font:600 22px var(--titre)}
-.top{gap:10px;padding:6px 12px;position:sticky;top:0;z-index:1001;background:var(--bg)}#regUrg{scroll-margin-top:64px}.top .gps{flex:1;text-align:center}
+.top{gap:10px;padding:6px 12px;position:sticky;top:0;z-index:1001;background:var(--bg)}#regUrg{scroll-margin-top:64px}.hG{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;line-height:1.15}.hG #hDuree{font-size:.8em}.hG .gps{grid-column:1/-1;font-size:13px;line-height:1.15}
+.mobB.mobB{background:#ffb000;border-color:#ffb000;color:#000;min-width:58px}.mobB.on{background:#000;color:#ffb000;border:3px solid #ffb000}
 .ov.sos{display:block;overflow-y:auto;z-index:3000;text-align:left;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
 .ov.sos[hidden]{display:none}.ov.sos>div{margin:0 auto}
 .sosH{display:flex;justify-content:space-between;align-items:center}
@@ -156,7 +157,24 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #capR{display:block;width:min(78vw,340px,37dvh);margin:6px auto 0}
 #capD{transform-origin:100px 106px;transition:transform .9s linear}
 @media(prefers-reduced-motion:reduce){#capD{transition:none}}
-#p-cap .grid{margin-top:12px;grid-template-columns:1fr}#p-cap .note{text-align:left}
+#capD.vif{transition-duration:.12s}#capS{display:block;min-height:1.4em;font-size:14px}#capB{margin:8px 0}#capB[hidden]{display:none}#p-cap .grid{margin-top:12px}
+@media(max-height:700px){#capV{font-size:84px}#capR{width:35dvh}#capT{font-size:20px}}#p-cap .note{text-align:left}
+/* Page Homme à la mer : par-dessus tout, sauf l'écran Mayday */
+#mob{--fl:var(--or);display:flex;flex-direction:column;align-items:center;z-index:2500;padding:10px 16px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
+#mob[hidden]{display:none}[data-style=pavillons] #mob{--fl:#0050b5}
+#mob>div{flex:1;display:flex;flex-direction:column;max-width:480px}
+#mob h1{font-size:25px;margin:0;text-align:left}#mob .sosH{gap:10px}
+.mobN{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.mobN b{display:block;font:700 clamp(36px,12.5vw,58px)/1 var(--titre);white-space:nowrap}.mobN b.long{font-size:clamp(24px,8vw,36px);line-height:1.5}.mobN small{font-size:14px;color:var(--mut)}
+#mobD{font:700 28px/1.15 var(--titre);margin-top:4px;min-height:1.15em}
+#mobR{display:block;flex:1 1 200px;min-height:160px;width:100%}
+#mobR text{font:600 13px var(--texte);fill:var(--mut)}#mobR #mobNo text{font-size:20px;font-weight:700;fill:var(--ink)}
+#mobF,#mobNo{transition:transform .25s linear}@media(prefers-reduced-motion:reduce){#mobF,#mobNo{transition:none}}
+#mob.vieux :is(.mobN,#mobR){opacity:.45}
+#mob p{margin:2px 0;font-size:14px;line-height:1.3}#mobM{font-weight:600}#mobM.att{color:var(--down)}#mobI{color:var(--mut)}
+#mob button{flex:none}#mob .sosB{min-height:60px;font-size:24px;margin-top:8px}#mob #mobFin{min-height:46px;font-size:16px;margin-top:8px}#mob #mobBou{min-height:44px;font-size:16px;margin-top:6px}
+.urgD{display:flex;gap:10px}.urgD .sosB{width:auto;flex:1 1 auto}
+#sosMob{margin:0 0 12px;font-weight:600}
 /* Style « Grand-voile » */
 :where(:root:not([data-style])) :where(.cell,.fig,.uns,input,select,.srt,.sosP,a.sosL,#lieuL,#vTend,#trQuoi.vieux){--bg:#fff;--ink:#062c3d;--mut:#3d5763;--line:#d3dfe4;--down:#c4001a;--sea:#00677d;--seaf:#cdeaf2;color:var(--ink)}
 :where(:root:not([data-style])) :where(.cell,.fig,#carte,#vTend,.sosP,a.sosL,.srt){border-radius:20px}
@@ -303,7 +321,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 </style>
 </head>
 <body>
-<header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="efOui" hidden></button></header>
+<header class="top"><div class="hG"><span id="hHeure" class="num">--:--</span><span id="hDuree" class="num">0:00:00</span><span id="hGps" class="gps">GPS arrêté</span></div><button class="sosB mobB" data-mob aria-label="Homme à la mer">MOB</button><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="efOui" hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
   <div class="speed"><svg class="voile" viewBox="0 54 390 386" preserveAspectRatio="none" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C150 66 6 160 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M118 130L334 146M32 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><svg class="bague" viewBox="0 0 390 376" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="195" cy="188" r="180" fill="#fff"/><path d="M195.0 8.0L195.0 26.0M210.7 8.7L209.9 17.7M226.3 10.7L224.7 19.6M241.6 14.1L239.3 22.8M256.6 18.9L253.5 27.3M271.1 24.9L267.3 33.0M285.0 32.1L276.0 47.7M298.2 40.6L293.1 47.9M310.7 50.1L304.9 57.0M322.3 60.7L315.9 67.1M332.9 72.3L326.0 78.1M342.4 84.8L335.1 89.9M350.9 98.0L335.3 107.0M358.1 111.9L350.0 115.7M364.1 126.4L355.7 129.5M368.9 141.4L360.2 143.7M372.3 156.7L363.4 158.3M374.3 172.3L365.3 173.1M375.0 188.0L357.0 188.0M374.3 203.7L365.3 202.9M372.3 219.3L363.4 217.7M368.9 234.6L360.2 232.3M364.1 249.6L355.7 246.5M358.1 264.1L350.0 260.3M350.9 278.0L335.3 269.0M342.4 291.2L335.1 286.1M332.9 303.7L326.0 297.9M322.3 315.3L315.9 308.9M310.7 325.9L304.9 319.0M298.2 335.4L293.1 328.1M285.0 343.9L276.0 328.3M271.1 351.1L267.3 343.0M256.6 357.1L253.5 348.7M241.6 361.9L239.3 353.2M226.3 365.3L224.7 356.4M210.7 367.3L209.9 358.3M195.0 368.0L195.0 350.0M179.3 367.3L180.1 358.3M163.7 365.3L165.3 356.4M148.4 361.9L150.7 353.2M133.4 357.1L136.5 348.7M118.9 351.1L122.7 343.0M105.0 343.9L114.0 328.3M91.8 335.4L96.9 328.1M79.3 325.9L85.1 319.0M67.7 315.3L74.1 308.9M57.1 303.7L64.0 297.9M47.6 291.2L54.9 286.1M39.1 278.0L54.7 269.0M31.9 264.1L40.0 260.3M25.9 249.6L34.3 246.5M21.1 234.6L29.8 232.3M17.7 219.3L26.6 217.7M15.7 203.7L24.7 202.9M15.0 188.0L33.0 188.0M15.7 172.3L24.7 173.1M17.7 156.7L26.6 158.3M21.1 141.4L29.8 143.7M25.9 126.4L34.3 129.5M31.9 111.9L40.0 115.7M39.1 98.0L54.7 107.0M47.6 84.8L54.9 89.9M57.1 72.3L64.0 78.1M67.7 60.7L74.1 67.1M79.3 50.1L85.1 57.0M91.8 40.6L96.9 47.9M105.0 32.1L114.0 47.7M118.9 24.9L122.7 33.0M133.4 18.9L136.5 27.3M148.4 14.1L150.7 22.8M163.7 10.7L165.3 19.6M179.3 8.7L180.1 17.7" stroke="#9c0f5f" stroke-width="2"/><circle cx="195" cy="188" r="180" fill="none" stroke="#9c0f5f" stroke-width="3"/><circle cx="195" cy="188" r="156" fill="none" stroke="#9c0f5f" stroke-width="1.5"/></svg><div id="vit" class="num">--.-</div><div class="pied"><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div><div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div></div></div>
@@ -326,9 +344,11 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 </section>
 
 <section id="p-cap" class="page">
-  <div class="ciel"><b id="capV" class="num">--</b><div id="capT"></div>
+  <div class="ciel"><b id="capV" class="num">--</b><div id="capT"></div><small id="capS"></small>
   <svg id="capR" viewBox="0 0 200 206" role="img" aria-label="Compas"></svg></div>
-  <div class="grid"><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div></div>
+  <div class="row" id="capB" hidden><button class="pri">Activer la boussole</button></div>
+  <div class="grid"><div class="cell"><b id="capG" class="num">--</b><small id="capGS">cap suivi (GPS)</small></div><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div></div>
+  <p class="note">Boussole : la direction où pointe le téléphone, depuis le nord magnétique. Tiens-le à plat, le haut vers l'avant du bateau, loin du métal, des aimants et des enceintes.</p>
   <p class="note">Cap suivi : la direction dans laquelle le bateau avance vraiment, mesurée par le GPS depuis le nord vrai. Avec la dérive, le courant ou la déclinaison, il peut différer du compas magnétique du bord.</p>
 </section>
 
@@ -401,6 +421,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <p class="small">Dis « appel contact », depuis n'importe quelle page, pour préparer l'appel à ton contact d'urgence.</p>
   <p class="small">Dis « arrêt trace » pour finir et garder la trace en cours : plus rien ne s'enregistre ensuite, et la page Trace l'indique. Dis « nouvelle trace » pour garder la trace en cours et en commencer une autre. Le point de départ du retour et la distance de l'accueil ne changent pas.</p>
   <p class="small">Dis « efface trace » pour effacer la trace en cours ou, s'il n'y en a pas, la dernière gardée. L'appli demande d'abord de dire « confirmer » : sans réponse, elle n'efface rien.</p>
+  <p class="small">Dis « homme à la mer » pour enregistrer la position et ouvrir la page MOB, comme avec le bouton.</p>
   <p class="small">En urgence, dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
   <h3>Alarmes</h3>
@@ -476,12 +497,13 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <button id="goSim">Essayer en simulation</button>
   <button id="goTr">Voir mes dernières traces</button>
   <p class="small">Garde l'écran allumé et l'appli au premier plan : un navigateur en arrière-plan coupe le GPS et le son.</p>
-  <button class="sosB" data-sos>MAYDAY : urgence</button>
+  <div class="urgD"><button class="sosB mobB" data-mob aria-label="Homme à la mer">MOB</button><button class="sosB" data-sos>MAYDAY : urgence</button></div>
 </div></div>
 
 <div id="sos" class="ov sos" role="dialog" aria-modal="true" aria-labelledby="sosT" hidden><div>
   <div class="sosH"><h1 id="sosT">Mayday</h1><button id="sosX">Fermer</button></div>
   <div class="sosP" id="sosP"><small>Ma position</small><b id="sosLat" class="num">--</b><b id="sosLon" class="num"></b><span id="sosA" aria-live="off"></span></div>
+  <p id="sosMob" hidden></p>
   <button class="voc" data-voc hidden></button>
   <a class="sosL red" id="sosCross" hidden></a>
   <p><span id="sosDire"></span> <b>Lis ta position aux secours.</b> <span id="sosAussi"></span></p>
@@ -494,6 +516,18 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <p class="note">Sans réseau téléphonique, ni appel ni SMS ne partent.</p>
 </div></div>
 
+<div id="mob" class="ov" role="dialog" aria-modal="true" aria-labelledby="mobT" hidden><div>
+  <div class="sosH"><h1 id="mobT">Homme à la mer</h1><button id="mobX">Réduire</button></div>
+  <div class="mobN"><div><b id="mobDist" class="num">--</b><small>distance</small></div><div><b id="mobCap" class="num">--</b><small id="mobCapS">cap à suivre</small></div></div>
+  <div id="mobD"></div>
+  <svg id="mobR" viewBox="0 0 300 300" role="img" aria-label="Direction de la personne"></svg>
+  <p id="mobM"></p>
+  <button id="mobBou" hidden>Utiliser la boussole du téléphone</button>
+  <p id="mobI"></p>
+  <button class="sosB" data-sos>MAYDAY</button>
+  <button id="mobFin">Terminer</button>
+</div></div>
+
 <div id="al" class="ov al" hidden><div>
   <h1 id="alT">BASSE MER</h1><div id="alH" class="num">--:--</div><p id="alX"></p>
   <button id="alOk" class="pri">OK</button>
@@ -502,6 +536,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="marees.js"></script>
 <script src="langues.js"></script>
+<script src="boussole.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -516,7 +551,7 @@ try {
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 08h40";
+const VERSION = "2027-01-02 09h00";
 function rendStyle() {
   const barre = { regate: "#000000", pavillons: "#ffffff", carte: "#ffffff" }[S.style];   // couleur de la barre du navigateur
   if (barre) document.documentElement.dataset.style = S.style; else delete document.documentElement.dataset.style;
@@ -562,6 +597,7 @@ const v0 = kn => Math.round(kn * K());            // vent : valeur entière affi
 const v1 = kn => (kn * K()).toFixed(1);           // bateau : une décimale
 
 /* ---------- Son et vibration ---------- */
+let mob = null, mobVu = false;   // homme à la mer : position gardée, page ouverte (les autres annonces se taisent)
 let ac = null, sos = false;   // sos : écran d'urgence ouvert, l'appli se tait pour ne pas gêner l'appel
 function bip(f, d, at) {
   if (!ac || sos) return;
@@ -590,7 +626,7 @@ function onSpeed(kn, now) {
     if (recRef === null) recRef = vmax;
     else if (vmax >= recRef + 0.1 && lisse < vmax - 0.1) {
       recRef = vmax;
-      if (S.rec && ac && !muet && !alarme) { jingle(); setTimeout(() => dire(tr("Nouveau record, {0}", nb(vmax * K()) + " " + uniL())), 700); }
+      if (S.rec && ac && !muet && !alarme && !mobVu) { jingle(); setTimeout(() => dire(tr("Nouveau record, {0}", nb(vmax * K()) + " " + uniL())), 700); }
     }
   }
   hist.push([now, lisse]);
@@ -603,7 +639,7 @@ function onSpeed(kn, now) {
   rendNav();
 }
 function alerte(sens, amp) {
-  if (muet || alarme || lisse < 0.5) return;
+  if (muet || alarme || mobVu || lisse < 0.5) return;
   const now = Date.now(); if (now - dernier < 3000) return; dernier = now;
   // Nombre de bips proportionnel à la variation : 1 par seuil franchi (max 6)
   const n = Math.max(1, Math.min(6, Math.round(amp / S.seuil))), pv = [];
@@ -741,7 +777,7 @@ function alerteVent(T, test) {
   setTimeout(() => dire(txt), 900);
 }
 function verifVent(now) {
-  if (!ac || sos || alarme || now < ventDebut || !ventA(now)) return;   // pas de donnée : on attend le chargement
+  if (!ac || sos || alarme || mobVu || now < ventDebut || !ventA(now)) return;   // pas de donnée : on attend le chargement
   const T = S.alVent ? tendVent(now) : null;
   if (T && ventNouveau(T, now)) alerteVent(T);
   else if (S.ventM > 0 && now - lastVent >= S.ventM * 60000) annonceVent();
@@ -833,26 +869,37 @@ function dessineCap() {
     : `<text x="100" y="47" text-anchor="middle" font-size="24" font-weight="700" fill="var(--${k ? "ink" : "down"})" transform="rotate(${k * 30} 100 106)">${tr(["N", "E", "S", "O"][k / 3])}</text>`;
   $("capR").innerHTML = g + '</g><path d="M100 72C113 88 115 112 110 138H90C85 112 87 88 100 72Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 20L90 1H110Z" fill="var(--or)" stroke="var(--card)" stroke-width="1.5"/>';
 }
+const deg3 = c => c === null ? "--" : String(Math.round(c) % 360).padStart(3, "0") + "°";
+// La boussole d'abord ; sans elle (absente, refusée), la rose suit le cap GPS, et l'écran le dit
 function rendCap() {
   if (!$("p-cap").classList.contains("on")) return;
-  const c = capSuivi(), d = c === null ? null : Math.round(c) % 360, frais = capVu && Date.now() - capVu <= 10000;
-  $("capV").textContent = d === null ? "--" : String(d).padStart(3, "0") + "°";
-  $("capT").className = d === null ? "att" : "";
-  $("capT").textContent = d !== null ? maj1(tr(CARDN[sect(d)])) : !parti || !frais ? tr("En attente du GPS") : tr(capLent ? "Avance un peu : à l'arrêt, le cap GPS n'est pas fiable" : "Recherche du cap…");
+  const g = capSuivi(), e = Boussole.etat(), b = e === "ok" ? Boussole.cap() : null, gps = ["absente", "refusee", "appui"].includes(e);
+  const c = gps ? g : b, frais = capVu && Date.now() - capVu <= 10000;
+  $("capV").textContent = deg3(c);
+  $("capT").className = c === null ? "att" : "";
+  $("capT").textContent = c !== null ? maj1(tr(CARDN[sect(c)])) : !gps ? tr("Recherche de la boussole…") : !parti || !frais ? tr("En attente du GPS") : tr(capLent ? "Avance un peu : à l'arrêt, le cap GPS n'est pas fiable" : "Recherche du cap…");
+  $("capS").textContent = tr(e === "absente" ? "Pas de boussole sur cet appareil : cap suivi par le GPS" : e === "refusee" ? "Boussole refusée : cap suivi par le GPS. Autorise les capteurs de mouvement pour ce site, puis rouvre l'appli."
+    : e === "appui" ? "Boussole pas encore autorisée : cap suivi par le GPS" : Boussole.douteuse() ? "Boussole imprécise : fais des 8 dans l'air avec le téléphone" : "boussole du téléphone");
+  $("capB").hidden = e !== "appui";
+  $("capG").textContent = deg3(g);
+  $("capGS").textContent = tr(g === null && frais && capLent ? "cap suivi (GPS) : avance un peu" : "cap suivi (GPS)");
   $("capN").textContent = lisse === null || !frais ? "--" : v1(lisse);
-  $("capR").setAttribute("aria-label", d === null ? tr("Cap inconnu") : tr("Cap {0} degrés", d));
-  $("capD").style.opacity = d === null ? .35 : 1;
+  $("capR").setAttribute("aria-label", c === null ? tr("Cap inconnu") : tr("Cap {0} degrés", Math.round(c) % 360));
+  const D = $("capD");
+  D.classList.toggle("vif", !gps); D.style.opacity = c === null ? .35 : 1;
   if (c !== null) capRot += ((-c - capRot) % 360 + 540) % 360 - 180;   // par le plus court chemin, même en passant le nord
-  $("capD").style.transform = `rotate(${capRot.toFixed(1)}deg)`;
+  D.style.transform = `rotate(${capRot.toFixed(1)}deg)`;
 }
+$("capB").firstChild.onclick = () => { Boussole.demarre(rendCap); rendCap(); };
 
 /* ---------- GPS ---------- */
-let last = null, gpsId = null, simIv = null;
+let last = null, gpsId = null, simIv = null, simSubie = false, gpsVoulu = false;   // simSubie : simulation faute de GPS, pas choisie
 const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r;
   const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 // Dernière vraie position GPS (jamais celle de la simulation), avec son heure et sa précision
-const notePos = p => { S.lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: p.timestamp || Date.now() }; };
+const notePos = p => { S.lastPos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: p.timestamp || Date.now() }; mobFixe(S.lastPos); };
 function startGps() {
+  gpsVoulu = true;
   if (!navigator.geolocation) return startSim(tr("Pas de GPS dans ce navigateur : simulation"));
   gpsTxt = tr("Recherche GPS…");
   gpsId = navigator.geolocation.watchPosition(p => {
@@ -871,14 +918,14 @@ function startGps() {
     if (v !== null && !isNaN(v)) { onSpeed(v * 1.943844, now); point(cur.lat, cur.lon, now, v * 1.943844); }
   }, e => {
     // GPS perdu en route : on attend qu'il revienne, surtout pas de simulation au milieu d'une vraie trace
-    if (e.code !== 1 && last) { gpsTxt = tr("GPS perdu, nouvel essai"); lisse = null; hist = []; delta = tend = 0; capPerdu(); capVu = 0; return rendNav(); }
+    if (e.code !== 1 && (last || mob)) { gpsTxt = tr("GPS perdu, nouvel essai"); lisse = null; hist = []; delta = tend = 0; capPerdu(); capVu = 0; return rendNav(); }
     startSim(tr(e.code === 1 ? "GPS refusé : simulation" : "GPS indisponible : simulation"));
   },
   { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
 }
 function startSim(txt) {
   if (gpsId !== null) { navigator.geolocation.clearWatch(gpsId); gpsId = null; }
-  capPerdu(); sim = true; gpsTxt = txt || tr("Simulation"); $("sim").hidden = false;
+  capPerdu(); sim = true; simSubie = !!gpsVoulu; gpsTxt = txt || tr("Simulation"); $("sim").hidden = false;
   clearInterval(simIv);
   const sp = Object.assign({ lat: 46.14, lon: -1.21 }, S.lastPos || {});
   simIv = setInterval(() => {
@@ -950,7 +997,7 @@ function genere(pmT, pmH, bmT, bmH, coef) {
 /* ---------- Alarmes ---------- */
 let alarme = null, minPrec = null;
 function verifAlarmes() {
-  if (alarme || sos) return;   // écran d'urgence : l'alarme sonnera à sa fermeture
+  if (alarme || sos || mobVu) return;   // urgence ou homme à la mer : l'alarme sonnera à la fermeture de l'écran
   const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   if (S.rent) {
     const [h, mi] = S.rent.split(":").map(Number), r = h * 60 + mi;
@@ -981,7 +1028,7 @@ $("alOk").onclick = stop;
 
 /* ---------- Affichage ---------- */
 function rendNav() {
-  rendRetour(Date.now()); rendCap();
+  rendRetour(Date.now()); rendCap(); rendMob();
   $("vit").textContent = lisse === null ? "--.-" : v1(lisse);
   $("vit").classList.toggle("long", $("vit").textContent.length > 3);
   $("tr").className = "trend" + (tend > 0 ? " up" : tend < 0 ? " dn" : "");
@@ -1109,14 +1156,14 @@ function tick() {
   $("hHeure").textContent = hhmm(n);
   if (t0 !== null) { const s = Math.floor((n - t0) / 1000); $("hDuree").textContent = Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) + ":" + d2(s % 60); }
   $("hGps").textContent = gpsTxt;
-  verifAlarmes(); rendMaree(); rendRetour(n); rendCap();
+  verifAlarmes(); rendMaree(); rendRetour(n); rendCap(); rendMob();
   const dh = new Date(n), km = dh.getHours() * 60 + dh.getMinutes();
-  if (ac && S.annH && !alarme && dh.getMinutes() % 30 === 0 && km !== lastH) {
+  if (ac && S.annH && !alarme && !mobVu && dh.getMinutes() % 30 === 0 && km !== lastH) {
     lastH = km; dire(tr("Il est {0}", heureV(dh)));
   }
   if (Date.now() - trSave > 30000) { trSave = Date.now(); ecrit(); save(); }
-  if (ac && S.annEauM > 0 && !alarme && n - lastEau >= S.annEauM * 60000) { lastEau = n; annonceEau(); }
-  if (ac && S.ann > 0 && !alarme && n - lastAnn >= S.ann * 60000) { lastAnn = n; annonce(); }
+  if (ac && S.annEauM > 0 && !alarme && !mobVu && n - lastEau >= S.annEauM * 60000) { lastEau = n; annonceEau(); }
+  if (ac && S.ann > 0 && !alarme && !mobVu && n - lastAnn >= S.ann * 60000) { lastAnn = n; annonce(); }
   verifVent(n);
 }
 
@@ -1145,7 +1192,7 @@ function texteSos() {
   if (!p) return bat + " " + tr("Position GPS indisponible. Appelle-moi. Si je ne réponds pas, appelle {0}.", n);
   return bat + " " + tr(posFraiche(p) ? "Ma position {0}" : "Dernière position connue {0}", p.t ? quand(p.t) : tr("(heure inconnue)")) + (langue() === "fr" ? " : " : ": ") +
     dmLat(p) + ", " + dmLon(p) + (p.acc ? " " + tr("(à {0} m près)", Math.round(p.acc)) : "") + ". " + tr("Carte :") + " https://www.google.com/maps?q=" + p.lat.toFixed(6) + "," + p.lon.toFixed(6) + " . " +
-    tr("Appelle-moi. Si je ne réponds pas, appelle {0} et donne-leur cette position.", n);
+    (mobReel() ? tr("HOMME À LA MER {0}, position : {1}.", quand(mob.t), dmLat(mob) + ", " + dmLon(mob)) + " " : "") + tr("Appelle-moi. Si je ne réponds pas, appelle {0} et donne-leur cette position.", n);
 }
 let sosGps = null, sosIv = null, sosErr = "", sosFocus = null;
 function rendSos() {
@@ -1155,6 +1202,7 @@ function rendSos() {
   const s = ok ? Math.max(0, Math.round((Date.now() - p.t) / 1000)) : 0;
   $("sosA").textContent = ok ? tr("GPS à {0} m près, il y a {1} s", Math.round(p.acc), s)
     : (p ? (p.t ? tr("Ancienne position, relevée {0}.", quand(p.t)) : tr("Ancienne position, heure inconnue.")) + " " : "") + (sosErr || tr("Recherche GPS en cours…"));
+  $("sosMob").hidden = !mobReel(); if (mobReel()) $("sosMob").textContent = tr("Homme à la mer {0}, position : {1}.", quand(mob.t), dmLat(mob) + ", " + dmLon(mob));
   const nomB = S.bateau || tr("le nom de ton bateau");
   $("sosAussi").textContent = tr("Dis aussi : {0}, le problème, combien de personnes, s'il y a des blessés.", nomB);
   $("sosVhf").textContent = tr("Avec une radio VHF, appelle d'abord sur le canal 16 : « Mayday, mayday, mayday, ici {0} », puis ta position et le problème.", nomB);
@@ -1190,6 +1238,101 @@ function fermeSos() {
   clearInterval(sosIv); sosGps = null; sos = false; $("sos").hidden = true; vocAppel = false; rendVoc();
   if (sosFocus) sosFocus.focus();
 }
+
+/* ---------- Homme à la mer (MOB) ---------- */
+// mob : { lat, lon, acc } position gardée, t : heure de l'appui, tp : heure de la position, sim : position de la simulation
+const mobReel = () => !!mob && !mob.sim && mob.lat !== null;
+const mobGarde = () => { if (!mob.sim) { S.mob = mob.lat === null ? null : mob; save(); } };
+const mobIci = () => mob.sim ? ici && { lat: ici.lat, lon: ici.lon, acc: 0, t: ici.t } : S.lastPos;
+function mobNote(p) { Object.assign(mob, { lat: p.lat, lon: p.lon, acc: p.acc || 0, tp: p.t }); mobGarde(); }
+// Premier point GPS après l'appui : il remplace une position plus ancienne s'il est plus proche de l'instant de l'appui
+function mobFixe(p) {
+  if (!mob || mob.sim || mob.sur) return;
+  if (mob.lat === null) { mobNote(p); if (mobVu) dire(tr("Position enregistrée."), true); }
+  else if (p.t - mob.t < mob.t - mob.tp && p.acc <= 100) mobNote(p);
+  if (p.t >= mob.t) { mob.sur = true; mobGarde(); }
+}
+function poseMob() {
+  if (mob) return ouvreMob();   // déjà en cours : on revoit la page, la position gardée ne change jamais
+  const choisie = sim && !simSubie;
+  if (!parti) { demarre(false); if (mob && Date.now() - mob.t < 18e5) return; }
+  else if (sim && simSubie) {   // simulation faute de GPS : on retente le vrai
+    clearInterval(simIv); sim = false; $("sim").hidden = true; last = null; lisse = null; hist = []; capPerdu(); startGps();
+  }
+  mob = { lat: null, lon: null, acc: 0, t: Date.now(), tp: 0, sim: choisie, sur: false };
+  const p = mobIci();
+  if (p && p.t && mob.t - p.t < 60000) { mobNote(p); mob.sur = mob.t - p.t < 3000; }
+  mobGarde(); mobEch = 0; ouvreMob();
+  vib([400, 100, 400]);
+  dire(tr("Homme à la mer.") + " " + tr(mob.lat === null ? "Recherche de la position." : "Position enregistrée."), true);
+}
+function ouvreMob() {
+  if (alarme) stop();
+  mobVu = true; $("mob").hidden = false; $("mob").scrollTop = 0; mobFinNon();
+  if (mobBouOk) Boussole.demarre(rendMob);
+  rendMob();
+}
+function reduitMob() {
+  mobVu = false; $("mob").hidden = true; Boussole.arrete(rendMob);
+  rendMob();
+}
+// Boussole du téléphone (boussole.js) : seulement quand le bateau est trop lent pour que le GPS donne un cap.
+// iPhone : sa demande d'autorisation cacherait la page, on ne la provoque donc que par le bouton.
+let mobBouOk = typeof DeviceOrientationEvent === "undefined" || !("webkitCompassHeading" in DeviceOrientationEvent.prototype);   // Chrome a aussi requestPermission (151), sans fenêtre
+const mobBouCap = () => Boussole.etat() === "ok" && !Boussole.douteuse() ? Boussole.cap() : null;
+const mobM = d => d < 1000 ? Math.round(d) + " m" : kmh() ? (d / 1000).toFixed(2) + " km" : (d / 1852).toFixed(2) + " " + tr("milles");
+let mobEch = 0, mobRot = [0, 0];
+const tourne = (i, a) => mobRot[i] += ((a - mobRot[i]) % 360 + 540) % 360 - 180;   // par le plus court chemin
+function rendMob() {
+  document.querySelectorAll("[data-mob]").forEach(b => b.classList.toggle("on", !!mob));
+  if (Boussole.etat() === "ok") mobBouOk = true;
+  if (!mob || !mobVu) return;
+  const n = Date.now(), p = mobIci(), age = p && p.t ? n - p.t : Infinity, frais = age <= 10000, su = mob.lat !== null && !!p;
+  const perdu = !mob.sim && sim;   // plus de vrai GPS : surtout pas de position simulée
+  const d = su ? hav(p, mob) : null, cap = su ? versCap(p, mob) : null;
+  const pres = su && d <= Math.max(10, Math.hypot(p.acc || 0, mob.acc));
+  const route = mob.sim === sim && frais ? capSuivi() : null, bou = route === null && !mob.sim ? mobBouCap() : null, face = route ?? bou;
+  const fleche = su && frais && !pres && face !== null, rel = fleche ? ((cap - face) % 360 + 540) % 360 - 180 : 0, o = Math.round(Math.abs(rel) / 5) * 5;
+  $("mob").classList.toggle("vieux", su && !frais);
+  $("mobDist").textContent = su ? mobM(d) : "--"; $("mobDist").classList.toggle("long", su && d >= 1000);
+  $("mobCap").textContent = su && !pres ? String(Math.round(cap) % 360).padStart(3, "0") + "°" : "--";
+  $("mobCapS").textContent = tr("cap à suivre") + (su && !pres ? ", " + tr(CARD[sect(cap)]) : "");
+  const t = !su || !frais ? "" : pres ? tr("Tout près, regarde l'eau") : !fleche ? tr("Avance un peu") : o <= 10 ? tr("Droit devant") : o >= 160 ? tr("Demi-tour") : tr(rel > 0 ? "À droite, {0}°" : "À gauche, {0}°", o);
+  if ($("mobD").textContent !== t) $("mobD").textContent = t;
+  $("mobM").className = fleche && route !== null || pres && frais ? "" : "att";
+  $("mobM").textContent = mob.lat === null ? tr(perdu ? "Pas de GPS : position impossible à enregistrer. Autorise la localisation, ou appuie sur Mayday." : "Recherche GPS : la position sera enregistrée au premier signal.")
+    : perdu || !frais ? tr("GPS perdu : distance et cap relevés {0}, sans flèche.", p && p.t ? quand(p.t) : tr("(heure inconnue)"))
+    : pres ? tr("Le GPS n'est pas assez précis pour donner la direction d'aussi près.")
+    : route !== null ? tr("Haut du cercle : la direction où avance le bateau (GPS).")
+    : bou !== null ? tr("Bateau lent : boussole du téléphone, approximative. Tiens-le à plat, le haut vers l'avant.")
+    : tr("Pas de flèche : bateau trop lent pour que le GPS donne ton cap. Haut du cercle : le nord.") + (Boussole.douteuse() ? " " + tr("Boussole imprécise : fais des 8 dans l'air avec le téléphone") + "." : "");
+  $("mobBou").hidden = fleche || mob.sim || ["ok", "refusee"].includes(Boussole.etat()) || mobBouOk && Boussole.etat() !== "appui";
+  const s = Math.floor((n - mob.t) / 1000), ec = Math.round((mob.tp - mob.t) / 1000), dur = (s >= 3600 ? Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + d2(s % 60);
+  $("mobI").textContent = (mob.sim ? tr("SIMULATION, fausse position.") + " " : "") + tr("Appui à {0}, il y a {1}.", hhmm(mob.t), dur)
+    + (mob.lat === null ? "" : " " + dmLat(mob) + ", " + dmLon(mob) + "." + (Math.abs(ec) > 3 ? " " + tr(ec < 0 ? "Position relevée {0} s avant l'appui." : "Position relevée {0} s après l'appui.", Math.abs(ec)) : "") + " " + tr("La personne a pu dériver depuis."));
+  // Cercle : son rayon est la distance, à l'échelle écrite en bas
+  if (!su) { $("mobR").innerHTML = ""; return; }
+  if (!mobEch || d > mobEch || d < mobEch * .45) { mobEch = 25; while (mobEch < d) mobEch *= 2; }
+  const r = Math.max(8, 126 * d / mobEch), haut = face ?? 0;
+  if (!$("mobF")) $("mobR").innerHTML = '<g transform="translate(150 146)"><circle r="126" fill="none" stroke="var(--line)" stroke-width="1.5"/><circle r="63" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/><circle id="mobC" fill="var(--fl)" fill-opacity=".16" stroke="var(--fl)" stroke-width="5"/><g id="mobNo"><text y="-129" text-anchor="middle"></text></g><circle id="mobMoi" r="6" fill="var(--ink)"/><g id="mobF"><path fill="var(--fl)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><circle r="9" fill="#fff" stroke="#c4001a" stroke-width="6"/></g></g><text id="mobE" x="298" y="292" text-anchor="end"></text>';
+  $("mobC").setAttribute("r", r); $("mobNo").firstChild.textContent = tr("N");
+  $("mobE").textContent = tr("bord : {0}", mobM(mobEch));
+  const [f, moi] = $("mobF").children;
+  f.style.display = fleche ? "" : "none"; moi.style.display = pres || !frais ? "none" : "";
+  f.setAttribute("d", `M0 ${16 - r}L${r * .55} ${r * .55}L0 ${r * .3}L${-r * .55} ${r * .55}Z`); moi.setAttribute("cy", -r);
+  $("mobMoi").style.display = fleche ? "none" : "";
+  $("mobNo").style.transform = `rotate(${tourne(0, -haut).toFixed(1)}deg)`; $("mobF").style.transform = `rotate(${tourne(1, cap - haut).toFixed(1)}deg)`;
+  $("mobR").setAttribute("aria-label", t || tr("Direction de la personne"));
+}
+let mobFinT = 0;
+function mobFinNon() { clearTimeout(mobFinT); mobFinT = 0; $("mobFin").textContent = tr("Terminer"); }
+$("mobFin").onclick = () => {
+  if (!mobFinT) { $("mobFin").textContent = tr("Appuie encore pour effacer la position"); mobFinT = setTimeout(mobFinNon, 4000); return; }
+  mobFinNon(); if (!mob.sim) { S.mob = null; save(); } mob = null; reduitMob();
+};
+$("mobX").onclick = reduitMob;
+$("mobBou").onclick = () => { Boussole.demarre(rendMob); rendMob(); };
+document.querySelectorAll("[data-mob]").forEach(b => b.onclick = poseMob);
 
 /* Commande vocale (essai) : la voix ouvre l'écran d'urgence et prépare l'appel ou le SMS, jamais plus */
 const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1235,11 +1378,13 @@ function vocEcoute() {
 const MAYDAY2 = /\b(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\W+(?:m\W?aide[rsz]?|mes? ?des?|mais? ?des?|mets? ?des?|maide[rsz]?|maye?de?)\b/;
 const MOTS = {
   fr: { vitesse: /\bvitesses?\b/, heure: /^\W*(l\W?)?heures?\W*$|\bquelle heure\b|\bdonne\S* (moi )?l\W?heure\b/, distance: /\bdistances?\b/, retour: /\bretours?\b/,
+        mob: /\bh?om+es?\W+(a\W+)?l\W?a\W?m(er|ere|aire)\b/,
         non: /\bpas\b/, oui: /\bconfirme\w*/, annule: /\bannul\w*|\bnon\b/, efface: /\b(effac|supprim)\w*\b.*\btra(c|ss)\w*/, arrete: /\b(arret|stop)\w*\b.*\btra(c|ss)\w*/, nouvelle: /\bnouvel\w*\s+tra(c|ss)\w*/,
         // « mayday » une fois suffit ; les mots français qui lui ressemblent (m'aider, mes dés…) doivent être dits deux fois de suite
         mayday: new RegExp(/\b(may|mai|me) ?day\b|\bs\W{0,2}o\W{0,2}s\b|\burgence\b|\bau secours\b/.source + "|" + MAYDAY2.source),
         appel: /\bappel/, contact: /\b(contacte?s?|personnel)\b/, ferme: /\b(fermer?|annuler?)\b/, message: /\b(message|sms|texto)\b/, secours: /\b(secours|196|112|cross)\b/ },
   en: { vitesse: /\bspeed\b/, heure: /^\W*(the )?time\W*$|\bwhat time\b|\bwhat\W?s the time\b|\btell me the time\b/, distance: /\bdistances?\b/, retour: /\b(return|way back|time back|back home)\b/,
+        mob: /\b(man|person|crew|woman)\W+over\W?board\b/,
         non: /\b(don\W?t|do not|not|never)\b/, oui: /\bconfirm\w*/, annule: /\bcancel\w*|\bno\b/, efface: /\b(delet|eras)\w*\b.*\btrac\w*/, arrete: /\b(stop|end|finish)\w*\b.*\btrac\w*/, nouvelle: /\bnew\s+trac\w*/,
         mayday: /\bmayday\b|\bmay day\b(?! by)|\bs\W{0,2}o\W{0,2}s\b|\bemergency\b/,
         appel: /\b(call|phone|ring)\b/, contact: /\bcontacts?\b/, ferme: /\b(close|cancel)\b/, message: /\b(message|sms|text)\b/, secours: /\b(rescue|coast ?guards?|999|911|112|196)\b/ }
@@ -1266,6 +1411,7 @@ function question(t) {
 function commande(txt) {
   const net = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t = net(txt), M = mots();
   const nom = net(S.urgN), appel = M.appel.test(t), contact = appel && (M.contact.test(t) || (nom && t.includes(nom)));
+  if (M.mob.test(t)) { if (sos) fermeSos(); poseMob(); return true; }
   if (!sos) {
     // « appel contact », de n'importe quelle page (phrase courte) : l'écran d'urgence s'ouvre et l'appel est préparé
     if (contact && t.trim().split(/\s+/).length <= 6) {
@@ -1593,6 +1739,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
   $("start").hidden = parti || b.dataset.p === "trace";   // avant le démarrage, seules les traces se consultent
+  if (b.dataset.p === "cap") Boussole.demarre(rendCap); else Boussole.arrete(rendCap);
   rendMaree(); rendCap(); if (b.dataset.p === "trace") { rendListe(); rendTrace(); }
 });
 $("goTr").onclick = () => {
@@ -1611,6 +1758,8 @@ function demarre(simu) {
   dire(tr("VoxiSail démarré")); lastAnn = Date.now(); lastEau = Date.now() - S.annEauM * 60000 + 20000; ventDebut = Date.now() + 35000;   // 1re hauteur 20 s après le départ   // débloque la voix (iPhone) au premier appui
   wake(); $("start").hidden = true;
   simu ? startSim(tr("Simulation")) : startGps();
+  // Appli fermée pendant une recherche : on la reprend
+  if (!simu && S.mob && Date.now() - S.mob.t < 3 * 3.6e6) { mob = S.mob; ouvreMob(); }
   setInterval(tick, 1000); tick();
 }
 $("go").onclick = () => demarre(false);
@@ -1668,7 +1817,7 @@ function rendLangue() {
   if (!parti) gpsTxt = tr("GPS arrêté");
   $("hGps").textContent = gpsTxt; $("msg").textContent = ""; $("trCour").textContent = tr(parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ");
   if (carte === null && typeof L === "undefined") $("carte").textContent = "";
-  rendVoc(); if (sos) rendSos();
+  rendVoc(); mobFinNon(); rendMob(); if (sos) rendSos();
 }
 document.querySelectorAll(".lgs").forEach(x => {
   x.innerHTML = '<option value="fr">Français</option>' + Object.keys(LGS).map(k => `<option value="${k}">${LGS[k].nom}</option>`).join("");

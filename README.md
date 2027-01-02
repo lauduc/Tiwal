@@ -6,7 +6,9 @@ Appli voile : vitesse en nœuds ou km/h (au choix, nœuds par défaut) avec aler
 
 Page Vent : direction, force, rafales et courbe des 12 prochaines heures (prévision Open-Meteo), lue à voix haute, avec alerte quand le vent va forcir ou mollir dans les 3 heures.
 
-Page Compas : cap suivi (direction de déplacement donnée par le GPS, nord vrai), en degrés et sur une rose qui tourne. Sous 1 nœud environ, aucun cap n'est affiché : il ne serait pas fiable.
+Page Compas : boussole du téléphone (nord magnétique) sur une rose qui tourne, et à côté le cap suivi (direction de déplacement donnée par le GPS, nord vrai). Sans boussole, la rose suit le cap GPS. Sous 1 nœud environ, aucun cap GPS n'est affiché : il ne serait pas fiable. La lecture du capteur est dans `boussole.js`, réutilisable par les autres pages.
+
+Homme à la mer (bouton MOB, à côté de Mayday, ou « homme à la mer » à la voix) : garde la position de l'appui et ouvre une page avec la distance (cercle à l'échelle), le cap à suivre et une flèche. La flèche suit la route GPS du bateau, ou la boussole du téléphone sous 1 nœud environ ; sans cap fiable, ou plus près que la précision du GPS, elle disparaît. La dérive de la personne n'est pas calculée.
 
 Langues : français et anglais (réglage au démarrage et dans Réglages). Les traductions sont dans `langues.js`, les mots des commandes vocales dans `MOTS` (`index.html`). Le numéro des secours en mer dépend du pays, pas de la langue.
 
