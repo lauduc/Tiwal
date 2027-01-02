@@ -148,6 +148,14 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   #p-nav.on{gap:4px}#p-nav .cell{padding:5px 10px}#p-nav .cell b{font-size:22px}#p-nav .retC b{font-size:19px}#p-nav .cell small{font-size:12px;line-height:1.2}
   #p-nav .mm{padding:4px 6px 4px 10px}#p-nav .mm b{font-size:25px}#p-nav .fig.mini{height:56px}#p-nav #ventF{font-size:18px}
 }
+/* Page Compas : la rose tourne, le repère fixe du haut donne le cap */
+#p-cap{text-align:center}
+#capV{display:block;font:700 clamp(84px,28vw,140px)/.9 var(--titre);letter-spacing:-.02em}
+#capT{min-height:1.3em;font:600 24px/1.3 var(--titre)}#capT.att{font-size:18px}
+#capR{display:block;width:min(78vw,340px,44dvh);margin:6px auto 0}
+#capD{transform-origin:100px 106px;transition:transform .9s linear}
+@media(prefers-reduced-motion:reduce){#capD{transition:none}}
+#p-cap .grid{margin-top:12px;grid-template-columns:1fr}#p-cap .note{text-align:left}
 /* Style « Grand-voile » */
 :where(:root:not([data-style])) :where(.cell,.fig,.uns,input,select,.srt,.sosP,a.sosL,#lieuL,#vTend,#trQuoi.vieux){--bg:#fff;--ink:#062c3d;--mut:#3d5763;--line:#d3dfe4;--down:#c4001a;--sea:#00677d;--seaf:#cdeaf2;color:var(--ink)}
 :where(:root:not([data-style])) :where(.cell,.fig,#carte,#vTend,.sosP,a.sosL,.srt){border-radius:20px}
@@ -167,6 +175,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   & .tabs button.on{background:#fff;color:#062c3d}
   & #rose{--mut:#3d5763;--line:#fff;--vent:#062c3d}
   & #rose text{fill:#fff}
+  & #capR{--ink:#062c3d;--mut:#3d5763;--line:#fff;--down:#c4001a}
   & .ciel{position:relative;margin:-12px -16px 44px;padding:10px 16px 1px;background:var(--ciel);color:#fff}
   & .ciel small{color:#fff}
   & .ciel::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 30' preserveAspectRatio='none'%3E%3Cpath d='M0 15C50 -5 90 -5 130 15S215 35 260 15S345 -5 390 15V0H0Z' fill='%2300677d'/%3E%3C/svg%3E") 0 0/100% 100%}
@@ -199,6 +208,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 [data-style=regate] .srt.on{border-color:var(--or)}
 [data-style=regate] .tabs{padding:0 0 env(safe-area-inset-bottom);gap:0;border-top-width:2px}
 [data-style=regate] .tabs button{min-height:62px;border:0;border-radius:0;font-size:19px}
+@media(max-width:389px){[data-style=regate] .tabs button{font-size:16.5px}}
 [data-style=regate] #rose path{fill:var(--or)}
 [data-style=regate] #p-nav.on{gap:2px;margin:-12px -16px 0;background:var(--line);border-bottom:2px solid var(--line)}
 [data-style=regate] #p-nav>*{background:var(--bg)}
@@ -238,6 +248,13 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
     <input type="range" id="simV" min="0" max="12" step="0.1" value="5">
     <div class="small">Déplace le curseur pour accélérer ou ralentir et entendre les alertes.</div>
   </div>
+</section>
+
+<section id="p-cap" class="page">
+  <div class="ciel"><b id="capV" class="num">--</b><div id="capT"></div>
+  <svg id="capR" viewBox="0 0 200 206" role="img" aria-label="Compas"></svg></div>
+  <div class="grid"><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div></div>
+  <p class="note">Cap suivi : la direction dans laquelle le bateau avance vraiment, mesurée par le GPS depuis le nord vrai. Avec la dérive, le courant ou la déclinaison, il peut différer du compas magnétique du bord.</p>
 </section>
 
 <section id="p-vent" class="page">
@@ -373,7 +390,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 </section>
 </main>
 
-<nav class="tabs"><button data-p="nav" class="on">Vitesse</button><button data-p="vent">Vent</button><button data-p="maree">Marée</button><button data-p="trace">Trace</button><button data-p="reg">Réglages</button></nav>
+<nav class="tabs"><button data-p="nav" class="on">Vitesse</button><button data-p="cap">Compas</button><button data-p="vent">Vent</button><button data-p="maree">Marée</button><button data-p="trace">Trace</button><button data-p="reg">Réglages</button></nav>
 
 <div id="start" class="ov"><div>
   <select class="lgs" id="stLang" aria-label="Langue / Language"></select>
@@ -424,7 +441,7 @@ try {
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 08h20";
+const VERSION = "2027-01-02 08h40";
 function rendStyle() {
   const r = S.style === "regate";
   if (r) document.documentElement.dataset.style = "regate"; else delete document.documentElement.dataset.style;
@@ -575,6 +592,7 @@ function annonceEau() {
 /* ---------- Vent prévu : valeur actuelle, tendance, annonces ---------- */
 const CARD = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 const CARDV = ["de nord", "de nord-est", "d'est", "de sud-est", "de sud", "de sud-ouest", "d'ouest", "de nord-ouest"];
+const CARDN = ["nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest"];
 const sect = d => Math.round(d / 45) % 8;
 // Échelle Beaufort : vitesse minimale (nœuds) des forces 1 à 12
 const BFT = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64];
@@ -707,6 +725,52 @@ function annonceRetour() {
   dire(tr("Retour estimé : {0}", enMots(ms)) + (!R.vent ? tr(", sans connaître le vent") : R.k > 1 ? tr(", contre le vent") : "") + ". " + tr("Arrivée vers {0}. Courant non compté.", heureV(now + ms)));
 }
 
+/* ---------- Cap suivi ---------- */
+// Direction de déplacement donnée par le GPS. Sous 1 nœud elle part dans tous les sens : on n'affiche alors rien.
+let capX = null, capPts = [], capVu = 0, capRot = 0, capLent = true;   // capX : [cos, sin] lissés ; capPts : positions des 30 dernières secondes
+const capPerdu = () => { capX = null; capPts = []; };
+const versCap = (a, b) => (Math.atan2((b.lon - a.lon) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 180 / Math.PI + 360) % 360;
+function noteCap(h, kn, pos, acc) {
+  const n = Date.now();
+  if (n - capVu > 10000) capPerdu();
+  capVu = n;
+  capPts = capPts.filter(p => n - p.t < 30000);
+  // Téléphone qui ne donne pas le cap : on le tire du chemin parcouru, sur une longueur plus grande que l'erreur du GPS
+  if (typeof h !== "number" || isNaN(h)) {
+    const a = capPts.filter(p => hav(p, pos) >= Math.max(15, acc)).pop();
+    h = a ? versCap(a, pos) : null;
+  }
+  capPts.push({ lat: pos.lat, lon: pos.lon, t: n });
+  capLent = kn === null || isNaN(kn) || kn < (capX ? .7 : 1);
+  if (capLent) capX = null;
+  else if (h !== null) {
+    const r = h * Math.PI / 180, c = [Math.cos(r), Math.sin(r)];
+    capX = capX ? capX.map((x, i) => x * .6 + c[i] * .4) : c;
+  }
+}
+function capSuivi() {
+  return capX && Date.now() - capVu <= 10000 ? (Math.atan2(capX[1], capX[0]) * 180 / Math.PI + 360) % 360 : null;
+}
+function dessineCap() {
+  let g = '<circle cx="100" cy="106" r="92" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><g id="capD">';
+  for (let k = 0; k < 36; k++) g += `<line x1="100" y1="16" x2="100" y2="${k % 3 ? 22 : 27}" stroke="var(--${k % 3 ? "mut" : "ink"})" stroke-width="${k % 3 ? 1.2 : 2.2}" transform="rotate(${k * 10} 100 106)"/>`;
+  for (let k = 0; k < 12; k++) g += k % 3 ? `<text x="100" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="var(--mut)" transform="rotate(${k * 30} 100 106)">${k * 30}</text>`
+    : `<text x="100" y="47" text-anchor="middle" font-size="24" font-weight="700" fill="var(--${k ? "ink" : "down"})" transform="rotate(${k * 30} 100 106)">${tr(["N", "E", "S", "O"][k / 3])}</text>`;
+  $("capR").innerHTML = g + '</g><path d="M100 72C113 88 115 112 110 138H90C85 112 87 88 100 72Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 20L90 1H110Z" fill="var(--or)" stroke="var(--card)" stroke-width="1.5"/>';
+}
+function rendCap() {
+  if (!$("p-cap").classList.contains("on")) return;
+  const c = capSuivi(), d = c === null ? null : Math.round(c) % 360, frais = capVu && Date.now() - capVu <= 10000;
+  $("capV").textContent = d === null ? "--" : String(d).padStart(3, "0") + "°";
+  $("capT").className = d === null ? "att" : "";
+  $("capT").textContent = d !== null ? maj1(tr(CARDN[sect(d)])) : !parti || !frais ? tr("En attente du GPS") : tr(capLent ? "Avance un peu : à l'arrêt, le cap GPS n'est pas fiable" : "Recherche du cap…");
+  $("capN").textContent = lisse === null || !frais ? "--" : v1(lisse);
+  $("capR").setAttribute("aria-label", d === null ? tr("Cap inconnu") : tr("Cap {0} degrés", d));
+  $("capD").style.opacity = d === null ? .35 : 1;
+  if (c !== null) capRot += ((-c - capRot) % 360 + 540) % 360 - 180;   // par le plus court chemin, même en passant le nord
+  $("capD").style.transform = `rotate(${capRot.toFixed(1)}deg)`;
+}
+
 /* ---------- GPS ---------- */
 let last = null, gpsId = null, simIv = null;
 const hav = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r;
@@ -721,6 +785,7 @@ function startGps() {
     let v = c.speed;
     if ((v === null || isNaN(v)) && last && now > last.t) v = hav(last, cur) / ((now - last.t) / 1000);
     last = cur; notePos(p); notePoint(cur.lat, cur.lon, now, c.accuracy);
+    noteCap(c.heading, v === null ? null : v * 1.943844, cur, c.accuracy);
     gpsTxt = "GPS ±" + Math.round(c.accuracy) + " m";
     // Marées + vent automatiques : au 1er fix si données vieilles de 3 h ou lieu à plus de 5 km
     if (!enCharge && navigator.onLine && (Date.now() - S.maj > 3 * 3.6e6 || !S.pos || hav({ lat: S.pos.lat, lon: S.pos.lng }, cur) > 5000))
@@ -731,21 +796,21 @@ function startGps() {
     if (v !== null && !isNaN(v)) { onSpeed(v * 1.943844, now); point(cur.lat, cur.lon, now, v * 1.943844); }
   }, e => {
     // GPS perdu en route : on attend qu'il revienne, surtout pas de simulation au milieu d'une vraie trace
-    if (e.code !== 1 && last) { gpsTxt = tr("GPS perdu, nouvel essai"); lisse = null; hist = []; delta = tend = 0; return rendNav(); }
+    if (e.code !== 1 && last) { gpsTxt = tr("GPS perdu, nouvel essai"); lisse = null; hist = []; delta = tend = 0; capPerdu(); capVu = 0; return rendNav(); }
     startSim(tr(e.code === 1 ? "GPS refusé : simulation" : "GPS indisponible : simulation"));
   },
   { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
 }
 function startSim(txt) {
   if (gpsId !== null) { navigator.geolocation.clearWatch(gpsId); gpsId = null; }
-  sim = true; gpsTxt = txt || tr("Simulation"); $("sim").hidden = false;
+  capPerdu(); sim = true; gpsTxt = txt || tr("Simulation"); $("sim").hidden = false;
   clearInterval(simIv);
   const sp = Object.assign({ lat: 46.14, lon: -1.21 }, S.lastPos || {});
   simIv = setInterval(() => {
     const kn = Math.max(0, +$("simV").value + (Math.random() - 0.5) * 0.15), now = Date.now();
     const h = (250 + 40 * Math.sin(now / 90000)) * Math.PI / 180, d = kn * 0.5144;   // cap qui ondule
     sp.lat += d * Math.cos(h) / 111320; sp.lon += d * Math.sin(h) / (111320 * Math.cos(sp.lat * Math.PI / 180));
-    notePoint(sp.lat, sp.lon, now, 0); onSpeed(kn, now); point(sp.lat, sp.lon, now, kn);
+    noteCap(h * 180 / Math.PI, kn, sp, 0); notePoint(sp.lat, sp.lon, now, 0); onSpeed(kn, now); point(sp.lat, sp.lon, now, kn);
   }, 1000);
 }
 const rendSim = () => $("simO").textContent = v1(+$("simV").value);
@@ -841,7 +906,7 @@ $("alOk").onclick = stop;
 
 /* ---------- Affichage ---------- */
 function rendNav() {
-  rendRetour(Date.now());
+  rendRetour(Date.now()); rendCap();
   $("vit").textContent = lisse === null ? "--.-" : v1(lisse);
   $("vit").classList.toggle("long", $("vit").textContent.length > 3);
   $("tr").className = "trend" + (tend > 0 ? " up" : tend < 0 ? " dn" : "");
@@ -969,7 +1034,7 @@ function tick() {
   $("hHeure").textContent = hhmm(n);
   if (t0 !== null) { const s = Math.floor((n - t0) / 1000); $("hDuree").textContent = Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) + ":" + d2(s % 60); }
   $("hGps").textContent = gpsTxt;
-  verifAlarmes(); rendMaree(); rendRetour(n);
+  verifAlarmes(); rendMaree(); rendRetour(n); rendCap();
   const dh = new Date(n), km = dh.getHours() * 60 + dh.getMinutes();
   if (ac && S.annH && !alarme && dh.getMinutes() % 30 === 0 && km !== lastH) {
     lastH = km; dire(tr("Il est {0}", heureV(dh)));
@@ -1453,7 +1518,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
   $("start").hidden = parti || b.dataset.p === "trace";   // avant le démarrage, seules les traces se consultent
-  rendMaree(); if (b.dataset.p === "trace") { rendListe(); rendTrace(); }
+  rendMaree(); rendCap(); if (b.dataset.p === "trace") { rendListe(); rendTrace(); }
 });
 $("goTr").onclick = () => {
   document.querySelector('.tabs [data-p="trace"]').click();
@@ -1523,7 +1588,7 @@ function rendUnite() {
 document.querySelectorAll(".uns button").forEach(b => b.onclick = () => { S.uni = b.dataset.u; save(); rendUnite(); });
 // Changement de langue : tout se réécrit sur place, sans couper le GPS ni la trace
 function rendLangue() {
-  rendFixes(); finConf(); rendSuivre(); rendMuet(); rendUnite(); rendUrg(); rendSec(); rendRetour(Date.now());
+  rendFixes(); dessineCap(); finConf(); rendSuivre(); rendMuet(); rendUnite(); rendUrg(); rendSec(); rendRetour(Date.now());
   $("ver").textContent = tr("Version {0}", VERSION); $("sLang").value = $("stLang").value = langue();
   if (!parti) gpsTxt = tr("GPS arrêté");
   $("hGps").textContent = gpsTxt; $("msg").textContent = ""; $("trCour").textContent = tr(parti ? "Revenir à la trace en cours" : "Retour à l'écran de départ");
