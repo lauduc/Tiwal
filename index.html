@@ -3,72 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d1b2a">
+<meta name="theme-color" content="#00677d">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
 <title>VoxiSail – vitesse et marée</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-/* VOICE: instrument de bord, net, lisible en plein soleil, aucun décor
-   IDEA: le répétiteur de cockpit : un chiffre géant, des afficheurs secondaires
-   PICTURE: la vitesse géante avec la flèche verte/rouge, et la courbe de marée
-   COLOUR and TYPE: blanc voile, encre marine, vert tribord, rouge bâbord, bleu mer ; Barlow Condensed
-   LAYOUT: une colonne téléphone, onglets en bas au pouce */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#071018);--ink:light-dark(#0d1b2a,#e8eef3);--mut:light-dark(#566475,#8fa1b3);--line:light-dark(#dde2e6,#1d2b38);--card:light-dark(#ffffff,#0d1a26);--up:light-dark(#0a8a3a,#2fd06a);--down:light-dark(#d0021b,#ff5c5c);--sea:light-dark(#0b4f8a,#5aa9ef);--seaf:light-dark(#dcebf8,#0e2a44);--vent:light-dark(#1a6fb8,#3b8fdc);--raf:light-dark(#c25e00,#c9731a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Deux styles, sans jour ni nuit : « Grand-voile » (base) et « Régate » (Réglages > Apparence, data-style="regate").
+   VOICE: instrument de bord, net, lisible en plein soleil
+   PICTURE: la vitesse géante écrite dans la grand-voile, la mer en dessous
+   COLOUR and TYPE: eau turquoise, mer profonde, voile blanche, foc orange ; Outfit
+   LAYOUT: une colonne téléphone, onglets en bas au pouce
+   Couleurs de :root = sur la mer ; les cartes blanches les redéfinissent (plus bas). */
+:root{color-scheme:light;--titre:Outfit,system-ui,sans-serif;--texte:Outfit,system-ui,sans-serif;--ciel:#00677d;--or:#ff7a45;--bg:#062c3d;--ink:#fff;--mut:#d3e4ea;--line:#3c6475;--card:#fff;--up:#8df5b0;--down:#ffb3a6;--sea:#8fd3ea;--seaf:#0f4a63;--vent:#1c8fae;--raf:#e0701a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
-.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font:600 20px "Barlow Condensed",sans-serif}
-.gps{font:500 14px Barlow,sans-serif;color:var(--mut)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--texte);overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+.num{font-family:var(--titre);font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font:600 20px var(--titre)}
+.gps{font:500 14px var(--texte);color:var(--mut)}
 main{flex:1;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 96px}
 .page{display:none}.page.on{display:block}
 .speed{text-align:center;padding:8px 0 0}
-#vit{font:600 clamp(120px,42vw,230px)/0.95 "Barlow Condensed",sans-serif;letter-spacing:-2px}
+#vit{font:600 clamp(120px,42vw,230px)/0.95 var(--titre);letter-spacing:-2px}
 .uns{display:inline-flex;margin-top:4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .uns button{flex:none;min-width:92px;min-height:44px;border:0;border-radius:0;background:none;color:var(--mut);font-size:18px}
 .uns button.on{background:var(--ink);color:var(--bg)}
 .uns button:focus-visible{outline-offset:-5px}
-.trend{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 18px;font:600 30px "Barlow Condensed",sans-serif}
+.trend{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 18px;font:600 30px var(--titre)}
 #fl{width:44px;height:38px}#fl polygon{fill:var(--line)}
 .up #fl polygon{fill:var(--up)}.dn #fl polygon{fill:var(--down)}
 .up #delta{color:var(--up)}.dn #delta{color:var(--down)}
 #vmax{color:var(--mut);font-size:24px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.cell b{display:block;font:600 clamp(26px,7.5vw,34px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell b{display:block;font:600 clamp(26px,7.5vw,34px)/1.1 var(--titre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell small{color:var(--mut);font-size:14px}
 .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-button{font:500 16px Barlow,sans-serif;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
+button{font:500 16px var(--texte);min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.off{color:var(--down);border-color:var(--down)}
 .sim{margin-top:16px;padding:12px 14px;border:1px dashed var(--sea);border-radius:12px}
 .sim input{width:100%}
-h2{font:600 26px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 10px}
-h3{font:600 20px "Barlow Condensed",sans-serif;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+h2{font:600 26px/1.1 var(--titre);margin:6px 0 10px}
+h3{font:600 20px var(--titre);margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
 h3:first-child{border:0;margin-top:4px}
 .fig{position:relative;height:200px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .note,.small{color:var(--mut);font-size:14px}
-label.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;align-items:center;gap:10px;margin:8px 0}
-input{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
-select{font:16px Barlow,sans-serif;min-height:44px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}select:focus-visible{outline:3px solid var(--sea);outline-offset:2px}#stLang{width:auto;margin-bottom:18px}
+label.f[hidden]{display:none!important}label.f{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;align-items:center;gap:10px;margin:8px 0}
+input{font:16px var(--texte);min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+select{font:16px var(--texte);min-height:44px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}select:focus-visible{outline:3px solid var(--sea);outline-offset:2px}#stLang{width:auto;margin-bottom:18px}
 input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 .tabs{z-index:1001;position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .tabs button.on{background:var(--ink);color:var(--bg)}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:2000;padding:24px;text-align:center}
 .ov>div{max-width:420px;width:100%}
-.ov h1{font:600 64px/1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.ov h1{font:600 64px/1 var(--titre);margin:0 0 6px}
 .ov button{width:100%;margin-top:12px;min-height:56px;font-size:18px}
 .ov[hidden]{display:none}
 .al.inv{background:var(--ink);color:var(--bg)}
 .al.inv button{background:var(--bg);color:var(--ink)}
-#alH{font:600 90px/1 "Barlow Condensed",sans-serif;margin:10px 0}
+#alH{font:600 90px/1 var(--titre);margin:10px 0}
 #alX{font-size:24px;margin:0}
 #msg{min-height:1.5em}
 .mm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px;padding:8px 10px 8px 14px}
-.mm b{font:600 44px/1 "Barlow Condensed",sans-serif}.mm small{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
+.mm b{font:600 44px/1 var(--titre)}.mm small{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
 .fig.mini{height:104px;margin:0;border:0;border-radius:8px}
 .ac{position:relative;margin:8px 0}
 .ac input{margin-top:4px}
@@ -84,24 +86,24 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:10px}
 .leg i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .tabs button{padding:0 2px;flex:1 1 auto;font-size:15px}
-#ventT{display:flex;align-items:center;gap:8px;margin-top:4px;font:600 20px/1.1 "Barlow Condensed",sans-serif}
+#ventT{display:flex;align-items:center;gap:8px;margin-top:4px;font:600 20px/1.1 var(--titre)}
 #ventT[hidden]{display:none}
 #ventT i{font-style:normal;font-size:34px;line-height:1}
 #ventT.fo i{color:var(--raf)}#ventT.mo i{color:var(--vent)}
 #ventT.st{color:var(--mut);font-size:16px}#ventT.st i{display:none}
 #vent{font-size:clamp(21px,6.5vw,34px)}
-#ventF{font:600 24px/1.15 "Barlow Condensed",sans-serif}
+#ventF{font:600 24px/1.15 var(--titre)}
 .cell.nv0,.cell.nv1,.cell.nv2{color:#fff;border-color:transparent}
 .nv0{background:#0a7a34}.nv1{background:#c25e00}.nv2{background:#c4001a}
 .cell[class*=" nv"] small,.cell[class*=" nv"] #ventT,.cell[class*=" nv"] #ventT i{color:#fff}
 .rose{display:block;width:min(64vw,250px);margin:0 auto}
-.dirT{text-align:center;font:600 30px/1.15 "Barlow Condensed",sans-serif;margin:6px 0 12px}
-.dirT small{display:block;font:400 14px/1.4 Barlow,sans-serif;color:var(--mut)}
+.dirT{text-align:center;font:600 30px/1.15 var(--titre);margin:6px 0 12px}
+.dirT small{display:block;font:400 14px/1.4 var(--texte);color:var(--mut)}
 .cell b.big{font-size:clamp(44px,15vw,64px);line-height:1}
 #vTend{margin:10px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 #vTend.var{border:2px solid var(--ink)}
 #crbVent{touch-action:pan-y;cursor:crosshair}
-.sosB{flex:none;min-height:44px;min-width:64px;padding:0 10px;background:#c4001a;color:#fff;border-color:#c4001a;font:600 22px "Barlow Condensed",sans-serif}
+.sosB{flex:none;min-height:44px;min-width:64px;padding:0 10px;background:#c4001a;color:#fff;border-color:#c4001a;font:600 22px var(--titre)}
 .top{gap:10px;padding:6px 12px;position:sticky;top:0;z-index:1001;background:var(--bg)}#regUrg{scroll-margin-top:64px}.top .gps{flex:1;text-align:center}
 .ov.sos{display:block;overflow-y:auto;z-index:3000;text-align:left;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
 .ov.sos[hidden]{display:none}.ov.sos>div{margin:0 auto}
@@ -109,7 +111,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 .ov .sosH h1{font-size:40px;margin:0}
 .ov .sosH button{width:auto;flex:none;margin:0;min-height:46px;font-size:16px}
 .sosP{margin:10px 0 14px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
-.sosP b{display:block;font:600 clamp(26px,8.8vw,40px)/1.15 "Barlow Condensed",sans-serif;white-space:nowrap}
+.sosP b{display:block;font:600 clamp(26px,8.8vw,40px)/1.15 var(--titre);white-space:nowrap}
 #sosA{font-size:15px}.sosP.old{border-color:var(--down)}.sosP.old #sosA{color:var(--down);font-weight:600}
 a.sosL{display:flex;align-items:center;justify-content:center;min-height:60px;margin-top:10px;padding:8px 14px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);background:var(--card);font-size:19px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere}
 a.sosL[hidden]{display:none}a.sosL.red{background:#c4001a;border-color:#c4001a;color:#fff}
@@ -120,13 +122,90 @@ a.sosL.vise{outline:5px solid #e08a00;outline-offset:2px}
 .top{flex-wrap:wrap}.top .voc{flex:1 0 100%;margin:0 -12px -6px;width:auto}
 a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 .sos p{margin:8px 0}.sos .note a{color:inherit;font-weight:600}
+/* Accueil, commun aux deux styles */
+#p-nav{position:relative}
+#p-nav.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#p-nav>*{grid-column:1/-1;margin:0!important}
+#p-nav .grid{display:contents}
+#p-nav .grid>.cell{order:1;grid-column:auto!important}
+#p-nav #ventC{order:0;grid-row:span 2}
+#p-nav>:is(.mm,.cell){order:2}
+#p-nav>:is(.row,.sim){order:3}
+/* Style « Grand-voile » */
+:where(:root:not([data-style])) :where(.cell,.fig,.uns,input,select,.srt,.sosP,a.sosL,#lieuL,#vTend,#trQuoi.vieux){--bg:#fff;--ink:#062c3d;--mut:#3d5763;--line:#d3dfe4;--down:#c4001a;--sea:#00677d;--seaf:#cdeaf2;color:var(--ink)}
+:where(:root:not([data-style])) :where(.cell,.fig,#carte,#vTend,.sosP,a.sosL,.srt){border-radius:20px}
+:root:not([data-style]){
+  & .top{background:var(--ciel);border:0}
+  & .top .gps{color:#fff}
+  & .sosB{border-radius:22px;font-size:18px;padding:0 14px}
+  & .cell,& .fig{border-color:transparent}
+  & .cell{padding:10px 16px}
+  & input,& select{border-radius:14px}
+  & button:where(:not(.sosB,.srt,.voc,.uns button)){background:none;color:#fff;border:2px solid #7fb4c2;border-radius:24px;font-weight:600}
+  & button.off{color:var(--down);border-color:var(--down)}
+  & .al.inv button{background:#062c3d;border-color:#062c3d;color:#fff}
+  & button.pri{background:var(--or);border-color:var(--or);color:#062c3d;font-weight:700}
+  & .tabs{border:0;gap:2px}
+  & .tabs button{border:0}
+  & .tabs button.on{background:#fff;color:#062c3d}
+  & #rose{--mut:#3d5763;--line:#fff;--vent:#062c3d}
+  & #rose text{fill:#fff}
+  & .ciel{position:relative;margin:-12px -16px 44px;padding:10px 16px 1px;background:var(--ciel);color:#fff}
+  & .ciel small{color:#fff}
+  & .ciel::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 30' preserveAspectRatio='none'%3E%3Cpath d='M0 15C50 -5 90 -5 130 15S215 35 260 15S345 -5 390 15V0H0Z' fill='%2300677d'/%3E%3C/svg%3E") 0 0/100% 100%}
+  & #start{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 400' preserveAspectRatio='none'%3E%3Cpath d='M0 22C50 0 90 0 130 22S215 44 260 22S345 0 390 22V400H0Z' fill='%23062c3d'/%3E%3C/svg%3E") 0 100%/100% 46% no-repeat,var(--ciel)}
+  & #p-nav .speed{container-type:inline-size;position:relative;margin:-12px -16px 0!important;padding:0;background:var(--ciel)}
+  & #vit{position:absolute;right:19%;bottom:calc(64px + 3cqw);font-size:52.8cqw;line-height:.74;font-weight:700;letter-spacing:-.05em;color:#062c3d}
+  & #vit.long{font-size:38.5cqw}
+  & #p-nav .uns{position:absolute;left:16px;bottom:4px;margin:0;border:0;border-radius:22px;background:#fff}
+  & .uns button{border-radius:22px;background:none;font-weight:600;border:0}
+  & .uns button.on{background:#062c3d;color:#fff;box-shadow:inset 0 0 0 3px #fff}
+  & #p-nav .trend{position:absolute;left:0;top:2px;width:130px;flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;font-size:28px;line-height:1.1;font-weight:700}
+  & #fl{width:28px;height:24px}
+  & #vmax{color:#fff;font-size:19px;width:100%}
+  & #fl polygon{fill:#4d94a4}
+  &  .up #fl polygon{fill:var(--up)}& .dn #fl polygon{fill:var(--down)}
+  & #p-nav .mm{background:#cdeaf2;--seaf:#a9d8e6;--mut:#234653}
+}
+.voile{display:block;width:100%}
+.icone{display:block;width:120px;height:120px;margin:0 auto 14px;border-radius:27px;box-shadow:0 0 0 2px #fff}
+[data-style=regate] .voile{display:none}
+/* Style « Régate » : noir et jaune, choisi dans Réglages. Aucun gris pour le texte : il doit rester lisible au soleil.
+   Les secours de police sont étroits aussi : sans réseau, « 12.4 » doit tenir dans la largeur. */
+:root[data-style=regate]{color-scheme:dark;--bg:#000;--card:#000;--ink:#fff;--mut:#e3e8ec;--line:#69737d;--or:#ffd60a;--up:#4be383;--down:#ff7070;--sea:#7cc0ff;--seaf:#12355a;--vent:#7cc0ff;--raf:#ffa347;--texte:var(--etroit);--titre:var(--etroit);--etroit:"Saira Condensed","Roboto Condensed","sans-serif-condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
+[data-style=regate] body{font-size:18px;font-weight:500;line-height:1.35}
+[data-style=regate] :is(.num,.top,#vit,.trend,.cell b,h1,h2,h3,.dirT,#ventT,#ventF,.mm b,.sosB,.sosP b,#alH){font-weight:700}
+[data-style=regate] :is(button,input,select){font-size:19px;font-weight:600;border-radius:4px}
+[data-style=regate] :is(.note,.small,.cell small,.mm small,.gps,.dirT small,.srt small,#trQuoi small,.leg){font-size:17px;font-weight:500;line-height:1.3}
+[data-style=regate] :is(.cell,.fig,#carte,#vTend,.sim,.uns,.sosP,a.sosL,#lieuL,#trQuoi.vieux){border-radius:4px}
+[data-style=regate] .top{font-size:24px;border-bottom-width:2px}
+[data-style=regate] .sosB{font-size:22px}
+[data-style=regate] :is(button.pri,.tabs button.on){background:var(--or);color:#000;border-color:var(--or)}
+[data-style=regate] .srt.on{border-color:var(--or)}
+[data-style=regate] .tabs{padding:0 0 env(safe-area-inset-bottom);gap:0;border-top-width:2px}
+[data-style=regate] .tabs button{min-height:62px;border:0;border-radius:0;font-size:19px}
+[data-style=regate] #rose path{fill:var(--or)}
+[data-style=regate] #p-nav.on{gap:2px;margin:-12px -16px 0;background:var(--line);border-bottom:2px solid var(--line)}
+[data-style=regate] #p-nav>*{background:var(--bg)}
+[data-style=regate] #p-nav .cell{border:0;border-radius:0;padding:10px 16px}
+[data-style=regate] #p-nav .cell b{font-size:42px;line-height:1.05}
+[data-style=regate] #p-nav .speed{display:flex;flex-direction:column;align-items:center;padding:10px 0 0}
+[data-style=regate] #vit{font-size:min(60vw,330px);line-height:.8;letter-spacing:-.015em;color:var(--or);padding:.03em 0 .05em}
+[data-style=regate] #p-nav .uns{order:-1;align-self:flex-end;margin:0 16px 8px;border-width:2px}
+[data-style=regate] .uns button{font-size:20px;border-radius:0}
+[data-style=regate] #p-nav .trend{margin-top:-2px!important;padding:6px 16px 12px;font-size:38px;line-height:1}
+[data-style=regate] #p-nav #vmax{margin-left:auto;font-size:34px}
+[data-style=regate] #p-nav .nv0{background:#0a7a34}[data-style=regate] #p-nav .nv1{background:#c25e00}[data-style=regate] #p-nav .nv2{background:#c4001a}
+[data-style=regate] #p-nav>.row{gap:2px;background:var(--line)}
+[data-style=regate] #p-nav>.row button{border:0;border-radius:0;min-height:56px}
+[data-style=regate] #p-nav>.sim{border:0;padding:12px 16px}
 </style>
 </head>
 <body>
 <header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="efOui" hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
-  <div class="speed"><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
+  <div class="speed"><svg class="voile" viewBox="0 54 390 406" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C190 80 20 170 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M150 130L334 146M52 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
   <div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div>
   <div class="cell mm">
     <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
@@ -147,8 +226,8 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 </section>
 
 <section id="p-vent" class="page">
-  <svg id="rose" class="rose" viewBox="0 0 200 200" role="img" aria-label="Direction du vent"></svg>
-  <div class="dirT"><span id="vDir">--</span><small>nord en haut, la flèche montre où va le vent</small></div>
+  <div class="ciel"><svg id="rose" class="rose" viewBox="0 0 200 200" role="img" aria-label="Direction du vent"></svg>
+  <div class="dirT"><span id="vDir">--</span><small>nord en haut, la flèche montre où va le vent</small></div></div>
   <div class="grid">
     <div class="cell" id="vForC"><b id="vFor" class="big">--</b><small id="vForS">vent (nœuds)</small></div>
     <div class="cell" id="vRafC"><b id="vRaf" class="big">--</b><small id="vRafS">rafales (nœuds)</small></div>
@@ -198,6 +277,9 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 <section id="p-reg" class="page">
   <h3>Langue</h3>
   <label class="f"><span lang="mul">Langue / Language</span><select id="sLang" class="lgs"></select></label>
+  <h3>Apparence</h3>
+  <label class="f">Style<select id="sSty"><option value="">Grand-voile</option><option value="regate">Régate</option></select></label>
+  <p class="small">Grand-voile : couleurs de mer, vitesse dans la voile. Régate : noir et jaune, comme un instrument de bord.</p>
   <h3 id="regUrg">Urgence : contact personnel</h3>
   <label class="f">Nom<input id="sUrgN" type="text" maxlength="30" autocomplete="off" placeholder="Prénom"></label>
   <label class="f">Téléphone mobile<input id="sUrgT" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
@@ -280,6 +362,7 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 
 <div id="start" class="ov"><div>
   <select class="lgs" id="stLang" aria-label="Langue / Language"></select>
+  <img class="icone" src="icone.svg" alt="">
   <h1>VoxiSail</h1>
   <p>Vitesse en nœuds ou en km/h, tendance au son et à la vibration, distance, marée et alarmes.</p>
   <button id="go" class="pri">Démarrer avec le GPS</button>
@@ -319,14 +402,22 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " " + tr("mn") : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { lang: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { lang: "", style: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try {
   const garde = JSON.parse(localStorage.getItem(KEY) || "null");
   if (garde) Object.assign(S, { bateau: "Tiwal" }, garde);   // réglages d'avant le nom du bateau : l'appli disait « voilier Tiwal »
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 00h10";
+const VERSION = "2027-01-02 08h10";
+function rendStyle() {
+  const r = S.style === "regate";
+  if (r) document.documentElement.dataset.style = "regate"; else delete document.documentElement.dataset.style;
+  document.querySelector("meta[name=theme-color]").content = r ? "#000000" : "#00677d";
+  $("sSty").value = r ? "regate" : "";
+}
+rendStyle();
+$("sSty").onchange = () => { S.style = $("sSty").value; save(); rendStyle(); };
 /* ---------- Langue ---------- */
 // Le français est dans le code ; langues.js donne les autres langues, phrase par phrase. {0}, {1}… : valeurs insérées.
 const LGS = typeof LANGUES === "undefined" ? {} : LANGUES;
@@ -737,6 +828,7 @@ $("alOk").onclick = stop;
 function rendNav() {
   rendRetour(Date.now());
   $("vit").textContent = lisse === null ? "--.-" : v1(lisse);
+  $("vit").classList.toggle("long", $("vit").textContent.length > 3);
   $("tr").className = "trend" + (tend > 0 ? " up" : tend < 0 ? " dn" : "");
   $("fl").querySelector("polygon").setAttribute("points", tend < 0 ? "22,36 2,2 42,2" : "22,2 2,36 42,36");
   $("delta").textContent = (delta >= 0 ? "+" : "") + v1(delta);
