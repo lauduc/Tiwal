@@ -8,10 +8,11 @@
 <link rel="apple-touch-icon" href="icone.png">
 <title>VoxiSail – vitesse et marée</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Archivo:wdth,wght@85..100,500..800&family=Encode+Sans+Condensed:wght@500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-/* Deux styles, sans jour ni nuit : « Grand-voile » (base) et « Régate » (Réglages > Apparence, data-style="regate").
+/* Quatre styles, sans jour ni nuit : « Grand-voile » (base), et « Régate », « Pavillons », « Carte marine » au choix
+   (Réglages > Apparence, attribut data-style sur la page).
    VOICE: instrument de bord, net, lisible en plein soleil
    PICTURE: la vitesse géante écrite dans la grand-voile, la mer en dessous
    COLOUR and TYPE: eau turquoise, mer profonde, voile blanche, foc orange ; Outfit
@@ -152,7 +153,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #p-cap{text-align:center}
 #capV{display:block;font:700 clamp(84px,28vw,140px)/.9 var(--titre);letter-spacing:-.02em}
 #capT{min-height:1.3em;font:600 24px/1.3 var(--titre)}#capT.att{font-size:18px}
-#capR{display:block;width:min(78vw,340px,44dvh);margin:6px auto 0}
+#capR{display:block;width:min(78vw,340px,37dvh);margin:6px auto 0}
 #capD{transform-origin:100px 106px;transition:transform .9s linear}
 @media(prefers-reduced-motion:reduce){#capD{transition:none}}
 #p-cap .grid{margin-top:12px;grid-template-columns:1fr}#p-cap .note{text-align:left}
@@ -193,7 +194,8 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 }
 .voile{position:absolute;left:0;top:0;width:100%;height:calc(100% - 48px)}
 .icone{display:block;width:120px;height:120px;margin:0 auto 14px;border-radius:27px;box-shadow:0 0 0 2px #fff}
-[data-style=regate] .voile{display:none}
+.bague{display:none}
+[data-style] .voile{display:none}
 /* Style « Régate » : noir et jaune, choisi dans Réglages. Aucun gris pour le texte : il doit rester lisible au soleil.
    Les secours de police sont étroits aussi : sans réseau, « 12.4 » doit tenir dans la largeur. */
 :root[data-style=regate]{color-scheme:dark;--bg:#000;--card:#000;--ink:#fff;--mut:#e3e8ec;--line:#69737d;--or:#ffd60a;--up:#4be383;--down:#ff7070;--sea:#7cc0ff;--seaf:#12355a;--vent:#7cc0ff;--raf:#ffa347;--texte:var(--etroit);--titre:var(--etroit);--etroit:"Saira Condensed","Roboto Condensed","sans-serif-condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
@@ -225,13 +227,86 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 [data-style=regate] #p-nav>.row{gap:2px;background:var(--line)}
 [data-style=regate] #p-nav>.row button{border:0;border-radius:0;min-height:46px;font-size:18px}
 [data-style=regate] #p-nav>.sim{border:0;padding:12px 16px}
+/* Communs à « Pavillons » et « Carte marine », sur fond clair */
+:is([data-style=pavillons],[data-style=carte]){
+  & #p-nav .speed{display:flex;align-items:center;justify-content:center;margin:-12px -16px 0!important;padding-bottom:54px}
+  & #vit{position:relative;line-height:.74;font-weight:700}
+  & button{font-weight:600}
+  & .tabs button{border:0}
+  & .ciel{margin:-12px -16px 12px;padding:10px 16px 8px}
+  & .cell.nv0,& .cell.nv1,& .cell.nv2{--mut:#fff}
+  & :is(h1,h2,h3,.cell b,.trend,.top,.dirT,#ventT,#ventF,.sosB,#alH){font-weight:700}
+}
+/* Style « Pavillons » : aplats jaune, bleu et blanc, chiffres marine */
+:root[data-style=pavillons]{--texte:Archivo,system-ui,sans-serif;--titre:Archivo,system-ui,sans-serif;--or:#ffd200;--bg:#fff;--ink:#0a1f44;--mut:#2f4163;--line:#9fb0c9;--card:#fff;--up:#0a1f44;--down:#c4001a;--sea:#0050b5;--seaf:#d9e8f8;--vent:#0050b5;--raf:#c25e00}
+[data-style=pavillons]{
+  & :is(.cell b,.mm b,h1,h2,.dirT){font-stretch:85%;font-weight:800}
+  & :is(button,input,select,.cell,.fig,#carte,#vTend,.sim,.uns,.sosP,a.sosL,#lieuL,#trQuoi.vieux){border-radius:0}
+  & button:where(:not(.sosB,.voc,.uns button,.tabs button)){border:3px solid var(--ink)}
+  & .sosB{font-size:18px}
+  & .top{border-bottom:0}
+  & .top .gps{color:var(--ink)}
+  & .tabs{padding:0 0 env(safe-area-inset-bottom);gap:0;border-top:4px solid var(--ink)}
+  & .tabs button{min-height:60px;font-size:14px}
+  & .ciel{background:#0050b5;color:#fff}
+  & .ciel small{color:#fff}
+  & #rose{--mut:#0a1f44;--line:#fff;--vent:#0a1f44}
+  & #rose text{fill:#fff}
+  & #vTend{border:0;background:var(--or)}
+  & #start{--bg:#0050b5;color:#fff;--mut:#fff;& button:not(.sosB){background:none;color:#fff;border-color:#fff}& button.pri{background:var(--or);color:#0a1f44;border-color:var(--or)}}
+  & #p-nav.on{gap:0;margin:-12px -16px 0}
+  & #p-nav .speed{margin:0!important;background:var(--or)}
+  & #vit{font-size:min(56cqw,112cqh);font-weight:800;letter-spacing:-.05em}
+  & #vit.long{font-size:min(44cqw,112cqh)}
+  & #p-nav .uns{border:3px solid var(--ink);background:none}
+  & .uns button{background:none;color:var(--ink);font-weight:700;min-height:40px}
+  & .uns button.on{background:var(--ink);color:#fff}
+  & #fl polygon{fill:#a88a00}
+  & .up #fl polygon{fill:var(--up)}& .dn #fl polygon{fill:var(--down)}
+  & #vmax{color:var(--ink)}
+  & #p-nav .cell{border:0;padding:6px 16px}
+  & #p-nav .grid>.cell:nth-last-child(1){background:#d9e8f8}
+  & #p-nav .mm{--ink:#fff;--mut:#fff;--card:#0050b5;--seaf:#003b87;--sea:#fff;background:#0050b5;color:#fff}
+  & #p-nav .retC{--mut:#fff;background:#0a1f44;color:#fff}
+  & #p-nav>.row{gap:0}
+  & #p-nav>.row button{border-width:0;min-height:46px}
+  & #p-nav>.row button+button{border-left:3px solid var(--ink)}
+  & main:has(#p-nav.on){padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+/* Style « Carte marine » : couleurs des cartes papier, vitesse dans la rose */
+:root[data-style=carte]{--texte:"Encode Sans Condensed","Roboto Condensed","sans-serif-condensed",system-ui,sans-serif;--titre:var(--texte);--or:#9c0f5f;--bg:#f6e3a8;--ink:#14222e;--mut:#37444e;--line:#b39a50;--card:#fff;--up:#0a6e2f;--down:#b80018;--sea:#0b5c94;--seaf:#c3e0f2;--vent:#0b5c94;--raf:#c25e00}
+[data-style=carte]{
+  & :is(button,input,select,.cell,.fig,#carte,#vTend,.sim,.uns,.sosP,a.sosL,#lieuL,#trQuoi.vieux){border-radius:8px}
+  & button:where(:not(.sosB,.voc,.uns button,.tabs button)){border:2px solid var(--ink)}
+  & button.pri{background:var(--or);border-color:var(--or);color:#fff}
+  & .top{background:#fff;border-bottom:2px solid var(--ink)}
+  & .top .gps{color:var(--ink)}
+  & .tabs{background:#fff;border-top:2px solid var(--ink)}
+  & .tabs button{font-size:16px}
+  @media(max-width:389px){& .tabs button{font-size:14px}}
+  & .tabs button.on{background:var(--or);color:#fff}
+  & .ciel,& #p-nav .speed{background:#d9ecf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 120' preserveAspectRatio='none'%3E%3Cpath d='M0 60C70 20 120 90 190 60S330 0 390 30V120H0Z' fill='%23c3e0f2' stroke='%234f93bf' stroke-width='1.5'/%3E%3Cpath d='M0 100C90 70 150 120 230 95S340 60 390 80V120H0Z' fill='%23a9d0e9' stroke='%234f93bf' stroke-width='1.5'/%3E%3C/svg%3E") 0 100%/100% 120px no-repeat;border-bottom:2px solid var(--ink)}
+  & .ciel{background-size:100% 46px;padding-bottom:44px}
+  & .ciel small{color:var(--ink)}
+  & #rose{--line:#9c0f5f;--mut:#9c0f5f}
+  & #start{--bg:#d9ecf7}
+  & .bague{display:block;position:absolute;left:0;top:6px;width:100%;height:calc(100% - 58px)}
+  & #p-nav .speed{padding-top:22px}
+  & #vit{font-size:min(47cqw,100cqh);letter-spacing:-.03em}
+  & #vit.long{font-size:min(40cqw,100cqh)}
+  & #p-nav .uns{border:2px solid var(--ink)}
+  & .uns button{border-radius:0;min-height:40px}
+  & #fl polygon{fill:#6f97b0}
+  & .up #fl polygon{fill:var(--up)}& .dn #fl polygon{fill:var(--down)}
+  & #vmax{color:var(--ink)}
+}
 </style>
 </head>
 <body>
 <header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="efOui" hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
-  <div class="speed"><svg class="voile" viewBox="0 54 390 386" preserveAspectRatio="none" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C150 66 6 160 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M118 130L334 146M32 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><div id="vit" class="num">--.-</div><div class="pied"><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div><div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div></div></div>
+  <div class="speed"><svg class="voile" viewBox="0 54 390 386" preserveAspectRatio="none" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C150 66 6 160 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M118 130L334 146M32 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><svg class="bague" viewBox="0 0 390 376" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="195" cy="188" r="180" fill="#fff"/><path d="M195.0 8.0L195.0 26.0M210.7 8.7L209.9 17.7M226.3 10.7L224.7 19.6M241.6 14.1L239.3 22.8M256.6 18.9L253.5 27.3M271.1 24.9L267.3 33.0M285.0 32.1L276.0 47.7M298.2 40.6L293.1 47.9M310.7 50.1L304.9 57.0M322.3 60.7L315.9 67.1M332.9 72.3L326.0 78.1M342.4 84.8L335.1 89.9M350.9 98.0L335.3 107.0M358.1 111.9L350.0 115.7M364.1 126.4L355.7 129.5M368.9 141.4L360.2 143.7M372.3 156.7L363.4 158.3M374.3 172.3L365.3 173.1M375.0 188.0L357.0 188.0M374.3 203.7L365.3 202.9M372.3 219.3L363.4 217.7M368.9 234.6L360.2 232.3M364.1 249.6L355.7 246.5M358.1 264.1L350.0 260.3M350.9 278.0L335.3 269.0M342.4 291.2L335.1 286.1M332.9 303.7L326.0 297.9M322.3 315.3L315.9 308.9M310.7 325.9L304.9 319.0M298.2 335.4L293.1 328.1M285.0 343.9L276.0 328.3M271.1 351.1L267.3 343.0M256.6 357.1L253.5 348.7M241.6 361.9L239.3 353.2M226.3 365.3L224.7 356.4M210.7 367.3L209.9 358.3M195.0 368.0L195.0 350.0M179.3 367.3L180.1 358.3M163.7 365.3L165.3 356.4M148.4 361.9L150.7 353.2M133.4 357.1L136.5 348.7M118.9 351.1L122.7 343.0M105.0 343.9L114.0 328.3M91.8 335.4L96.9 328.1M79.3 325.9L85.1 319.0M67.7 315.3L74.1 308.9M57.1 303.7L64.0 297.9M47.6 291.2L54.9 286.1M39.1 278.0L54.7 269.0M31.9 264.1L40.0 260.3M25.9 249.6L34.3 246.5M21.1 234.6L29.8 232.3M17.7 219.3L26.6 217.7M15.7 203.7L24.7 202.9M15.0 188.0L33.0 188.0M15.7 172.3L24.7 173.1M17.7 156.7L26.6 158.3M21.1 141.4L29.8 143.7M25.9 126.4L34.3 129.5M31.9 111.9L40.0 115.7M39.1 98.0L54.7 107.0M47.6 84.8L54.9 89.9M57.1 72.3L64.0 78.1M67.7 60.7L74.1 67.1M79.3 50.1L85.1 57.0M91.8 40.6L96.9 47.9M105.0 32.1L114.0 47.7M118.9 24.9L122.7 33.0M133.4 18.9L136.5 27.3M148.4 14.1L150.7 22.8M163.7 10.7L165.3 19.6M179.3 8.7L180.1 17.7" stroke="#9c0f5f" stroke-width="2"/><circle cx="195" cy="188" r="180" fill="none" stroke="#9c0f5f" stroke-width="3"/><circle cx="195" cy="188" r="156" fill="none" stroke="#9c0f5f" stroke-width="1.5"/></svg><div id="vit" class="num">--.-</div><div class="pied"><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div><div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div></div></div>
   <div class="cell mm">
     <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
     <div class="fig mini"><svg id="crbMini" role="img" aria-label="Courbe de marée des 12 prochaines heures"></svg></div>
@@ -310,8 +385,8 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <h3>Langue</h3>
   <label class="f"><span lang="mul">Langue / Language</span><select id="sLang" class="lgs"></select></label>
   <h3>Apparence</h3>
-  <label class="f">Style<select id="sSty"><option value="">Grand-voile</option><option value="regate">Régate</option></select></label>
-  <p class="small">Grand-voile : couleurs de mer, vitesse dans la voile. Régate : noir et jaune, comme un instrument de bord.</p>
+  <label class="f">Style<select id="sSty"><option value="">Grand-voile</option><option value="regate">Régate</option><option value="pavillons">Pavillons</option><option value="carte">Carte marine</option></select></label>
+  <p class="small">Grand-voile : couleurs de mer, vitesse dans la voile. Régate : noir et jaune, comme un instrument de bord. Pavillons : grands blocs jaunes, bleus et blancs. Carte marine : couleurs des cartes papier.</p>
   <h3 id="regUrg">Urgence : contact personnel</h3>
   <label class="f">Nom<input id="sUrgN" type="text" maxlength="30" autocomplete="off" placeholder="Prénom"></label>
   <label class="f">Téléphone mobile<input id="sUrgT" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
@@ -443,10 +518,10 @@ try {
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
 const VERSION = "2027-01-02 08h40";
 function rendStyle() {
-  const r = S.style === "regate";
-  if (r) document.documentElement.dataset.style = "regate"; else delete document.documentElement.dataset.style;
-  document.querySelector("meta[name=theme-color]").content = r ? "#000000" : "#00677d";
-  $("sSty").value = r ? "regate" : "";
+  const barre = { regate: "#000000", pavillons: "#ffffff", carte: "#ffffff" }[S.style];   // couleur de la barre du navigateur
+  if (barre) document.documentElement.dataset.style = S.style; else delete document.documentElement.dataset.style;
+  document.querySelector("meta[name=theme-color]").content = barre || "#00677d";
+  $("sSty").value = barre ? S.style : "";
 }
 rendStyle();
 $("sSty").onchange = () => { S.style = $("sSty").value; save(); rendStyle(); };
