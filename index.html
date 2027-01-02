@@ -499,6 +499,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <p class="small">L'alerte regarde les 3 prochaines heures de prévision. Trois notes qui montent : ça va forcir. Trois notes qui descendent : ça va mollir.</p>
   <label class="f">Annoncer l'heure toutes les 30 mn<input id="sAnnH" type="checkbox"></label>
   <label class="f">Jingle quand le record de vitesse est battu<input id="sRec" type="checkbox"></label>
+  <label class="f">Guidage vocal sur la page homme à la mer<input id="sMobV" type="checkbox"></label>
   <label class="f">Volume des bips (plus bas = voix plus présente)<input id="sVolB" type="range" min="0.05" max="0.5" step="0.05"></label>
   <label class="f">« Ding » avant chaque annonce<input id="sDing" type="checkbox"></label>
   <p class="small">La voix est déjà au maximum que permet le navigateur : monte le volume média du téléphone, et baisse les bips si la voix paraît faible à côté.</p>
@@ -568,14 +569,14 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " " + tr("mn") : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { te: 1.5, ta: null, margeE: 0.5, margeA: 0.5, alPas: 30, sonde: null, pont: null, pasE: 0, pasA: 0, lang: "", style: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annCap: 10, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { te: 1.5, ta: null, margeE: 0.5, margeA: 0.5, alPas: 30, sonde: null, pont: null, pasE: 0, pasA: 0, lang: "", style: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annCap: 10, annEau: false, annH: true, rec: true, mobVoix: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try {
   const garde = JSON.parse(localStorage.getItem(KEY) || "null");
   if (garde) Object.assign(S, { bateau: "Tiwal" }, garde);   // réglages d'avant le nom du bateau : l'appli disait « voilier Tiwal »
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 10h10";
+const VERSION = "2027-01-02 10h30";
 function rendStyle() {
   const barre = { regate: "#000000", pavillons: "#ffffff", carte: "#ffffff" }[S.style];   // couleur de la barre du navigateur
   if (barre) document.documentElement.dataset.style = S.style; else delete document.documentElement.dataset.style;
@@ -1290,7 +1291,7 @@ function tick() {
   $("hHeure").textContent = hhmm(n);
   if (t0 !== null) { const s = Math.floor((n - t0) / 1000); $("hDuree").textContent = Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) + ":" + d2(s % 60); }
   $("hGps").textContent = gpsTxt;
-  verifAlarmes(); rendMaree(); rendRetour(n); rendCap(); rendMob();
+  verifAlarmes(); rendMaree(); rendRetour(n); rendCap(); rendMob(); guideMob(n);
   const dh = new Date(n), km = dh.getHours() * 60 + dh.getMinutes();
   if (ac && S.annH && !alarme && !mobVu && dh.getMinutes() % 30 === 0 && km !== lastH) {
     lastH = km; dire(tr("Il est {0}", heureV(dh)));
@@ -1406,6 +1407,7 @@ const mobHaut = () => { const v = window.visualViewport; if (v) $("mob").style.s
 if (window.visualViewport) visualViewport.addEventListener("resize", mobHaut);
 function ouvreMob() {
   if (alarme) stop();
+  mobEtat = mobRef = null; mobLoin = mobPerte = false; mobVoixT = Date.now() - 6000;   // première annonce 6 s environ après l'ouverture
   mobVu = true; $("mob").hidden = false; $("mob").scrollTop = 0; mobFinNon();
   if (mobBouOk) Boussole.demarre(rendMob);
   mobHaut(); rendMob();
@@ -1454,6 +1456,7 @@ function rendMob() {
     + (mob.lat === null ? "" : (Math.abs(ec) > 3 ? " " + tr(ec < 0 ? "Position relevée {0} s avant l'appui." : "Position relevée {0} s après l'appui.", Math.abs(ec)) : "") + " " + tr("La personne a pu dériver depuis."));
   $("mobP").hidden = mob.lat === null;
   if (mob.lat !== null) { $("mobLat").textContent = dmLat(mob); $("mobLon").textContent = dmLon(mob); }
+  mobEtat = { d, lim, pres, sure, o, rel, gps: route !== null, vu: su, frais: frais && !perdu, acc: p ? p.acc || 0 : 0 };
   // Cercle : son rayon est la distance, à l'échelle écrite en bas
   if (!su) { $("mobR").innerHTML = ""; return; }
   if (!mobEch || d > mobEch || d < mobEch * .45) { mobEch = 25; while (mobEch < d) mobEch *= 2; }
@@ -1467,6 +1470,29 @@ function rendMob() {
   f.setAttribute("d", `M0 ${16 - g}L${g * .5} ${16 - g * .35}H${g * .2}V${g * .7}H${-g * .2}V${16 - g * .35}H${-g * .5}Z`); moi.setAttribute("cy", -r);
   $("mobNo").style.transform = `rotate(${tourne(0, -haut).toFixed(1)}deg)`; $("mobF").style.transform = `rotate(${tourne(1, vers - haut).toFixed(1)}deg)`;
   $("mobR").setAttribute("aria-label", t || tr("Direction de la personne"));
+}
+/* Guidage à la voix, page ouverte : distance, rapprochement ou éloignement, côté à prendre quand la flèche est sûre */
+let mobEtat = null, mobVoixT = 0, mobRef = null, mobLoin = false, mobPerte = false;   // mobRef : distance à laquelle on compare ; mobLoin : on a quitté le point
+const enDist = d => {
+  if (d < 1000) { const m = d < 20 ? Math.round(d) : d < 100 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10; return m + " " + pl(m, "mètre", "mètres"); }
+  const x = Math.round(d / (kmh() ? 1000 : 1852) * 10) / 10; return nb(x) + " " + (kmh() ? pl(x, "kilomètre", "kilomètres") : pl(x, "mille", "milles"));
+};
+function guideMob(n) {
+  const E = mobEtat;
+  if (!mob || !mobVu || !E || !E.vu || !ac || sos || alarme || !S.mobVoix || appliParle()) return;
+  const parle = x => { mobVoixT = n; dire(x, true); };
+  if (!E.frais) { if (!mobPerte) { mobPerte = true; parle(tr("GPS perdu, guidage arrêté")); } return; }
+  const arrive = E.pres && mobLoin;   // dit aussitôt, sans attendre son tour
+  if (!E.pres && E.d > E.lim * 1.3) mobLoin = true; else if (E.pres) mobLoin = false;
+  if (!arrive && !mobPerte && n - mobVoixT < (E.pres || E.d > 200 ? 20000 : 12000)) return;
+  mobPerte = false;
+  const t = [enDist(E.d)];
+  // Un écart plus petit que l'erreur du GPS ne veut rien dire : on garde alors la même distance de comparaison
+  const e = mobRef === null ? 0 : E.d - mobRef;
+  if (mobRef === null || Math.abs(e) > Math.max(5, E.acc)) { mobRef = E.d; if (e && !arrive) t.push(tr(e < 0 ? "on se rapproche" : "on s'éloigne")); }
+  if (arrive) t.unshift(tr("Vous y êtes, regardez l'eau"));
+  else if (E.sure) t.push(tr(E.o <= 10 ? "droit devant" : E.o >= 160 ? "demi-tour" : E.gps ? (E.rel > 0 ? "plus à tribord, à droite" : "plus à bâbord, à gauche") : E.rel > 0 ? "plus à droite" : "plus à gauche"));   // boussole : le côté est celui du téléphone
+  parle(t.join(", "));
 }
 let mobFinT = 0;
 function mobFinNon() { clearTimeout(mobFinT); mobFinT = 0; $("mobFin").textContent = tr("Terminer"); }
@@ -1926,7 +1952,7 @@ $("pReg").onclick = () => { document.querySelector(".tabs [data-p=reg]").click()
 const champs = [["sAlPas", "alPas", Number], ["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
 champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
 $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
-["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
+["sAnnH:annH", "sRec:rec", "sDing:ding", "sMobV:mobVoix"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
 $("sZ0").value = S.z0 ?? ""; $("sZ0").placeholder = S.z0est ? "auto ≈ " + S.z0est : "auto";
 $("sZ0").onchange = () => { const v = $("sZ0").value.trim(); S.z0 = v === "" ? null : +v.replace(",", "."); save(); rendMaree(); };
 $("sVolB").value = S.volBip; $("sVolB").oninput = () => { S.volBip = +$("sVolB").value; save(); if (ac) bip(1400, .09, 0); };
