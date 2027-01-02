@@ -122,15 +122,32 @@ a.sosL.vise{outline:5px solid #e08a00;outline-offset:2px}
 .top{flex-wrap:wrap}.top .voc{flex:1 0 100%;margin:0 -12px -6px;width:auto}
 a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 .sos p{margin:8px 0}.sos .note a{color:inherit;font-weight:600}
-/* Accueil, commun aux deux styles */
+/* Accueil, commun aux deux styles : tout tient sans défiler, la vitesse prend la hauteur qui reste */
+main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+#p-nav.on{flex:1;grid-template-rows:minmax(170px,1fr)}
+#p-nav .speed{container-type:size;position:relative;padding:0}
+#p-nav .pied{position:absolute;left:16px;right:16px;bottom:4px;height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#p-nav .uns{margin:0}#p-nav .uns button{min-width:70px}
+#p-nav .trend{margin:0;display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:center;font-size:24px;line-height:1}
+#p-nav #fl{width:24px;height:21px;grid-row:span 2}#p-nav #vmax{font-size:16px;line-height:1.1}
+#p-nav .cell{padding:6px 12px}#p-nav .cell small{font-size:13px;line-height:1.25}
+#p-nav .cell b{font-size:25px;line-height:1.1}#p-nav #ventF{font-size:20px}#p-nav #ventT{font-size:16px;margin-top:2px}#p-nav #ventT i{font-size:22px}
+#p-nav .grid>.cell:not(#ventC),#p-nav .retC{display:flex;align-items:center;gap:10px}#p-nav .grid>.cell:not(#ventC) b,#p-nav .retC b{flex:none}
+#p-nav .mm{padding:6px 8px 6px 12px}#p-nav .mm b{font-size:30px;line-height:1}#p-nav .fig.mini{height:66px}
+#p-nav>.row{flex-wrap:nowrap;gap:8px}#p-nav>.row button{flex:1 1 auto;min-height:44px;padding:0 8px;font-size:15px;white-space:nowrap}
+#p-nav .sim{padding:6px 12px}@media(max-height:820px){#p-nav .sim .small{display:none}}
 #p-nav{position:relative}
-#p-nav.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#p-nav.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #p-nav>*{grid-column:1/-1;margin:0!important}
 #p-nav .grid{display:contents}
 #p-nav .grid>.cell{order:1;grid-column:auto!important}
 #p-nav #ventC{order:0;grid-row:span 2}
 #p-nav>:is(.mm,.cell){order:2}
 #p-nav>:is(.row,.sim){order:3}
+@media(max-height:700px){
+  #p-nav.on{gap:4px}#p-nav .cell{padding:5px 10px}#p-nav .cell b{font-size:22px}#p-nav .retC b{font-size:19px}#p-nav .cell small{font-size:12px;line-height:1.2}
+  #p-nav .mm{padding:4px 6px 4px 10px}#p-nav .mm b{font-size:25px}#p-nav .fig.mini{height:56px}#p-nav #ventF{font-size:18px}
+}
 /* Style « Grand-voile » */
 :where(:root:not([data-style])) :where(.cell,.fig,.uns,input,select,.srt,.sosP,a.sosL,#lieuL,#vTend,#trQuoi.vieux){--bg:#fff;--ink:#062c3d;--mut:#3d5763;--line:#d3dfe4;--down:#c4001a;--sea:#00677d;--seaf:#cdeaf2;color:var(--ink)}
 :where(:root:not([data-style])) :where(.cell,.fig,#carte,#vTend,.sosP,a.sosL,.srt){border-radius:20px}
@@ -154,20 +171,18 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
   & .ciel small{color:#fff}
   & .ciel::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 30' preserveAspectRatio='none'%3E%3Cpath d='M0 15C50 -5 90 -5 130 15S215 35 260 15S345 -5 390 15V0H0Z' fill='%2300677d'/%3E%3C/svg%3E") 0 0/100% 100%}
   & #start{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 400' preserveAspectRatio='none'%3E%3Cpath d='M0 22C50 0 90 0 130 22S215 44 260 22S345 0 390 22V400H0Z' fill='%23062c3d'/%3E%3C/svg%3E") 0 100%/100% 46% no-repeat,var(--ciel)}
-  & #p-nav .speed{container-type:inline-size;position:relative;margin:-12px -16px 0!important;padding:0;background:var(--ciel)}
-  & #vit{position:absolute;right:19%;bottom:calc(64px + 3cqw);font-size:52.8cqw;line-height:.74;font-weight:700;letter-spacing:-.05em;color:#062c3d}
-  & #vit.long{font-size:38.5cqw}
-  & #p-nav .uns{position:absolute;left:16px;bottom:4px;margin:0;border:0;border-radius:22px;background:#fff}
+  & #p-nav .speed{margin:-12px -16px 0!important;background:linear-gradient(var(--ciel) calc(100% - 52px),var(--bg) 0)}
+  & #vit{position:absolute;right:19%;bottom:calc(52px + 12.5cqh);font-size:min(52.8cqw,35cqh + 18cqw - 18px);line-height:.74;font-weight:700;letter-spacing:-.05em;color:#062c3d}
+  & #vit.long{font-size:min(38.5cqw,28cqh + 12cqw - 14px)}
+  & #p-nav .uns{border:0;border-radius:22px;background:#fff}
   & .uns button{border-radius:22px;background:none;font-weight:600;border:0}
   & .uns button.on{background:#062c3d;color:#fff;box-shadow:inset 0 0 0 3px #fff}
-  & #p-nav .trend{position:absolute;left:0;top:2px;width:130px;flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;font-size:28px;line-height:1.1;font-weight:700}
-  & #fl{width:28px;height:24px}
-  & #vmax{color:#fff;font-size:19px;width:100%}
-  & #fl polygon{fill:#4d94a4}
-  &  .up #fl polygon{fill:var(--up)}& .dn #fl polygon{fill:var(--down)}
+  & #p-nav .trend{font-weight:700}
+  & #fl polygon{fill:#7fb4c2}
+  & .up #fl polygon{fill:var(--up)}& .dn #fl polygon{fill:var(--down)}
   & #p-nav .mm{background:#cdeaf2;--seaf:#a9d8e6;--mut:#234653}
 }
-.voile{display:block;width:100%}
+.voile{position:absolute;left:0;top:0;width:100%;height:calc(100% - 48px)}
 .icone{display:block;width:120px;height:120px;margin:0 auto 14px;border-radius:27px;box-shadow:0 0 0 2px #fff}
 [data-style=regate] .voile{display:none}
 /* Style « Régate » : noir et jaune, choisi dans Réglages. Aucun gris pour le texte : il doit rester lisible au soleil.
@@ -187,17 +202,18 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 [data-style=regate] #rose path{fill:var(--or)}
 [data-style=regate] #p-nav.on{gap:2px;margin:-12px -16px 0;background:var(--line);border-bottom:2px solid var(--line)}
 [data-style=regate] #p-nav>*{background:var(--bg)}
-[data-style=regate] #p-nav .cell{border:0;border-radius:0;padding:10px 16px}
-[data-style=regate] #p-nav .cell b{font-size:42px;line-height:1.05}
-[data-style=regate] #p-nav .speed{display:flex;flex-direction:column;align-items:center;padding:10px 0 0}
-[data-style=regate] #vit{font-size:min(60vw,330px);line-height:.8;letter-spacing:-.015em;color:var(--or);padding:.03em 0 .05em}
-[data-style=regate] #p-nav .uns{order:-1;align-self:flex-end;margin:0 16px 8px;border-width:2px}
+[data-style=regate] #p-nav .cell{border:0;border-radius:0;padding:5px 14px}
+@media(min-height:701px){[data-style=regate] #p-nav .cell b{font-size:30px}[data-style=regate] #p-nav .cell small{font-size:15px}}
+[data-style=regate] #p-nav .speed{display:flex;align-items:center;justify-content:center;padding-bottom:54px}
+[data-style=regate] #vit{font-size:min(60cqw,125cqh);line-height:.74;letter-spacing:-.015em;color:var(--or)}
+[data-style=regate] #p-nav .pied{bottom:8px}
+[data-style=regate] #p-nav .uns{border-width:2px}
+[data-style=regate] #p-nav .trend{font-size:30px}[data-style=regate] #p-nav #vmax{font-size:20px}
 [data-style=regate] .uns button{font-size:20px;border-radius:0}
-[data-style=regate] #p-nav .trend{margin-top:-2px!important;padding:6px 16px 12px;font-size:38px;line-height:1}
-[data-style=regate] #p-nav #vmax{margin-left:auto;font-size:34px}
 [data-style=regate] #p-nav .nv0{background:#0a7a34}[data-style=regate] #p-nav .nv1{background:#c25e00}[data-style=regate] #p-nav .nv2{background:#c4001a}
+[data-style=regate] main:has(#p-nav.on){padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 [data-style=regate] #p-nav>.row{gap:2px;background:var(--line)}
-[data-style=regate] #p-nav>.row button{border:0;border-radius:0;min-height:56px}
+[data-style=regate] #p-nav>.row button{border:0;border-radius:0;min-height:46px;font-size:18px}
 [data-style=regate] #p-nav>.sim{border:0;padding:12px 16px}
 </style>
 </head>
@@ -205,13 +221,12 @@ a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 <header class="top"><span id="hHeure" class="num">--:--</span><span id="hGps" class="gps">GPS arrêté</span><span id="hDuree" class="num">0:00:00</span><button class="sosB" data-sos aria-label="Mayday, urgence">MAYDAY</button><button class="voc" data-voc hidden></button><button class="voc ko" id="efOui" hidden></button></header>
 <main>
 <section id="p-nav" class="page on">
-  <div class="speed"><svg class="voile" viewBox="0 54 390 406" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C190 80 20 170 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M150 130L334 146M52 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><div id="vit" class="num">--.-</div><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div></div>
-  <div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div>
+  <div class="speed"><svg class="voile" viewBox="0 54 390 386" preserveAspectRatio="none" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C150 66 6 160 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M118 130L334 146M32 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><div id="vit" class="num">--.-</div><div class="pied"><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div><div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div></div></div>
   <div class="cell mm">
     <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
     <div class="fig mini"><svg id="crbMini" role="img" aria-label="Courbe de marée des 12 prochaines heures"></svg></div>
   </div>
-  <div class="cell" style="margin-bottom:10px"><b id="ret">--</b><small id="retS">temps de retour estimé</small></div>
+  <div class="cell retC"><b id="ret">--</b><small id="retS">temps de retour estimé</small></div>
   <div class="grid">
     <div class="cell" style="grid-column:1/-1"><b id="dist">0.00</b><small><span class="uniD">milles</span> parcourus</small></div>
     <div class="cell" id="ventC"><b id="vent">--</b><div id="ventF"></div><small id="ventS">vent</small><div id="ventT" hidden><i></i><span></span></div></div>
@@ -409,7 +424,7 @@ try {
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 08h10";
+const VERSION = "2027-01-02 08h20";
 function rendStyle() {
   const r = S.style === "regate";
   if (r) document.documentElement.dataset.style = "regate"; else delete document.documentElement.dataset.style;
