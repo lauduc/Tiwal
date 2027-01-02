@@ -70,8 +70,10 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:end}
 #alH{font:600 90px/1 var(--titre);margin:10px 0}
 #alX{font-size:24px;margin:0}
 #msg{min-height:1.5em}
+#regBat{scroll-margin-top:72px}#pRes .cell{margin:10px 0}#pRes b{white-space:normal;font-size:24px}#pRes .non b{color:var(--down)}#pRes small{display:block}
 .mm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px;padding:8px 10px 8px 14px}
 .mm b{font:600 44px/1 var(--titre)}.mm small{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
+.eauL{display:flex;align-items:baseline;gap:8px}#mar1{font:600 17px/1.2 var(--titre);white-space:nowrap}#mar1:empty,#mar2:empty{display:none}
 .fig.mini{height:104px;margin:0;border:0;border-radius:8px}
 .ac{position:relative;margin:8px 0}
 .ac input{margin-top:4px}
@@ -157,10 +159,11 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #capR{display:block;width:min(78vw,340px,37dvh);margin:6px auto 0}
 #capD{transform-origin:100px 106px;transition:transform .9s linear}
 @media(prefers-reduced-motion:reduce){#capD{transition:none}}
-#capD.vif{transition-duration:.12s}#capS{display:block;min-height:1.4em;font-size:14px}#capB{margin:8px 0}#capB[hidden]{display:none}#p-cap .grid{margin-top:12px}
+#capD.vif{transition-duration:.12s}#capS{display:block;min-height:1.4em;font-size:14px}#capB{margin:8px 0}#capB[hidden]{display:none}#p-cap .grid{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#p-cap .cell{padding:8px 4px}#p-cap .cell b{font-size:26px}#p-cap .cell small{display:block;line-height:1.25}
+#p-cap .cell svg{width:11px;height:13px;margin-right:4px;vertical-align:-1px}#capW[hidden],#p-cap .cell svg[hidden]{display:none}
 @media(max-height:700px){#capV{font-size:84px}#capR{width:35dvh}#capT{font-size:20px}}#p-cap .note{text-align:left}
 /* Page Homme à la mer : par-dessus tout, sauf l'écran Mayday */
-#mob{--fl:var(--or);display:flex;flex-direction:column;align-items:center;z-index:2500;padding:10px 16px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
+#mob{--fl:var(--or);display:flex;flex-direction:column;align-items:center;z-index:2500;bottom:auto;height:var(--vv,100dvh);padding:10px 16px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
 #mob[hidden]{display:none}[data-style=pavillons] #mob{--fl:#0050b5}
 #mob>div{flex:1;display:flex;flex-direction:column;max-width:480px}
 #mob h1{font-size:25px;margin:0;text-align:left}#mob .sosH{gap:10px}
@@ -170,9 +173,11 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 #mobR{display:block;flex:1 1 200px;min-height:160px;width:100%}
 #mobR text{font:600 13px var(--texte);fill:var(--mut)}#mobR #mobNo text{font-size:20px;font-weight:700;fill:var(--ink)}
 #mobF,#mobNo{transition:transform .25s linear}@media(prefers-reduced-motion:reduce){#mobF,#mobNo{transition:none}}
-#mob.vieux :is(.mobN,#mobR){opacity:.45}
+#mob.vieux .mobN{opacity:.45}#mobF .flou{fill-opacity:.25;stroke:var(--fl);stroke-width:5;stroke-dasharray:11 7}
+#mobP{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:14px;margin-top:4px}#mobP[hidden]{display:none}#mobP small{grid-column:1/-1;font-size:13px;line-height:1.2;color:var(--mut)}#mobP b{font:700 clamp(16px,5vw,22px)/1.25 var(--titre)}
 #mob p{margin:2px 0;font-size:14px;line-height:1.3}#mobM{font-weight:600}#mobM.att{color:var(--down)}#mobI{color:var(--mut)}
 #mob button{flex:none}#mob .sosB{min-height:60px;font-size:24px;margin-top:8px}#mob #mobFin{min-height:46px;font-size:16px;margin-top:8px}#mob #mobBou{min-height:44px;font-size:16px;margin-top:6px}
+@media(max-height:700px){#mob #mobD{font-size:22px}#mob #mobR{min-height:128px;flex-basis:128px}#mob .sosB{min-height:52px;margin-top:6px}#mob #mobFin{min-height:44px;margin-top:6px}#mob #mobBou{margin-top:4px}#mob p{font-size:13px;line-height:1.25}}
 .urgD{display:flex;gap:10px}.urgD .sosB{width:auto;flex:1 1 auto}
 #sosMob{margin:0 0 12px;font-weight:600}
 /* Style « Grand-voile » */
@@ -326,7 +331,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
 <section id="p-nav" class="page on">
   <div class="speed"><svg class="voile" viewBox="0 54 390 386" preserveAspectRatio="none" aria-hidden="true"><path d="M346 66C356 180 380 290 420 384L346 396Z" fill="#ff7a45"/><path d="M334 60C150 66 6 160 4 396C110 412 230 410 334 398Z" fill="#fff"/><path d="M118 130L334 146M32 234L334 250" stroke="#d5e6ea" stroke-width="2"/><path d="M340 58V430" stroke="#062c3d" stroke-width="6"/><path d="M0 424C50 402 90 402 130 424S215 446 260 424S345 402 390 424V462H0Z" fill="#062c3d"/></svg><svg class="bague" viewBox="0 0 390 376" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="195" cy="188" r="180" fill="#fff"/><path d="M195.0 8.0L195.0 26.0M210.7 8.7L209.9 17.7M226.3 10.7L224.7 19.6M241.6 14.1L239.3 22.8M256.6 18.9L253.5 27.3M271.1 24.9L267.3 33.0M285.0 32.1L276.0 47.7M298.2 40.6L293.1 47.9M310.7 50.1L304.9 57.0M322.3 60.7L315.9 67.1M332.9 72.3L326.0 78.1M342.4 84.8L335.1 89.9M350.9 98.0L335.3 107.0M358.1 111.9L350.0 115.7M364.1 126.4L355.7 129.5M368.9 141.4L360.2 143.7M372.3 156.7L363.4 158.3M374.3 172.3L365.3 173.1M375.0 188.0L357.0 188.0M374.3 203.7L365.3 202.9M372.3 219.3L363.4 217.7M368.9 234.6L360.2 232.3M364.1 249.6L355.7 246.5M358.1 264.1L350.0 260.3M350.9 278.0L335.3 269.0M342.4 291.2L335.1 286.1M332.9 303.7L326.0 297.9M322.3 315.3L315.9 308.9M310.7 325.9L304.9 319.0M298.2 335.4L293.1 328.1M285.0 343.9L276.0 328.3M271.1 351.1L267.3 343.0M256.6 357.1L253.5 348.7M241.6 361.9L239.3 353.2M226.3 365.3L224.7 356.4M210.7 367.3L209.9 358.3M195.0 368.0L195.0 350.0M179.3 367.3L180.1 358.3M163.7 365.3L165.3 356.4M148.4 361.9L150.7 353.2M133.4 357.1L136.5 348.7M118.9 351.1L122.7 343.0M105.0 343.9L114.0 328.3M91.8 335.4L96.9 328.1M79.3 325.9L85.1 319.0M67.7 315.3L74.1 308.9M57.1 303.7L64.0 297.9M47.6 291.2L54.9 286.1M39.1 278.0L54.7 269.0M31.9 264.1L40.0 260.3M25.9 249.6L34.3 246.5M21.1 234.6L29.8 232.3M17.7 219.3L26.6 217.7M15.7 203.7L24.7 202.9M15.0 188.0L33.0 188.0M15.7 172.3L24.7 173.1M17.7 156.7L26.6 158.3M21.1 141.4L29.8 143.7M25.9 126.4L34.3 129.5M31.9 111.9L40.0 115.7M39.1 98.0L54.7 107.0M47.6 84.8L54.9 89.9M57.1 72.3L64.0 78.1M67.7 60.7L74.1 67.1M79.3 50.1L85.1 57.0M91.8 40.6L96.9 47.9M105.0 32.1L114.0 47.7M118.9 24.9L122.7 33.0M133.4 18.9L136.5 27.3M148.4 14.1L150.7 22.8M163.7 10.7L165.3 19.6M179.3 8.7L180.1 17.7" stroke="#9c0f5f" stroke-width="2"/><circle cx="195" cy="188" r="180" fill="none" stroke="#9c0f5f" stroke-width="3"/><circle cx="195" cy="188" r="156" fill="none" stroke="#9c0f5f" stroke-width="1.5"/></svg><div id="vit" class="num">--.-</div><div class="pied"><div class="uns" role="group" aria-label="Unité de vitesse"><button data-u="nds" class="on" aria-pressed="true">nœuds</button><button data-u="kmh" aria-pressed="false">km/h</button></div><div class="trend" id="tr"><svg id="fl" viewBox="0 0 44 38" aria-hidden="true"><polygon points="22,2 2,36 42,36"/></svg><span id="delta" class="num">+0.0</span><span id="vmax" class="num">max 0.0</span></div></div></div>
   <div class="cell mm">
-    <div><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small><small id="bmR2"></small></div>
+    <div><div class="eauL"><b id="eau" class="num">--</b><small id="eauS">hauteur d'eau</small></div><div id="mar1" class="num"></div><small id="mar2"></small></div>
     <div class="fig mini"><svg id="crbMini" role="img" aria-label="Courbe de marée des 12 prochaines heures"></svg></div>
   </div>
   <div class="cell retC"><b id="ret">--</b><small id="retS">temps de retour estimé</small></div>
@@ -347,7 +352,8 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <div class="ciel"><b id="capV" class="num">--</b><div id="capT"></div><small id="capS"></small>
   <svg id="capR" viewBox="0 0 200 206" role="img" aria-label="Compas"></svg></div>
   <div class="row" id="capB" hidden><button class="pri">Activer la boussole</button></div>
-  <div class="grid"><div class="cell"><b id="capG" class="num">--</b><small id="capGS">cap suivi (GPS)</small></div><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div></div>
+  <div class="grid"><div class="cell"><b id="capG" class="num">--</b><small id="capGS">cap suivi (GPS)</small></div><div class="cell"><b id="capN" class="num">--</b><small>vitesse (<span class="uni">nds</span>)</small></div><div class="cell"><b id="capV2" class="num">--</b><small><svg id="capVi" viewBox="0 0 16 19" aria-hidden="true" hidden><path d="M5 0h6v8h5L8 19 0 8h5z" fill="var(--vent)"/></svg><span id="capVS"></span></small></div></div>
+  <p class="note" id="capVN"></p>
   <p class="note">Boussole : la direction où pointe le téléphone, depuis le nord magnétique. Tiens-le à plat, le haut vers l'avant du bateau, loin du métal, des aimants et des enceintes.</p>
   <p class="note">Cap suivi : la direction dans laquelle le bateau avance vraiment, mesurée par le GPS depuis le nord vrai. Avec la dérive, le courant ou la déclinaison, il peut différer du compas magnétique du bord.</p>
 </section>
@@ -371,12 +377,20 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <h2 id="mLieu">Aucune marée saisie</h2>
   <div class="fig"><svg id="crb" role="img" aria-label="Courbe de marée"></svg></div>
   <div class="grid">
-    <div class="cell"><b id="mPm">--:--</b><small id="mPmH">pleine mer</small></div>
-    <div class="cell"><b id="mBm">--:--</b><small id="mBmH">basse mer</small></div>
+    <div class="cell"><b id="mT1">--:--</b><small id="mT1S">pleine mer</small></div>
+    <div class="cell"><b id="mT2">--:--</b><small id="mT2S">basse mer</small></div>
     <div class="cell"><b id="mEau">--</b><small id="mEauS">hauteur d'eau</small></div>
     <div class="cell"><b id="mCoef">--</b><small id="mCoefS">coefficient</small></div>
   </div>
   <p class="note" id="mNote">Hauteur entre pleine et basse mer calculée par la règle des douzièmes (1-2-3-3-2-1).</p>
+  <h3>Passage : fond et pont</h3>
+  <p class="small">Recopie les chiffres de ta carte marine : le téléphone ne mesure ni le fond ni la hauteur d'un pont. Laisse vide ce qui ne te concerne pas.</p>
+  <label class="f">Sonde au point le moins profond (m)<input id="pSon" type="number" step="0.1" min="0" max="50" inputmode="decimal"></label>
+  <label class="f">Ce point découvre (chiffre souligné sur la carte)<input id="pDec" type="checkbox"></label>
+  <label class="f">Hauteur libre sous le pont (m)<input id="pPon" type="number" step="0.1" min="0" max="100" inputmode="decimal"></label>
+  <div id="pRes"></div>
+  <p class="small" id="pNote"></p>
+  <div class="row"><button id="pEff">Effacer le passage</button><button id="pReg">Régler mon bateau</button></div>
 </section>
 
 <section id="p-trace" class="page">
@@ -424,10 +438,18 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <p class="small">Dis « homme à la mer » pour enregistrer la position et ouvrir la page MOB, comme avec le bouton.</p>
   <p class="small">En urgence, dis « Mayday, mayday, mayday » pour ouvrir l'écran d'urgence, puis « appeler contact », « message », « appeler les secours » ou « fermer ». La voix ne fait que préparer : c'est toi qui appuies pour appeler ou envoyer. Ce que le micro entend peut être envoyé à Google ou Apple pour être reconnu, et il faut souvent internet. Le vent peut tout gêner : ne compte pas dessus, garde le bouton Mayday à portée de main.</p>
 
+  <h3 id="regBat">Mon bateau : tirant d'eau et tirant d'air</h3>
+  <label class="f">Tirant d'eau (m)<input id="sTe" type="number" step="0.05" min="0" max="10" inputmode="decimal"></label>
+  <label class="f">Marge sous la quille (m)<input id="sMe" type="number" step="0.1" min="0" max="5" inputmode="decimal"></label>
+  <label class="f">Tirant d'air (m)<input id="sTa" type="number" step="0.1" min="0" max="80" inputmode="decimal"></label>
+  <label class="f">Marge sous un pont (m)<input id="sMa" type="number" step="0.1" min="0" max="5" inputmode="decimal"></label>
+  <p class="small">Tirant d'eau : dérive ou quille baissée, bateau chargé. Tirant d'air : de l'eau jusqu'en haut du mât, antenne et girouette comprises. Le fond et le pont à passer se saisissent sur la page Marée.</p>
+
   <h3>Alarmes</h3>
   <label class="f">Alarme avant basse mer (mn, 0 = off)<input id="sAlBm" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
+  <label class="f">Alarme avant manque d'eau ou pont trop bas (mn, 0 = off)<input id="sAlPas" type="number" min="0" max="240" step="5" inputmode="numeric"></label>
   <label class="f">Heure de rentrée<input id="sRent" type="time"></label>
-  <div class="row"><button id="tBm">Tester basse mer</button><button id="tRent">Tester rentrée</button></div>
+  <div class="row"><button id="tBm">Tester basse mer</button><button id="tPas">Tester manque d'eau</button><button id="tRent">Tester rentrée</button></div>
 
   <h3>Saisie manuelle des marées</h3>
   <label class="f">Pleine mer — heure<input id="mPmT" type="time"></label>
@@ -469,7 +491,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <h3>Annonce vocale</h3>
   <label class="f">Annoncer la vitesse toutes les (mn, 0 = off)<input id="sAnn" type="number" min="0" max="60" inputmode="numeric"></label>
   <label class="f">Annoncer la hauteur d'eau toutes les (mn, 0 = off)<input id="sAnnEauM" type="number" min="0" max="120" inputmode="numeric"></label>
-  <label class="f">Avec les minutes avant la basse mer<input id="sAnnEauBm" type="checkbox"></label>
+  <label class="f">Avec la prochaine marée (pleine ou basse mer)<input id="sAnnEauBm" type="checkbox"></label>
   <label class="f">Annoncer le vent prévu toutes les (mn, 0 = off)<input id="sVentM" type="number" min="0" max="120" inputmode="numeric"></label>
   <label class="f">Prévenir quand le vent va forcir ou mollir<input id="sAlVent" type="checkbox"></label>
   <label class="f"><span>Variation qui déclenche l'alerte vent (<span class="uni">nds</span>)</span><input id="sVentS" type="number" min="2" max="20" step="1" inputmode="numeric"></label>
@@ -482,7 +504,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <div class="row"><button id="tEau">Tester hauteur d'eau</button><button id="tVent">Tester alerte vent</button></div>
   <div class="row"><button id="tVoix">Tester la voix</button><button id="tBips">Tester 3 bips</button></div>
   <p class="small" id="ver"></p>
-  <p class="small">Les alarmes basse mer et rentrée sonnent (sirène + voix) même si les alertes vitesse sont coupées.</p>
+  <p class="small">Les alarmes basse mer, passage et rentrée sonnent (sirène + voix) même si les alertes vitesse sont coupées.</p>
 </section>
 </main>
 
@@ -523,6 +545,7 @@ main:has(#p-nav.on){display:flex;flex-direction:column;padding-bottom:calc(72px 
   <svg id="mobR" viewBox="0 0 300 300" role="img" aria-label="Direction de la personne"></svg>
   <p id="mobM"></p>
   <button id="mobBou" hidden>Utiliser la boussole du téléphone</button>
+  <div id="mobP" hidden><small>Coordonnées GPS du MOB</small><b id="mobLat" class="num"></b><b id="mobLon" class="num"></b></div>
   <p id="mobI"></p>
   <button class="sosB" data-sos>MAYDAY</button>
   <button id="mobFin">Terminer</button>
@@ -544,14 +567,14 @@ const d2 = n => String(n).padStart(2, "0");
 const hhmm = t => { const d = new Date(t); return d2(d.getHours()) + ":" + d2(d.getMinutes()); };
 const fmtReste = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " " + tr("mn") : Math.floor(m / 60) + "h" + d2(m % 60); };
 const KEY = "voile.cfg";
-let S = { lang: "", style: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
+let S = { te: 1.5, ta: null, margeE: 0.5, margeA: 0.5, alPas: 30, sonde: null, pont: null, pasE: 0, pasA: 0, lang: "", style: "", bateau: "", secours: "auto", secNum: "", nTr: 20, voc: false, urgN: "", urgT: "", uni: "nds", ventOr: 11, ventRo: 17, ventMa: 5, ventM: 30, alVent: true, ventSeuil: 5, annEauM: 15, annEauBm: true, volBip: 0.2, ding: true, ann: 5, annEau: false, annH: true, rec: true, seuil: 0.2, fen: 4, son: true, vib: true, alBm: 30, rent: "", marees: [], lieu: "", src: "", z0: null, z0est: null, curve: null, port: null, meteo: null, pos: null, maj: 0, alFaite: 0 };
 try {
   const garde = JSON.parse(localStorage.getItem(KEY) || "null");
   if (garde) Object.assign(S, { bateau: "Tiwal" }, garde);   // réglages d'avant le nom du bateau : l'appli disait « voilier Tiwal »
 } catch (e) {}
 // Migration : les anciennes versions enregistraient z0 = 0 par défaut, ce qui bloquait l'estimation automatique
 if (!S.v || S.v < 2) { if (S.z0 === 0) S.z0 = null; S.v = 2; }
-const VERSION = "2027-01-02 09h00";
+const VERSION = "2027-01-02 10h00";
 function rendStyle() {
   const barre = { regate: "#000000", pavillons: "#ffffff", carte: "#ffffff" }[S.style];   // couleur de la barre du navigateur
   if (barre) document.documentElement.dataset.style = S.style; else delete document.documentElement.dataset.style;
@@ -679,7 +702,7 @@ function annonce() {
   const e = hauteurEau(Date.now());
   dire(nb(lisse * K()) + " " + uniL() + ", " + tr(tend > 0 ? "en hausse" : tend < 0 ? "en baisse" : "stable"));
 }
-// Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer dans 1 heure 12, à 0,9 mètre. »
+// Annonce de la hauteur d'eau : « Hauteur d'eau 3,2 mètres, l'eau baisse. Basse mer à 15 heures 40, dans 1 heure 12, hauteur 0,9 mètre. »
 const enMots = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60;
   return h ? h + " " + pl(h, "heure", "heures") + (r ? " " + (langue() === "fr" ? r : r + " " + pl(r, "minute", "minutes")) : "") : r + " " + pl(r, "minute", "minutes"); };
 let lastEau = 0;
@@ -689,13 +712,9 @@ function annonceEau() {
   const metres = h => nb(h) + " " + pl(Math.round(h * 10) / 10, "mètre", "mètres");
   let t = tr(e.sens > 0 ? "Hauteur d'eau {0}, l'eau monte" : "Hauteur d'eau {0}, l'eau baisse", metres(e.h));
   if (S.annEauBm) {
-    const bm = prochaine("BM");
-    if (bm) {
-      const mn = Math.max(0, Math.round((bm.t - Date.now()) / 60000));
-      // en minutes jusqu'à 3 h, au-delà en heures et minutes
-      t += ". " + tr("Basse mer dans {0}", mn <= 180 ? mn + " " + pl(mn, "minute", "minutes") : enMots(bm.t - Date.now())) +
-           (typeof bm.h === "number" ? tr(", à {0}", metres(bm.h + off())) : "");
-    }
+    const m = [prochaine("PM"), prochaine("BM")].filter(Boolean).sort((a, b) => a.t - b.t)[0];
+    if (m) t += ". " + tr(m.ty === "PM" ? "Pleine mer à {0}, dans {1}" : "Basse mer à {0}, dans {1}", heureV(m.t), enMots(m.t - Date.now())) +
+      (typeof m.h === "number" ? tr(", hauteur {0}", metres(m.h + off())) : "");
   }
   dire(t);
 }
@@ -867,7 +886,9 @@ function dessineCap() {
   for (let k = 0; k < 36; k++) g += `<line x1="100" y1="16" x2="100" y2="${k % 3 ? 22 : 27}" stroke="var(--${k % 3 ? "mut" : "ink"})" stroke-width="${k % 3 ? 1.2 : 2.2}" transform="rotate(${k * 10} 100 106)"/>`;
   for (let k = 0; k < 12; k++) g += k % 3 ? `<text x="100" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="var(--mut)" transform="rotate(${k * 30} 100 106)">${k * 30}</text>`
     : `<text x="100" y="47" text-anchor="middle" font-size="24" font-weight="700" fill="var(--${k ? "ink" : "down"})" transform="rotate(${k * 30} 100 106)">${tr(["N", "E", "S", "O"][k / 3])}</text>`;
-  $("capR").innerHTML = g + '</g><path d="M100 72C113 88 115 112 110 138H90C85 112 87 88 100 72Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 20L90 1H110Z" fill="var(--or)" stroke="var(--card)" stroke-width="1.5"/>';
+  // Flèche du vent prévu : elle tourne avec la rose, part du côté d'où vient le vent et pointe vers le bateau
+  g += '<path id="capW" d="M95.5 50h9v14h6.5L100 80 89 64h6.5z" fill="var(--vent)" hidden/>';
+  $("capR").innerHTML = g + '</g><path d="M100 82C109 93 111 110 107 129H93C89 110 91 93 100 82Z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 20L90 1H110Z" fill="var(--or)" stroke="var(--card)" stroke-width="1.5"/>';
 }
 const deg3 = c => c === null ? "--" : String(Math.round(c) % 360).padStart(3, "0") + "°";
 // La boussole d'abord ; sans elle (absente, refusée), la rose suit le cap GPS, et l'écran le dit
@@ -884,7 +905,14 @@ function rendCap() {
   $("capG").textContent = deg3(g);
   $("capGS").textContent = tr(g === null && frais && capLent ? "cap suivi (GPS) : avance un peu" : "cap suivi (GPS)");
   $("capN").textContent = lisse === null || !frais ? "--" : v1(lisse);
-  $("capR").setAttribute("aria-label", c === null ? tr("Cap inconnu") : tr("Cap {0} degrés", Math.round(c) % 360));
+  const w = ventA(Date.now()), W = $("capW");
+  W.toggleAttribute("hidden", !w || c === null); $("capVi").toggleAttribute("hidden", !w);
+  if (w) W.setAttribute("transform", `rotate(${w.d.toFixed(0)} 100 106)`);
+  $("capV2").textContent = w ? deg3(w.d) : "--";
+  $("capVS").textContent = w ? tr("vent prévu {0}", tr(CARDV[sect(w.d)])) : tr("pas de vent prévu");
+  $("capVN").textContent = w ? tr("Flèche bleue : le vent prévu, {0}. Elle part du côté d'où il vient. C'est une prévision pour {1}, pas une mesure à bord.", nds(w.v), nomLieu() || tr("ta position")) + (ageVent() >= 6 ? " " + tr("Prévision vieille de {0} heures.", ageVent()) : "")
+    : tr("Le vent se charge avec ta position GPS ou un lieu choisi dans Réglages. Il faut du réseau.");
+  $("capR").setAttribute("aria-label", (c === null ? tr("Cap inconnu") : tr("Cap {0} degrés", Math.round(c) % 360)) + (w ? ", " + tr("vent prévu {0}", tr(CARDV[sect(w.d)])) : ""));
   const D = $("capD");
   D.classList.toggle("vif", !gps); D.style.opacity = c === null ? .35 : 1;
   if (c !== null) capRot += ((-c - capRot) % 360 + 540) % 360 - 180;   // par le plus court chemin, même en passant le nord
@@ -994,6 +1022,86 @@ function genere(pmT, pmH, bmT, bmH, coef) {
   return out;
 }
 
+/* ---------- Passage : fond et pont ---------- */
+// Tout vient de la saisie (sonde, hauteur libre, bateau) et de la marée. On donne la marge qui reste, jamais un feu vert.
+const num = x => x !== null && x !== "" && !isNaN(x);
+const loinPort = () => S.src === "auto" && !S.port;
+const INCERT = 0.5;   // marge ajoutée quand la marée vient d'internet (niveaux estimés, à ± 30 cm ou plus)
+// Niveau de référence des hauteurs de pont sur les cartes du Shom : pleine mer moyenne de vive-eau (coefficient 95)
+function niveauPont() {
+  if (S.src === "auto" && S.port && "pm" in S.port) return off() + (S.port.pm === null ? 0 : S.port.pm - S.z0est);   // Méditerranée : niveau moyen
+  const l = S.marees.filter(m => typeof m.h === "number").sort((a, b) => a.t - b.t), i = l.findIndex(m => m.ty === "PM" && m.c >= 20 && m.t > Date.now() - 864e5);
+  const p = l[i], b = p && (l[i + 1] || l[i - 1]);
+  return b && b.ty === "BM" ? off() + (p.h + b.h) / 2 + (p.h - b.h) / 2 * 95 / p.c : null;
+}
+// Ce qui reste (m) sous la quille ou au-dessus du mât pour une hauteur d'eau h ; null si un chiffre manque
+function passages() {
+  const l = [], plus = loinPort() ? INCERT : 0, ref = num(S.pont) && S.ta > 0 ? niveauPont() : null;
+  if (num(S.sonde) && S.te > 0) l.push({ k: "pasE", eau: true, marge: S.margeE + plus, reste: h => S.sonde + h - S.te });
+  if (ref !== null) l.push({ k: "pasA", eau: false, marge: S.margeA + plus, reste: h => S.pont + ref - h - S.ta });
+  return l;
+}
+// Marge tenue en ce moment ? Depuis quand, et prochain changement dans les 24 h. fin : dernière heure de marée connue.
+let pasCle = "", pasVu = [];
+function etatPassages(now) {
+  const cle = JSON.stringify([Math.floor(now / 30000), S.sonde, S.pont, S.te, S.ta, S.margeE, S.margeA, S.src, off(), S.port, S.maj, S.marees.length, (S.marees[0] || {}).t]);
+  if (cle === pasCle) return pasVu;
+  const PAS = 6e5;
+  pasCle = cle;
+  return pasVu = passages().map(p => {
+    const v = t => { const e = hauteurEau(t); return e ? p.reste(e.h) : null; }, bon = x => x - p.marge > -1e-9, r = v(now);
+    if (r === null) return { ...p, r };
+    const ok = bon(r);
+    const cherche = sens => {   // premier changement d'état en avançant (1) ou en reculant (-1)
+      let a = now;
+      for (let t = sens > 0 ? Math.floor(now / PAS) * PAS + PAS : Math.ceil(now / PAS) * PAS - PAS; Math.abs(t - now) <= 864e5; t += sens * PAS) {
+        const x = v(t);
+        if (x === null) return { fin: a };
+        if (bon(x) !== ok) { let b = t; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (bon(v(m)) === ok) a = m; else b = m; } return { t: b }; }
+        a = t;
+      }
+      return { fin: a };
+    };
+    const ap = cherche(1), av = ok ? {} : cherche(-1);
+    return { ...p, r, ok, t: ap.t, fin: ap.fin, debut: av.t || av.fin };
+  });
+}
+const bas = x => nb(Math.floor(x * 10 + 1e-6) / 10), haut = x => nb(Math.ceil(x * 10 - 1e-6) / 10);   // arrondis toujours du côté prudent
+function rendPassage(now) {
+  const l = etatPassages(now), man = [];
+  const html = l.map(p => {
+    if (p.r === null) return `<div class="cell non"><b>${tr(p.eau ? "Fond" : "Pont")}</b><small>${tr("Pas de donnée de marée pour maintenant : rien n'est calculé.")}</small></div>`;
+    const gros = p.r < 0 ? tr(p.eau ? "Pas assez d'eau : il manque {0} m" : "Pont trop bas : il manque {0} m", haut(-p.r))
+      : tr(p.ok ? (p.eau ? "{0} m sous la quille" : "{0} m au-dessus du mât") : (p.eau ? "Trop juste : {0} m sous la quille" : "Trop juste : {0} m au-dessus du mât"), bas(p.r));
+    const suite = p.ok ? (p.t ? tr("Passe sous ta marge de {0} m à {1}, dans {2}.", nb(p.marge), hhmm(p.t), fmtReste(p.t - now)) : tr("Reste au-dessus de ta marge de {0} m au moins jusqu'à {1}.", nb(p.marge), jusque(p.fin, now)))
+      : p.t ? tr("Marge de {0} m retrouvée vers {1}, dans {2}.", nb(p.marge), hhmm(p.t), fmtReste(p.t - now)) : tr("Marge de {0} m pas retrouvée avant {1}.", nb(p.marge), jusque(p.fin, now));
+    return `<div class="cell${p.ok ? "" : " non"}"><small>${tr(p.eau ? "Fond" : "Pont")}</small><b>${gros}</b><small>${suite}</small></div>`;
+  }).join("");
+  if ($("pRes").innerHTML !== html) $("pRes").innerHTML = html;
+  if (num(S.sonde) && !(S.te > 0)) man.push(tr("Il manque le tirant d'eau de ton bateau."));
+  if (num(S.pont) && !(S.ta > 0)) man.push(tr("Il manque le tirant d'air de ton bateau."));
+  if (num(S.pont) && S.ta > 0 && !l.some(p => !p.eau)) man.push(tr("Pont non calculé : il manque la marée ou son coefficient."));
+  if (!l.length && !man.length) man.push(conseilSonde(prochaine("BM")));
+  if (l.length && loinPort()) man.push(tr("Marée estimée par internet : {0} m de marge ajoutés.", nb(INCERT)));
+  if (l.length) man.push(tr("Calcul d'après les chiffres que tu as saisis : vagues, pression, vent, crue, envasement et carte ancienne peuvent changer la hauteur réelle. Garde un œil sur le sondeur et sur l'échelle du pont."));
+  if (l.some(p => !p.eau)) man.push(tr("La hauteur du pont doit être celle de la carte marine du Shom, donnée pour une pleine mer de coefficient 95."));
+  $("pNote").textContent = man.filter(Boolean).join(" ");
+}
+const jusque = (t, now) => (new Date(t).getDate() !== new Date(now).getDate() ? tr("demain") + " " : "") + hhmm(t);
+// Sans sonde saisie : les fonds de la carte à éviter à la prochaine basse mer
+function conseilSonde(bm) {
+  if (!(S.te > 0) || !bm || typeof bm.h !== "number") return "";
+  const s = S.te + S.margeE + (loinPort() ? INCERT : 0) - bm.h - off();
+  return s > 0 ? tr("À la basse mer, avec ton tirant d'eau, évite les sondes de moins de {0} m sur la carte.", haut(s))
+    : tr("À la basse mer, avec ton tirant d'eau, évite ce qui découvre de plus de {0} m sur la carte.", bas(-s));
+}
+// Saisie modifiée alors que ça ne passe déjà pas : c'est écrit à l'écran, l'alarme ne sonne que pour la fois suivante
+function passageChange() {
+  pasCle = ""; S.pasE = S.pasA = 0;
+  etatPassages(Date.now()).forEach(p => { if (p.ok === false) S[p.k] = p.debut; });
+  save(); rendPassage(Date.now());
+}
+
 /* ---------- Alarmes ---------- */
 let alarme = null, minPrec = null;
 function verifAlarmes() {
@@ -1004,17 +1112,28 @@ function verifAlarmes() {
     if (minPrec !== null && minPrec < r && m >= r) { minPrec = m; return lance("RENTRÉE", Date.now(), tr("Il est l'heure de rentrer")); }
   }
   minPrec = m;
+  for (const p of parti && S.alPas > 0 ? etatPassages(Date.now()) : []) {
+    if (p.r === null) continue;
+    const t = p.ok ? p.t : p.debut;   // début du manque d'eau ou de hauteur, à venir ou déjà passé
+    if (!t || (p.ok && t - Date.now() > S.alPas * 60000) || Math.abs(t - S[p.k]) < 36e5) continue;
+    S[p.k] = t; save(); return lancePassage(p.eau, t);
+  }
   const bm = prochaine("BM");
   if (bm && S.alBm > 0 && bm.t - Date.now() <= S.alBm * 60000 && S.alFaite !== bm.t) {
-    S.alFaite = bm.t; save(); lance("BASSE MER", bm.t, null);
+    S.alFaite = bm.t; save(); lance("BASSE MER", bm.t, null, null, conseilSonde(bm));
   }
 }
-function lance(titre, t, texte) {
+function lancePassage(eau, t) {
+  lance(eau ? "MANQUE D'EAU" : "PONT TROP BAS", t, null, () => t <= Date.now()
+    ? tr(eau ? "Attention, plus assez d'eau pour ton tirant d'eau au passage enregistré" : "Attention, le pont enregistré est trop bas pour ton mât")
+    : tr(eau ? "Attention, à {0}, dans {1}, plus assez d'eau pour ton tirant d'eau au passage enregistré" : "Attention, à {0}, dans {1}, le pont enregistré sera trop bas pour ton mât", heureV(t), enMots(t - Date.now())));
+}
+function lance(titre, t, texte, voix, conseil) {   // voix : phrase à dire ; conseil : ajouté à l'écran et à la voix
   let n = 0;
   $("alT").textContent = tr(titre); $("alH").textContent = hhmm(t); $("al").hidden = false;
-  const maj = () => { $("alX").textContent = texte || tr("dans {0}", fmtReste(t - Date.now())); };
+  const maj = () => { $("alX").textContent = (texte || (t <= Date.now() && voix ? tr("maintenant") : tr("dans {0}", fmtReste(t - Date.now())))) + (conseil ? ". " + conseil : ""); };
   maj();
-  const parle = () => titre === "BASSE MER" ? tr("Attention, basse mer à {0}, dans {1}", heureV(t), enMots(t - Date.now())) : tr("Attention, c'est l'heure de rentrer");
+  const parle = () => voix ? voix() : titre === "BASSE MER" ? tr("Attention, basse mer à {0}, dans {1}", heureV(t), enMots(t - Date.now())) + (conseil ? ". " + conseil : "") : tr("Attention, c'est l'heure de rentrer");
   alarme = setInterval(() => {
     $("al").classList.toggle("inv"); maj();
     if (n % 20 === 0) dire(parle(), true);                                              // voix toutes les 10 s
@@ -1044,13 +1163,18 @@ function rendMaree() {
   const eauTxt = e ? e.h.toFixed(1) + " m" : "--", sensTxt = tr("hauteur d'eau") + (e ? (e.sens > 0 ? " ▲" : " ▼") : "");
   $("eau").textContent = eauTxt; $("eauS").textContent = sensTxt;
   $("mEau").textContent = eauTxt; $("mEauS").textContent = sensTxt;
-  $("bmR2").textContent = bm ? tr("BM dans {0}", fmtReste(bm.t - Date.now())) : "";
+  // La marée la plus proche d'abord, pleine ou basse mer, puis l'autre
+  const [m1, m2] = [pm, bm].filter(Boolean).sort((a, b) => a.t - b.t), hM = m => typeof m.h === "number" ? " · " + (m.h + off()).toFixed(1) + " m" : "";
+  const r1 = m1 ? tr("dans {0}", fmtReste(m1.t - Date.now())) : "";
+  $("mar1").textContent = m1 ? tr(m1.ty) + " " + hhmm(m1.t) + hM(m1) : "";
+  $("mar2").textContent = m2 ? r1 + tr(", puis {0}", tr(m2.ty) + " " + hhmm(m2.t)) : r1;
   courbe($("crbMini"), 2, 10, true);
   $("mLieu").textContent = S.marees.length ? nomLieu() || tr("Marées saisies") : tr("Aucune marée saisie");
-  $("mPm").textContent = pm ? hhmm(pm.t) : "--:--";
-  $("mPmH").textContent = tr("pleine mer") + (pm ? " · " + (pm.h + off()).toFixed(1) + " m" : "");
-  $("mBm").textContent = bm ? hhmm(bm.t) : "--:--";
-  $("mBmH").textContent = tr("basse mer") + (bm ? " · " + (bm.h + off()).toFixed(1) + " m" : "");
+  [m1, m2].forEach((m, i) => {
+    const ty = m ? m.ty : i ? (m1 && m1.ty === "BM" ? "PM" : "BM") : "PM";
+    $("mT" + (i + 1)).textContent = m ? hhmm(m.t) : "--:--";
+    $("mT" + (i + 1) + "S").textContent = tr(ty === "PM" ? "pleine mer" : "basse mer") + (m ? hM(m) + (i ? "" : ", " + r1.replace(/ /g, "\u00a0")) : "");
+  });
   const tc = tendCoef(pm);
   $("mCoef").textContent = pm && pm.c ? (S.src === "auto" ? "~" : "") + pm.c + (tc > 0 ? " ▲" : tc < 0 ? " ▼" : "") : "--";
   $("mCoefS").textContent = tr(tc === null ? "coefficient" : tc > 0 ? "coef. en hausse" : tc < 0 ? "coef. en baisse" : "coef. stable");
@@ -1076,7 +1200,7 @@ function rendMaree() {
   const iw = mt ? mt.t.findIndex(x => Math.abs(x - n) <= 1.8e6) : -1;
   $("vag").textContent = iw >= 0 && mt.w[iw] != null ? mt.w[iw].toFixed(1) + " m" : "--";
   if ($("p-vent").classList.contains("on")) rendVent(n, va, T);
-  if ($("p-maree").classList.contains("on")) courbe($("crb"), 3, 9, false);
+  if ($("p-maree").classList.contains("on")) { courbe($("crb"), 3, 9, false); rendPassage(n); }
 }
 function courbe(s, avant, apres, petit) {
   if (!s || !s.clientWidth) return;
@@ -1266,11 +1390,14 @@ function poseMob() {
   vib([400, 100, 400]);
   dire(tr("Homme à la mer.") + " " + tr(mob.lat === null ? "Recherche de la position." : "Position enregistrée."), true);
 }
+// Hauteur vraiment visible : sur Android, avec la barre de Chrome en bas, un écran « plein » peut dépasser et couper le dernier bouton
+const mobHaut = () => { const v = window.visualViewport; if (v) $("mob").style.setProperty("--vv", Math.round(v.height * v.scale) + "px"); };
+if (window.visualViewport) visualViewport.addEventListener("resize", mobHaut);
 function ouvreMob() {
   if (alarme) stop();
   mobVu = true; $("mob").hidden = false; $("mob").scrollTop = 0; mobFinNon();
   if (mobBouOk) Boussole.demarre(rendMob);
-  rendMob();
+  mobHaut(); rendMob();
 }
 function reduitMob() {
   mobVu = false; $("mob").hidden = true; Boussole.arrete(rendMob);
@@ -1279,7 +1406,7 @@ function reduitMob() {
 // Boussole du téléphone (boussole.js) : seulement quand le bateau est trop lent pour que le GPS donne un cap.
 // iPhone : sa demande d'autorisation cacherait la page, on ne la provoque donc que par le bouton.
 let mobBouOk = typeof DeviceOrientationEvent === "undefined" || !("webkitCompassHeading" in DeviceOrientationEvent.prototype);   // Chrome a aussi requestPermission (151), sans fenêtre
-const mobBouCap = () => Boussole.etat() === "ok" && !Boussole.douteuse() ? Boussole.cap() : null;
+const mobBouCap = () => Boussole.etat() === "ok" ? Boussole.cap() : null;
 const mobM = d => d < 1000 ? Math.round(d) + " m" : kmh() ? (d / 1000).toFixed(2) + " km" : (d / 1852).toFixed(2) + " " + tr("milles");
 let mobEch = 0, mobRot = [0, 0];
 const tourne = (i, a) => mobRot[i] += ((a - mobRot[i]) % 360 + 540) % 360 - 180;   // par le plus court chemin
@@ -1289,39 +1416,45 @@ function rendMob() {
   if (!mob || !mobVu) return;
   const n = Date.now(), p = mobIci(), age = p && p.t ? n - p.t : Infinity, frais = age <= 10000, su = mob.lat !== null && !!p;
   const perdu = !mob.sim && sim;   // plus de vrai GPS : surtout pas de position simulée
-  const d = su ? hav(p, mob) : null, cap = su ? versCap(p, mob) : null;
-  const pres = su && d <= Math.max(10, Math.hypot(p.acc || 0, mob.acc));
+  const d = su ? hav(p, mob) : null, sur0 = su && d < .5;
+  const lim = su ? Math.max(10, Math.hypot(p.acc || 0, mob.acc)) : 0, pres = su && d <= lim;   // plus près, l'erreur du GPS peut fausser la direction
   const route = mob.sim === sim && frais ? capSuivi() : null, bou = route === null && !mob.sim ? mobBouCap() : null, face = route ?? bou;
-  const fleche = su && frais && !pres && face !== null, rel = fleche ? ((cap - face) % 360 + 540) % 360 - 180 : 0, o = Math.round(Math.abs(rel) / 5) * 5;
+  // La flèche reste dès qu'une direction existe ; sans certitude elle est en pointillé, et la page dit pourquoi et où est le haut
+  // Juste après l'appui la distance est nulle : la personne est derrière si le bateau avance, sinon la direction n'est pas encore connue
+  const cap = !su ? null : !sur0 ? versCap(p, mob) : route !== null ? (route + 180) % 360 : null, fleche = cap !== null, sure = fleche && frais && !pres && face !== null && !(bou !== null && Boussole.douteuse());
+  const rel = fleche ? ((cap - (face ?? 0)) % 360 + 540) % 360 - 180 : 0, o = Math.round(Math.abs(rel) / 5) * 5;
   $("mob").classList.toggle("vieux", su && !frais);
   $("mobDist").textContent = su ? mobM(d) : "--"; $("mobDist").classList.toggle("long", su && d >= 1000);
-  $("mobCap").textContent = su && !pres ? String(Math.round(cap) % 360).padStart(3, "0") + "°" : "--";
-  $("mobCapS").textContent = tr("cap à suivre") + (su && !pres ? ", " + tr(CARD[sect(cap)]) : "");
-  const t = !su || !frais ? "" : pres ? tr("Tout près, regarde l'eau") : !fleche ? tr("Avance un peu") : o <= 10 ? tr("Droit devant") : o >= 160 ? tr("Demi-tour") : tr(rel > 0 ? "À droite, {0}°" : "À gauche, {0}°", o);
+  $("mobCap").textContent = fleche ? (pres ? "≈" : "") + String(Math.round(cap) % 360).padStart(3, "0") + "°" : "--";
+  $("mobCapS").textContent = tr("cap à suivre") + (fleche ? ", " + tr(CARD[sect(cap)]) : "");
+  const t = !su ? "" : sur0 ? tr("Tu es sur le point MOB") : pres ? tr("Tout près, regarde l'eau") : face === null ? tr("Vers : {0}", tr(CARDN[sect(cap)])) : o <= 10 ? tr("Droit devant") : o >= 160 ? tr("Demi-tour") : tr(rel > 0 ? "À droite, {0}°" : "À gauche, {0}°", o);
   if ($("mobD").textContent !== t) $("mobD").textContent = t;
-  $("mobM").className = fleche && route !== null || pres && frais ? "" : "att";
+  $("mobM").className = sure ? "" : "att";
   $("mobM").textContent = mob.lat === null ? tr(perdu ? "Pas de GPS : position impossible à enregistrer. Autorise la localisation, ou appuie sur Mayday." : "Recherche GPS : la position sera enregistrée au premier signal.")
-    : perdu || !frais ? tr("GPS perdu : distance et cap relevés {0}, sans flèche.", p && p.t ? quand(p.t) : tr("(heure inconnue)"))
-    : pres ? tr("Le GPS n'est pas assez précis pour donner la direction d'aussi près.")
-    : route !== null ? tr("Haut du cercle : la direction où avance le bateau (GPS).")
-    : bou !== null ? tr("Bateau lent : boussole du téléphone, approximative. Tiens-le à plat, le haut vers l'avant.")
-    : tr("Pas de flèche : bateau trop lent pour que le GPS donne ton cap. Haut du cercle : le nord.") + (Boussole.douteuse() ? " " + tr("Boussole imprécise : fais des 8 dans l'air avec le téléphone") + "." : "");
-  $("mobBou").hidden = fleche || mob.sim || ["ok", "refusee"].includes(Boussole.etat()) || mobBouOk && Boussole.etat() !== "appui";
+    : !su ? tr("Recherche GPS…")
+    : (perdu || !frais ? tr("Flèche incertaine : GPS perdu, ta position date de {0}.", p.t ? hhmm(p.t) : tr("(heure inconnue)")) + " "
+      : pres ? tr("Flèche pas encore sûre : elle le sera à plus de {0} m.", Math.ceil(lim)) + " " : "")
+    + (route !== null ? tr("Haut du cercle : la direction où avance le bateau (GPS).")
+      : bou === null ? tr("Haut du cercle : le nord. Avance un peu pour que la flèche suive le bateau.")
+      : tr(Boussole.douteuse() ? "Boussole imprécise : fais des 8 dans l'air avec le téléphone" : "Haut du cercle : le haut du téléphone, tenu à plat (boussole, approximative).") + (Boussole.douteuse() ? "." : ""));
+  $("mobBou").hidden = face !== null || mob.sim || ["ok", "refusee"].includes(Boussole.etat()) || mobBouOk && Boussole.etat() !== "appui";
   const s = Math.floor((n - mob.t) / 1000), ec = Math.round((mob.tp - mob.t) / 1000), dur = (s >= 3600 ? Math.floor(s / 3600) + ":" + d2(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + d2(s % 60);
   $("mobI").textContent = (mob.sim ? tr("SIMULATION, fausse position.") + " " : "") + tr("Appui à {0}, il y a {1}.", hhmm(mob.t), dur)
-    + (mob.lat === null ? "" : " " + dmLat(mob) + ", " + dmLon(mob) + "." + (Math.abs(ec) > 3 ? " " + tr(ec < 0 ? "Position relevée {0} s avant l'appui." : "Position relevée {0} s après l'appui.", Math.abs(ec)) : "") + " " + tr("La personne a pu dériver depuis."));
+    + (mob.lat === null ? "" : (Math.abs(ec) > 3 ? " " + tr(ec < 0 ? "Position relevée {0} s avant l'appui." : "Position relevée {0} s après l'appui.", Math.abs(ec)) : "") + " " + tr("La personne a pu dériver depuis."));
+  $("mobP").hidden = mob.lat === null;
+  if (mob.lat !== null) { $("mobLat").textContent = dmLat(mob); $("mobLon").textContent = dmLon(mob); }
   // Cercle : son rayon est la distance, à l'échelle écrite en bas
   if (!su) { $("mobR").innerHTML = ""; return; }
   if (!mobEch || d > mobEch || d < mobEch * .45) { mobEch = 25; while (mobEch < d) mobEch *= 2; }
-  const r = Math.max(8, 126 * d / mobEch), haut = face ?? 0;
-  if (!$("mobF")) $("mobR").innerHTML = '<g transform="translate(150 146)"><circle r="126" fill="none" stroke="var(--line)" stroke-width="1.5"/><circle r="63" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/><circle id="mobC" fill="var(--fl)" fill-opacity=".16" stroke="var(--fl)" stroke-width="5"/><g id="mobNo"><text y="-129" text-anchor="middle"></text></g><circle id="mobMoi" r="6" fill="var(--ink)"/><g id="mobF"><path fill="var(--fl)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><circle r="9" fill="#fff" stroke="#c4001a" stroke-width="6"/></g></g><text id="mobE" x="298" y="292" text-anchor="end"></text>';
+  const r = Math.max(8, 126 * d / mobEch), haut = face ?? 0, vers = cap ?? haut;
+  if (!$("mobF")) $("mobR").innerHTML = '<g transform="translate(150 146)"><circle r="126" fill="none" stroke="var(--line)" stroke-width="1.5"/><circle r="63" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/><circle id="mobC" fill="var(--fl)" fill-opacity=".16" stroke="var(--fl)" stroke-width="5"/><g id="mobNo"><text y="-129" text-anchor="middle"></text></g><g id="mobF"><path fill="var(--fl)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><circle r="9" fill="#fff" stroke="#c4001a" stroke-width="6"/></g></g><text id="mobE" x="298" y="292" text-anchor="end"></text>';
   $("mobC").setAttribute("r", r); $("mobNo").firstChild.textContent = tr("N");
   $("mobE").textContent = tr("bord : {0}", mobM(mobEch));
   const [f, moi] = $("mobF").children;
-  f.style.display = fleche ? "" : "none"; moi.style.display = pres || !frais ? "none" : "";
-  f.setAttribute("d", `M0 ${16 - r}L${r * .55} ${r * .55}L0 ${r * .3}L${-r * .55} ${r * .55}Z`); moi.setAttribute("cy", -r);
-  $("mobMoi").style.display = fleche ? "none" : "";
-  $("mobNo").style.transform = `rotate(${tourne(0, -haut).toFixed(1)}deg)`; $("mobF").style.transform = `rotate(${tourne(1, cap - haut).toFixed(1)}deg)`;
+  moi.style.display = fleche && r >= 60 ? "" : "none"; f.classList.toggle("flou", !sure);
+  const g = Math.max(r, 110);   // tout près, le cercle rapetisse mais la flèche reste grande
+  f.setAttribute("d", `M0 ${16 - g}L${g * .5} ${16 - g * .35}H${g * .2}V${g * .7}H${-g * .2}V${16 - g * .35}H${-g * .5}Z`); moi.setAttribute("cy", -r);
+  $("mobNo").style.transform = `rotate(${tourne(0, -haut).toFixed(1)}deg)`; $("mobF").style.transform = `rotate(${tourne(1, vers - haut).toFixed(1)}deg)`;
   $("mobR").setAttribute("aria-label", t || tr("Direction de la personne"));
 }
 let mobFinT = 0;
@@ -1767,7 +1900,19 @@ $("goSim").onclick = () => demarre(true);
 
 /* Réglages liés aux champs */
 if (S.src === "auto" && !S.z0est) { S.z0est = estimeZ0(); save(); }   // données chargées par une ancienne version
-const champs = [["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
+// Bateau et passage : champ vide = non renseigné (jamais 0)
+const lit = id => { const v = $(id).value.trim().replace(",", "."), x = v === "" ? null : Math.abs(+v); return isNaN(x) ? null : x; };
+const montrePassage = () => {
+  $("pSon").value = num(S.sonde) ? Math.abs(S.sonde) : ""; $("pDec").checked = num(S.sonde) && S.sonde < 0; $("pPon").value = S.pont ?? "";
+  $("sTe").value = S.te ?? ""; $("sTa").value = S.ta ?? ""; $("sMe").value = S.margeE; $("sMa").value = S.margeA;
+};
+montrePassage();
+$("pSon").onchange = $("pDec").onchange = () => { const x = lit("pSon"); S.sonde = x === null ? null : $("pDec").checked ? -x : x; passageChange(); };
+$("pPon").onchange = () => { S.pont = lit("pPon"); passageChange(); };
+[["sTe", "te", 1.5], ["sTa", "ta", null], ["sMe", "margeE", 0.5], ["sMa", "margeA", 0.5]].forEach(([id, k, vide]) => { $(id).onchange = () => { S[k] = lit(id) ?? vide; $(id).value = S[k] ?? ""; passageChange(); }; });
+$("pEff").onclick = () => { S.sonde = S.pont = null; montrePassage(); passageChange(); };
+$("pReg").onclick = () => { document.querySelector(".tabs [data-p=reg]").click(); $("regBat").scrollIntoView(); };
+const champs = [["sAlPas", "alPas", Number], ["sAlBm", "alBm", Number], ["sRent", "rent", String], ["sFen", "fen", Number], ["sAnn", "ann", Number]];
 champs.forEach(([id, k, f]) => { $(id).value = S[k]; $(id).onchange = () => { S[k] = f($(id).value); if (k === "alBm") S.alFaite = 0; save(); }; });
 $("sSon").checked = S.son; $("sSon").onchange = () => { S.son = $("sSon").checked; save(); };
 ["sAnnH:annH", "sRec:rec", "sDing:ding"].forEach(x => { const [id, k] = x.split(":"); $(id).checked = S[k]; $(id).onchange = () => { S[k] = $(id).checked; save(); }; });
@@ -1835,6 +1980,7 @@ $("tVoix").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e)
 $("tBips").onclick = () => { if (!ac) try { ac = new AudioContext(); } catch (e) {} for (let i = 0; i < 3; i++) bip(1400, .09, i * .18); };
 $("sVib").checked = S.vib; $("sVib").onchange = () => { S.vib = $("sVib").checked; save(); };
 $("tBm").onclick = () => lance("BASSE MER", Date.now() + (S.alBm || 30) * 60000, null);
+$("tPas").onclick = () => lancePassage(true, Date.now() + (S.alPas || 30) * 60000);
 $("tRent").onclick = () => lance("RENTRÉE", Date.now(), tr("Il est l'heure de rentrer"));
 
 $("mEx").onclick = () => {
@@ -1875,7 +2021,7 @@ function mareesPort(lat, lng, nom) {
   if (!p) return false;
   const t = Math.floor(Date.now() / 36e5) * 36e5, a = t - 864e5, b = t + 4 * 864e5, pas = 6e5;
   const c = MAREES.courbe(p.nom, a, b, pas);
-  Object.assign(S, { curve: c, marees: avecCoef(extremes(c), coefs(MAREES.brest(a, b, pas))), z0est: p.z0, port: { nom: p.nom, km: p.km },
+  Object.assign(S, { curve: c, marees: avecCoef(extremes(c), coefs(MAREES.brest(a, b, pas))), z0est: p.z0, port: { nom: p.nom, km: p.km, pm: p.pm },
                      src: "auto", pos: { lat: +lat, lng: +lng }, lieu: nom });
   save(); rendMaree(); $("sZ0").placeholder = "auto ≈ " + nb(S.z0est);
   return true;

@@ -9,9 +9,9 @@ const calcule = (c, t0, t1, pas) => predicteur(c, { offset: 0 })
   .getTimelinePrediction({ start: new Date(t0), end: new Date(t1), timeFidelity: pas / 1000 })
   .map(p => [p.time.getTime(), Math.round(p.level * 1000) / 1000]);
 
-// Port le plus proche, ou null s'il n'y en a pas à moins de 30 km. z0 = niveau moyen au-dessus du zéro des cartes.
+// Port le plus proche, ou null s'il n'y en a pas à moins de 30 km. z0 = niveau moyen au-dessus du zéro des cartes, pm = pleine mer moyenne de vive-eau (null en Méditerranée).
 export function port(lat, lon) {
-  const l = D.ports.map(p => ({ nom: p[0], km: km(lat, lon, p[1], p[2]), z0: p[3] })).sort((a, b) => a.km - b.km);
+  const l = D.ports.map(p => ({ nom: p[0], km: km(lat, lon, p[1], p[2]), z0: p[3], pm: p[5] })).sort((a, b) => a.km - b.km);
   return l[0].km <= RAYON ? l[0] : null;
 }
 // Hauteurs autour du niveau moyen : [[heure en ms, mètres], …]
