@@ -51,7 +51,7 @@ const Boussole = (() => {
     if (D && typeof D.requestPermission === "function") {
       let r; try { r = await D.requestPermission(); } catch (e) { r = "appui"; }
       if (!qui.size) { etat = "arret"; return; }
-      if (r !== "granted") suite = r === "appui" ? "appui" : "refusee";   // on écoute quand même : des mesures reçues l'emportent
+      if (r !== "granted") suite = r === "denied" ? "refusee" : "appui";   // on écoute quand même : des mesures reçues l'emportent
     }
     coupe(); etat = suite;
     addEventListener("deviceorientationabsolute", recu); addEventListener("deviceorientation", recu);
